@@ -809,7 +809,11 @@ def load_signin():
 # build downloads and stages a newer signed version, installed on the next start; a source checkout or any other
 # layout only shows that one is out. The page's update prompt can install one version the user chooses
 # (/api/update/install) and skip one (skipVersion).
-UPDATER = updater.Updater(VERSION, updater.detect(ROOT, VERSION, DESKTOP), proxy=G.proxy,
+# Vamp: a copy installed by Vamp-Setup.exe updates by running the next release's installer (updater.stage_setup).
+LAYOUT = updater.detect(ROOT, VERSION, DESKTOP)
+if LAYOUT.mode != 'install' and updater.setup_install():
+    LAYOUT = updater.setup_layout(ROOT, VERSION, DESKTOP)
+UPDATER = updater.Updater(VERSION, LAYOUT, proxy=G.proxy,
                           busy=lambda: JOB['status'] == 'running', auto=CFG.get('autoUpdate', True) is not False,
                           skip=CFG.get('skipVersion'))
 RESTART = threading.Event()                                 # set by /api/update/restart: main() starts Save Garage again
@@ -9664,6 +9668,26 @@ def idle_watch():
             kill_proc(); cleanup_session_pairings(); os._exit(0)
 
 
+def app_window(url):
+    """Vamp: open the page in its own window, with no tabs or address bar, as an app. Windows only: Microsoft Edge (always
+    there on Windows 10 and 11) or Chrome in app mode. False when neither is found, and the default browser is used."""
+    if os.name != 'nt' or os.environ.get('VAMP_BROWSER_TAB'):
+        return False
+    import subprocess
+    bases = [os.environ.get(k) for k in ('PROGRAMFILES(X86)', 'PROGRAMFILES', 'LOCALAPPDATA')]
+    for rel in ('Microsoft\\Edge\\Application\\msedge.exe', 'Google\\Chrome\\Application\\chrome.exe'):
+        for base in bases:
+            exe = os.path.join(base, rel) if base else ''
+            if exe and os.path.isfile(exe):
+                try:
+                    subprocess.Popen([exe, '--app=' + url, '--window-size=1360,900'], close_fds=True,
+                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    return True
+                except OSError:
+                    continue
+    return False
+
+
 def open_browser(url):
     """Open the page in the default browser. On Linux the packaged app (PyInstaller) runs with LD_LIBRARY_PATH pointing
     at its own bundled libraries, and the desktop's opener (xdg-open, kde-open) inherited it and loaded the bundled
@@ -9671,6 +9695,8 @@ def open_browser(url):
     .../SaveGarage/_internal/libssl.so.3: version `OPENSSL_3.2.0' not found"). The opener gets the library path the
     app was started with (PyInstaller keeps it in LD_LIBRARY_PATH_ORIG), or none."""
     import webbrowser
+    if DESKTOP and app_window(url):
+        return True
     if not (sys.platform.startswith('linux') and getattr(sys, 'frozen', False)):
         return webbrowser.open(url)
     with BROWSER_ENV:
@@ -9728,6 +9754,16 @@ def main():
         kill_proc()
         cleanup_session_pairings()
         print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
+        if UPDATER.layout.flavour == updater.SETUP_FLAVOUR:
+            try:                                    # the installer closes this Vamp, replaces the files and starts it again
+                v = updater.run_staged_setup(UPDATER.dir, UPDATER.layout)
+                print('Vamp is installing %s' % v, flush=True)
+                updater.release_run_lock()
+                time.sleep(2)
+                os._exit(0)
+            except updater.UpdateError as e:        # it can't start: stay on this version, the page offers the update again
+                updater.log(UPDATER.dir, 'the installer did not start: %s' % e)
+                updater.restart_process()
         updater.restart_process(chosen=UPDATER.chosen)
 
 

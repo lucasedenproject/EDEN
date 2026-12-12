@@ -28,3 +28,14 @@ OBSERVACOES
 - Para versoes oficiais prontas: github.com/NotHGM/save-garage/releases
 - O projeto e GPL-3.0: se voce distribuir uma versao alterada, o codigo
   tambem precisa ser publicado sob a mesma licenca (veja LICENSE e NOTICE).
+
+
+INSTALAR E ATUALIZAR O VAMP
+---------------------------
+1. Baixe "Vamp-Setup.exe" na pagina Releases do GitHub e execute. Ele instala o Vamp
+   no seu computador (atalho no Menu Iniciar e, se quiser, na area de trabalho).
+2. O Vamp abre na sua propria janela (Edge/Chrome em modo aplicativo).
+3. Cada vez que voce envia uma alteracao para a branch main, o GitHub Actions gera uma
+   nova versao e publica uma Release. O Vamp instalado avisa "Update to X"; clique e
+   depois em "Restart now" e a atualizacao e instalada sozinha.
+   (Para o app instalado enxergar as Releases, o repositorio precisa ser publico.)

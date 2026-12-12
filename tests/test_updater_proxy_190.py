@@ -29,7 +29,7 @@ GOOD = {
     'http://10.0.0.1:3128\r\n': 'http://10.0.0.1:3128',     # a trailing newline is stripped, the proxy kept
 }
 
-URL = 'https://api.github.com/repos/NotHGM/save-garage/releases/latest'
+URL = 'https://api.github.com/repos/lucasedenproject/EDEN/releases/latest'
 
 
 def malformed(arg):

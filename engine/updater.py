@@ -51,14 +51,16 @@ if os.name == 'nt':
 else:
     import fcntl
 
-REPO = 'NotHGM/save-garage'
+# Vamp: updates come from Vamp's own GitHub releases, never from the original Save Garage's. The repository must be
+# public for an installed copy to see them (a check is an anonymous GET, no token).
+REPO = 'lucasedenproject/EDEN'
 # The public half of the release key (Ed25519, raw 32 bytes), fingerprint
 # SHA256:869f51ec785be3965a30092c9f9efab9a553096f3d6e95ed585ab691ab325e0a (the SHA-256 of these bytes). Only a
 # SHA256SUMS.txt signed with its private key is ever installed. The private key is kept by the maintainer, outside every
 # repository; scripts/sign_release.py signs each release with it.
 PUBLIC_KEY = bytes.fromhex('6f0bfbc6f95630242a67f5559cdc2254de0cc75f52b385075b21d56e9e8b3f51')
-USER_AGENT = 'SaveGarage-update-check (+https://github.com/NotHGM/save-garage)'
-NOTES = 'https://github.com/NotHGM/save-garage/releases/tag/v%s'
+USER_AGENT = 'Vamp-update-check (+https://github.com/lucasedenproject/EDEN)'
+NOTES = 'https://github.com/lucasedenproject/EDEN/releases/tag/v%s'
 CHECK_EVERY = 6 * 3600                  # seconds between automatic checks
 FIRST_CHECK = 1                         # seconds after start-up: straight away, once the page can be served
 NOTES_LIMIT, TITLE_LIMIT = 20000, 120   # characters of a release's notes and name kept for the page
@@ -74,6 +76,13 @@ LAUNCHERS = {'windows': 'Start Save Garage.bat', 'macos': 'Start Save Garage.com
 # only: an update installs app/ as usual, never replaces the program, and leaves the zip's launcher and README.txt out.
 SHELLS = {'windows': 'Save Garage.exe'}
 TOP = 'SaveGarage'                      # the one folder every release archive holds
+# Vamp's own kind of install: the app was put in place by Vamp-Setup.exe (Inno Setup, scripts/vamp-setup.iss). An update is
+# that same installer, downloaded from the release, checked against Vamp-Setup.exe.sha256 (published next to it by the
+# workflow) and run silently when the user presses Restart now. It replaces the files itself and starts Vamp again.
+SETUP_FLAVOUR = 'setup'
+SETUP_ASSET, SETUP_SUM = 'Vamp-Setup.exe', 'Vamp-Setup.exe.sha256'
+SETUP_LIMIT = 250 << 20                 # the largest installer accepted
+SUM_RE = re.compile(r'([0-9a-f]{64})(?:[ *\t]|$)')
 TRIAL_ENV = 'SAVEGARAGE_UPDATE_TRIAL'   # set by bootstrap.py for the first start of a new version it installed
 CHOSEN_ENV = 'SAVEGARAGE_UPDATE_CHOSEN' # set by restart_process: the version the user chose to install (bootstrap.py)
 FIRST_RUN = {'version': None}           # that version, in that first start (bootstrap.py takes it out of the environment)
@@ -118,7 +127,7 @@ def newer(a, b):
 
 
 def notes_url(version):
-    return NOTES % version if parse_version(version) else 'https://github.com/NotHGM/save-garage/releases'
+    return NOTES % version if parse_version(version) else 'https://github.com/lucasedenproject/EDEN/releases'
 
 
 # ---------------------------------------------------------------- where things are
@@ -779,8 +788,39 @@ def check_package(top, flavour, version, files, skipped):
     return build
 
 
+def asset_name(layout, version):
+    """The release file this install downloads for `version`."""
+    return SETUP_ASSET if layout.flavour == SETUP_FLAVOUR else ASSETS[layout.flavour].format(v=version)
+
+
+def setup_install(executable=None, frozen=None, platform=None):
+    """Whether this process is a Windows copy that Vamp-Setup.exe installed: a frozen program with the installer's
+    uninstaller (unins000.exe) next to it."""
+    if (platform or PLATFORM) != 'windows' or not (FROZEN if frozen is None else frozen):
+        return False
+    return (Path(executable or EXECUTABLE).resolve().parent / 'unins000.exe').is_file()
+
+
+def setup_layout(root, version, desktop, executable=None):
+    """The Layout of a setup install (mode 'install', flavour 'setup'). Built by engine/app.py after detect() found
+    nothing it recognises; engine/bootstrap.py never sees it, so it never tries to swap files itself."""
+    exe = Path(executable or EXECUTABLE).resolve()
+    return Layout(Path(root).resolve(), mode='install', why=None, flavour=SETUP_FLAVOUR, install=exe.parent,
+                  build={'version': version}, desktop=desktop)
+
+
 def staged_info(update_dir, layout):
     """The staged update (its staged.json) when it is newer than this install, complete and unchanged; else None."""
+    if layout.flavour == SETUP_FLAVOUR:
+        st = read_json(Path(update_dir) / 'staged' / 'staged.json')
+        if not st or st.get('flavour') != SETUP_FLAVOUR or not newer(st.get('version'), layout.version):
+            return None
+        exe = Path(update_dir) / 'staged' / SETUP_ASSET
+        try:
+            ok = st.get('installer') == SETUP_ASSET and exe.is_file() and exe.stat().st_size == st.get('size')
+        except OSError:
+            ok = False
+        return st if ok and re.fullmatch(r'[0-9a-f]{64}', str(st.get('sha256'))) else None
     st = read_json(Path(update_dir) / 'staged' / 'staged.json')
     if not st or st.get('flavour') != layout.flavour or not newer(st.get('version'), layout.version):
         return None
@@ -804,6 +844,8 @@ def stage(fetch, source, layout, rel, update_dir, progress=None, key=None, stop=
     """Download, check and unpack release `rel` (from latest_release) into <update_dir>/staged.
     Returns 'ready', or 'manual' when it needs a new Python runtime and has to be downloaded by hand. phase('verify') is
     called once the download is in, before its checksum and contents are checked."""
+    if layout.flavour == SETUP_FLAVOUR:
+        return stage_setup(fetch, source, rel, update_dir, progress, stop, phase)
     v, flavour = rel['version'], layout.flavour
     name = ASSETS[flavour].format(v=v)
     assets = rel['assets']
@@ -868,6 +910,64 @@ def stage(fetch, source, layout, rel, update_dir, progress=None, key=None, stop=
         shutil.rmtree(work, ignore_errors=True)
 
 
+def stage_setup(fetch, source, rel, update_dir, progress=None, stop=None, phase=None):
+    """Download release `rel`'s Vamp-Setup.exe into <update_dir>/staged and check it: its SHA-256 against the one the
+    release publishes in Vamp-Setup.exe.sha256, and that it is a Windows program. This protects against a damaged or
+    swapped download; it is not a signature, so the repository's owner is trusted, as for any app that updates itself
+    from GitHub. Returns 'ready'."""
+    v, assets = rel['version'], rel['assets']
+    if SETUP_ASSET not in assets or SETUP_SUM not in assets:
+        raise UpdateError('no_asset', SETUP_ASSET)
+    if assets[SETUP_ASSET] > SETUP_LIMIT:
+        raise UpdateError('too_large', 'the release says %d bytes' % assets[SETUP_ASSET])
+    m = SUM_RE.match(fetch.get(source.file(v, SETUP_SUM), 4096, 30).decode('ascii', 'replace').strip().lower())
+    if not m:
+        raise UpdateError('bad_checksum', '%s is not a checksum' % SETUP_SUM)
+    want = m.group(1)
+    upd = Path(update_dir)
+    upd.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(upd).free < 3 * max(assets[SETUP_ASSET], 1 << 20) + (64 << 20):
+        raise UpdateError('disk', 'not enough free space')
+    work = upd / ('incoming-' + secrets.token_hex(4))
+    work.mkdir()
+    try:
+        tree = work / 'tree'
+        tree.mkdir()
+        exe, h, head = tree / SETUP_ASSET, hashlib.sha256(), []
+        with open(exe, 'xb') as f:
+            def sink(b):
+                if len(head) < 2:
+                    head.append(b)
+                h.update(b)
+                f.write(b)
+            fetch.get(source.file(v, SETUP_ASSET), SETUP_LIMIT, 900, sink=sink, progress=progress, stop=stop)
+        if phase:
+            phase('verify')
+        if h.hexdigest() != want:
+            raise UpdateError('bad_checksum')
+        if b''.join(head)[:2] != b'MZ':
+            raise UpdateError('bad_package', 'not a Windows program')
+        write_json(tree / 'staged.json', {'version': v, 'flavour': SETUP_FLAVOUR, 'installer': SETUP_ASSET,
+                                          'size': exe.stat().st_size, 'sha256': want, 'files': {SETUP_ASSET: want},
+                                          'staged': int(time.time()), 'attempts': 0})
+        old, prev = upd / 'staged', None
+        if old.exists():
+            prev = work / 'old-staged'
+            _win_retry(os.rename, old, prev, tries=12, step=0.25)
+        try:
+            _win_retry(os.rename, tree, old, tries=12, step=0.25)
+        except Exception:
+            if prev and prev.exists() and not old.exists():
+                try:
+                    _win_retry(os.rename, prev, old, tries=12, step=0.25)
+                except OSError:
+                    pass
+            raise
+        return 'ready'
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- the background check
 FINAL = ('runtime',)                    # an "available" error that installing here can't get past
 
@@ -903,6 +1003,13 @@ class Updater:
             return
         if FIRST_RUN['version'] == version:
             self.st['installed'] = version      # the first start of the version the bootstrap just installed: say so
+        if layout.flavour == SETUP_FLAVOUR:
+            done = (read_json(self.dir / 'state.json') or {}).get('setupTo')
+            if done == version:                 # the first start after Vamp-Setup.exe replaced the files: say so
+                self.st['installed'] = version
+                self._remember(setupTo=None)
+            if (self.dir / 'staged').exists() and not staged_info(self.dir, layout):
+                self.discard('already installed or unusable')       # the installer of a version that is now running
         if not self.auto:
             self.discard()
         rec = read_json(self.dir / 'state.json') or {}
@@ -1119,7 +1226,7 @@ class Updater:
             self._set(status='ready', latest=v)
             return
         self._set(status='downloading', latest=v, progress=0, phase='download',
-                  total=rel['assets'].get(ASSETS[self.layout.flavour].format(v=v)) or None)
+                  total=rel['assets'].get(asset_name(self.layout, v)) or None)
         log(self.dir, 'downloading %s%s' % (v, ' (chosen)' if self.chosen == v else ''))
 
         def progress(n):
@@ -1159,6 +1266,28 @@ def restart_command():
         return [sys.executable] + sys.argv[1:]
     orig = getattr(sys, 'orig_argv', None)
     return [sys.executable] + (orig[1:] if orig else sys.argv)
+
+
+def run_staged_setup(update_dir, layout, popen=None):
+    """Start the staged Vamp-Setup.exe, silently, detached from this process. It closes this Vamp, replaces the files and
+    starts Vamp again (scripts/vamp-setup.iss), with no new window, so the page that is open reconnects. Raises
+    UpdateError when there is nothing usable staged. Returns the version it is installing."""
+    st = staged_info(update_dir, layout)
+    if not st:
+        raise UpdateError('no_update')
+    exe = Path(update_dir) / 'staged' / SETUP_ASSET
+    if hash_file(exe) != st['sha256']:
+        raise UpdateError('bad_checksum')
+    cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(Path(update_dir) / 'setup.log')]
+    flags = (0x00000008 | 0x00000200) if os.name == 'nt' else 0      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    try:
+        write_json(Path(update_dir) / 'state.json', dict(read_json(Path(update_dir) / 'state.json') or {}, setupTo=st['version']))
+        (popen or subprocess.Popen)(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    close_fds=True, creationflags=flags)
+    except OSError as e:
+        raise UpdateError('install_failed', repr(e)[:160])
+    log(update_dir, 'started the installer for %s' % st['version'])
+    return st['version']
 
 
 def restart_process(chosen=None):

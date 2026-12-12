@@ -604,7 +604,7 @@
     disk: 'the update couldn’t be saved on this computer', install_failed: 'the new version couldn’t be put in place',
     start_failed: 'the new version didn’t start', internal: 'something went wrong',
     tls_revocation_check: 'Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)'};
-  const RELEASES = 'https://github.com/NotHGM/save-garage/releases';
+  const RELEASES = 'https://github.com/lucasedenproject/EDEN/releases';
   // 1.59.0: GarlicSaves allows so many sign-in codes an hour per network (garlicsaves.com/api/docs: 20 per IP), so a
   // 429 to the code request is about the network, not the sign-in's own jobs (RATE_LIMITED is about those)
   const SIGNIN_LIMITED = 'GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.';
