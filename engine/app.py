@@ -96,7 +96,7 @@ CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" c
 # the page's own file types, named here rather than by the system's MIME table (Windows can map .js to text/plain, which
 # a module script with nosniff refuses)
 STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-                '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2',
+                '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff',
                 '.gz': 'application/octet-stream'}
 
 
