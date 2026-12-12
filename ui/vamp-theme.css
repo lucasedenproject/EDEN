@@ -1,21 +1,85 @@
-/* Vamp theme: the app keeps its colours (photos, accents, status lights); only the buttons are clean black and white.
-   Loaded after every other stylesheet. */
+/* Vamp theme. Loaded after every other stylesheet.
+   Look: near-black "shop" style. One photo behind every screen, glass panels on top, white and black pill buttons,
+   condensed upper-case headings. The palette lives in the tokens below; the rest is shape. */
 
-/* primary button: solid white, black text */
+:root {
+  color-scheme: dark;
+  --vamp-ink: #070707;                 /* the near-black of the shop */
+  --vamp-glass: rgb(10 10 12 / .66);   /* panels */
+  --vamp-glass-2: rgb(22 22 26 / .74); /* raised inside a panel */
+  --vamp-glass-3: rgb(40 40 46 / .82); /* pressed / selected */
+  --vamp-edge: rgb(255 255 255 / .14);
+  --vamp-blur: blur(16px) saturate(1.15);
+
+  --sg-bg: var(--vamp-ink);
+  --sg-surface-1: var(--vamp-glass);
+  --sg-surface-2: var(--vamp-glass-2);
+  --sg-surface-3: var(--vamp-glass-3);
+  --sg-surface-sunken: rgb(0 0 0 / .55);
+  --sg-text-1: #fff;
+  --sg-text-2: rgb(255 255 255 / .84);
+  --sg-text-3: rgb(255 255 255 / .64);
+  --sg-line-1: rgb(255 255 255 / .1);
+  --sg-line-2: var(--vamp-edge);
+  --sg-radius-lg: 16px;
+  --sg-radius-md: 10px;
+}
+
+/* ---------------------------------------------------------------- the photo, behind every screen */
+html { background: var(--vamp-ink); }
+body { background: transparent; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(7 7 7 / .06) 0%, rgb(7 7 7 / .20) 30%, rgb(7 7 7 / .40) 65%, rgb(7 7 7 / .62) 100%),
+    url("art/vamp-bg.webp") center top / cover no-repeat;
+}
+
+/* ---------------------------------------------------------------- header: clear, the photo shows through */
+.mast { background: transparent; min-height: 0; }
+.mast::before, .mast-art { display: none; }
+.brand-sub { color: rgb(255 255 255 / .72); letter-spacing: .12em; text-transform: uppercase; font-size: .72rem; }
+
+.mast-pill, .lang {
+  background: rgb(7 7 7 / .55);
+  -webkit-backdrop-filter: var(--vamp-blur); backdrop-filter: var(--vamp-blur);
+  border: 1px solid rgb(255 255 255 / .24); color: #fff; box-shadow: none;
+}
+.mast-pill:hover { border-color: #fff; }
+.mast-pill[aria-current="page"] { border-color: #fff; box-shadow: none; }
+.mast-pill[aria-current="page"] .icon { color: #fff; }
+
+/* steps: small upper-case labels like a shop menu */
+.steps { border-bottom: 1px solid rgb(255 255 255 / .16); }
+.step { text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; color: rgb(255 255 255 / .82); text-shadow: 0 1px 10px rgb(0 0 0 / .65); }
+.step:disabled { opacity: .72; }
+.step.current { color: #fff; }
+.step.done { color: rgb(255 255 255 / .86); }
+
+/* ---------------------------------------------------------------- headings */
+#main h1 {
+  font-family: var(--sg-font-display); text-transform: uppercase; letter-spacing: .015em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / .55);
+}
+#main > .stack > p, #main .lead { text-shadow: 0 1px 14px rgb(0 0 0 / .7); }
+
+/* ---------------------------------------------------------------- panels: glass */
+.panel, .foot, details.fold, .modal, dialog, .menu, [role="dialog"], [role="menu"] {
+  -webkit-backdrop-filter: var(--vamp-blur); backdrop-filter: var(--vamp-blur);
+}
+.panel { border-color: var(--vamp-edge); box-shadow: 0 10px 40px -12px rgb(0 0 0 / .7); }
+.foot { background: rgb(7 7 7 / .55); border-top-color: rgb(255 255 255 / .12); }
+
+/* ---------------------------------------------------------------- buttons: white and black */
 .btn.primary {
-  --_fg: #000;
-  border-color: #fff;
-  background: #fff;
-  box-shadow: none;
+  --_fg: #000; border-color: #fff; background: #fff; box-shadow: none;
 }
 .btn.primary::before { background: #e6e6e6; }
 .btn.primary .icon { color: #000; }
 
-/* every other button: black, white text, white edge */
 .btn:not(.primary):not(.quiet):not(.danger) {
-  --_bg: #000;
-  --_fg: #fff;
-  --_bd: #fff;
+  --_bg: rgb(0 0 0 / .45); --_fg: #fff; --_bd: #fff;
+  -webkit-backdrop-filter: var(--vamp-blur); backdrop-filter: var(--vamp-blur);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -23,5 +87,7 @@
   .btn:not(.primary):not(.quiet):not(.danger):hover:not(:disabled) { --_bg: #fff; --_fg: #000; --_bd: #fff; }
 }
 
-/* the pills in the top bar */
-.mast-pill { background: rgb(0 0 0 / .72); border-color: rgb(255 255 255 / .7); color: #fff; }
+/* ---------------------------------------------------------------- fields */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  background: rgb(0 0 0 / .5); border-color: rgb(255 255 255 / .28);
+}

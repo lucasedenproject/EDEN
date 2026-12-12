@@ -402,3 +402,7 @@ links to its file page and names its uploader.
 
 The Save Garage wordmark (`wordmark.svg`) and app icon (`icon.svg`) were drawn for Save Garage and are part of it
 (see NOTICE about the name and logo).
+
+## Vamp background
+
+`vamp-bg.webp` is the screenshot of a street at dusk ("Estates at Lake Bonner") that Vamp shows behind every screen. It was supplied by Vamp's owner and shows Grand Theft Auto VI, (c) Rockstar Games / Take-Two Interactive. It is not covered by the GNU GPL v3 and should not be published in a public repository.
