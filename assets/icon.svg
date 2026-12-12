@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!-- Vamp app icon: our own drawing, a white V on black. -->
+<rect width="512" height="512" rx="114" fill="#000"/>
+<rect x="14" y="14" width="484" height="484" rx="102" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4"/>
+<path d="M108 128h86l62 150 62-150h86L296 396h-80Z" fill="#fff"/>
+</svg>

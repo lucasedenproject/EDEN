@@ -1,0 +1,30 @@
+VAMP - PROJETO COMPLETO (codigo-fonte)
+Versao modificada do Save Garage (https://github.com/NotHGM/save-garage), nao e a oficial.
+
+REQUISITOS
+- Python 3.10 ou mais novo (python.org, marque "Add python.exe to PATH")
+- curl (ja vem no Windows 10/11)
+
+1) RODAR PARA TESTAR / EDITAR (recomendado enquanto voce faz alteracoes)
+   Windows: de dois cliques em  scripts\run_from_source.bat
+   Linux/macOS: ./scripts/run_from_source.sh
+   Na primeira vez ele cria a pasta .venv e instala as dependencias.
+   O app abre no navegador em http://127.0.0.1:7283
+   Mudou algum arquivo? Feche e abra de novo o script para ver o efeito.
+
+2) INSTALAR NO COMPUTADOR (gera o app e cria atalhos)
+   Windows: de dois cliques em  scripts\instalar-save-garage.bat
+   (instala em %LOCALAPPDATA%\Vamp; rode de novo depois de editar
+   para atualizar a versao instalada)
+
+ONDE FICA CADA COISA
+- engine\  : logica em Python (servidor, edicao de saves, dados do jogo)
+- ui\      : interface (index.html, app.js, styles.css, traducoes em i18n.js)
+- scripts\ : scripts de build e execucao
+- tests\   : testes
+
+OBSERVACOES
+- Uma copia rodando do codigo-fonte nao se atualiza sozinha.
+- Para versoes oficiais prontas: github.com/NotHGM/save-garage/releases
+- O projeto e GPL-3.0: se voce distribuir uma versao alterada, o codigo
+  tambem precisa ser publicado sob a mesma licenca (veja LICENSE e NOTICE).

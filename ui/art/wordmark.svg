@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 30" width="174" height="30" role="img" aria-label="Vamp"><title>Vamp</title>
+<!-- Vamp wordmark: our own drawing, plain white block letters. -->
+<g fill="#fff" fill-rule="evenodd">
+<path d="M0 0h9.5L19 19.5 28.5 0H38L24 30H14Z"/>
+<path d="M48 30 61 0h10l13 30h-8.5l-2.5-6H58.5L56 30ZM62.5 17h7L66 8.5Z"/>
+<path d="M96 30V0h9.5L115 16 124.5 0H134v30h-8V13.5L115 29 104 13.5V30Z"/>
+<path d="M144 30V0h19q11 0 11 9.5T163 19h-11v11ZM152 7v5.5h10.5q3 0 3-2.75T162.5 7Z"/>
+</g></svg>

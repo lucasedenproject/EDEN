@@ -1,0 +1,27 @@
+/* Vamp theme: the app keeps its colours (photos, accents, status lights); only the buttons are clean black and white.
+   Loaded after every other stylesheet. */
+
+/* primary button: solid white, black text */
+.btn.primary {
+  --_fg: #000;
+  border-color: #fff;
+  background: #fff;
+  box-shadow: none;
+}
+.btn.primary::before { background: #e6e6e6; }
+.btn.primary .icon { color: #000; }
+
+/* every other button: black, white text, white edge */
+.btn:not(.primary):not(.quiet):not(.danger) {
+  --_bg: #000;
+  --_fg: #fff;
+  --_bd: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover:not(:disabled) { box-shadow: none; }
+  .btn:not(.primary):not(.quiet):not(.danger):hover:not(:disabled) { --_bg: #fff; --_fg: #000; --_bd: #fff; }
+}
+
+/* the pills in the top bar */
+.mast-pill { background: rgb(0 0 0 / .72); border-color: rgb(255 255 255 / .7); color: #fff; }
