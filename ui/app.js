@@ -1901,6 +1901,7 @@
     // the job boxes being drawn (1.52.0: it did, so a save's progress or error never showed, and the poll took the
     // exception for Save Garage not answering)
     safely('status', renderStatus);
+    safely('disconnect', renderDisconnect);
     safely('foot', renderFoot);
     safely('route', renderRoute);
     safely('main', renderMain);
@@ -1927,7 +1928,7 @@
   // 1.59.0: sign out of GarlicSaves (POST /api/signout), then the Sign in step, ready for another account
   function signOut() {
     S.signoutAfter = false;
-    return act('/api/signout', {}, g => { if (S.state) S.state.garlic = g; S.signinFor = null; S.manualView = 'signin'; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); });
+    return act('/api/signout', {}, g => { if (S.state) S.state.garlic = g; S.signinFor = null; S.manualView = 'signin'; S.mainKey = ''; renderStatus(); renderDisconnect(); renderRoute(); renderMain(); });
   }
 
   // show the sign-in step; back: the step that needed the sign-in, to return to once signed in; start: begin at once
@@ -1935,7 +1936,7 @@
     S.localError = null; S.signinFor = back || S.signinFor || null; S.manualView = 'signin'; S.mainKey = '';
     renderRoute(); renderMain(); renderSigninLeft(); renderJob(); renderPending(); main.focus();
     if (start) {
-      act('/api/signin', {}, g => { if (S.state) S.state.garlic = g; S.mainKey = ''; renderStatus(); renderMain(); renderSigninLeft(); });
+      act('/api/signin', {}, g => { if (S.state) S.state.garlic = g; S.mainKey = ''; renderStatus(); renderDisconnect(); renderMain(); renderSigninLeft(); });
     }
   }
 
@@ -2094,6 +2095,15 @@
       sign ? `<button type="button" class="pill pill-btn" data-act="go" data-view="signin" title="Your GarlicSaves account"><span class="dot ${sign[0]}"></span>${sign[1]}</button>` : ''
     ].join('');
     if (statusEl.dataset.html !== html) { statusEl.innerHTML = html; statusEl.dataset.html = html; }   // a live region: only real changes
+  }
+
+  // the Disconnect pill beside Colours/Find/Help: visible once an account is saved here, whatever it answers right now
+  function renderDisconnect() {
+    const dp = $('#disconnect-pill');
+    if (!dp) return;
+    const on = !!(S.state?.garlic?.stored) && !S.signoutAfter;
+    if (dp.hidden === on) dp.hidden = !on;
+    dp.disabled = running() || !!S.state?.garlic?.inUse;
   }
 
   // the steps on the masthead's horizon; while Credits or Help is open, the step the flow is at stays current
@@ -2484,10 +2494,10 @@
 
   window.SGPlatformChoice.setRefresh(() => {      // "Choose your console" opens the choice on Connect; PS5 goes on where it was
     S.manualView = window.SGPlatformChoice.needsChoice() ? 'connect' : null; S.mainKey = ''; S.shownView = null;
-    renderStatus(); renderRoute(); renderMain(); renderPending();
+    renderStatus(); renderDisconnect(); renderRoute(); renderMain(); renderPending();
   });
   window.SGXboxFlow.bind({
-    refresh: () => { S.manualView = null; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); renderPending(); },
+    refresh: () => { S.manualView = null; S.mainKey = ''; renderStatus(); renderDisconnect(); renderRoute(); renderMain(); renderPending(); },
     request: api,
     // Open a save from this computer on the Xbox Operations step (1.52.0): a folder goes up as one zip, as in the PS5
     // flow's Open a save file, and the platform and file errors read as they do there
@@ -29019,14 +29029,14 @@
     if (a === 'signout') {                      // forgets the key on this computer (config.json); never in the middle of a task
       if (running() || S.state?.garlic?.inUse) {  // 1.59.0: says why, and offers to sign out once the task is done
         if (!confirm(T('A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?'))) return;
-        S.signoutAfter = true; S.mainKey = ''; renderMain();
+        S.signoutAfter = true; S.mainKey = ''; renderMain(); renderDisconnect();
         return;
       }
       if (!confirm(T('Sign out of GarlicSaves? Save Garage forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
       signOut();
       return;
     }
-    if (a === 'signout-keep') { S.signoutAfter = false; S.mainKey = ''; renderMain(); return; }
+    if (a === 'signout-keep') { S.signoutAfter = false; S.mainKey = ''; renderMain(); renderDisconnect(); return; }
     // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
     if (['pair', 'download', 'retry-decrypt', 'upload', 'send-prep'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
     if (a === 'pair') { act('/api/pair'); return; }
