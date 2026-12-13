@@ -39,3 +39,8 @@ INSTALAR E ATUALIZAR O VAMP
    nova versao e publica uma Release. O Vamp instalado avisa "Update to X"; clique e
    depois em "Restart now" e a atualizacao e instalada sozinha.
    (Para o app instalado enxergar as Releases, o repositorio precisa ser publico.)
+
+
+LOGO
+----
+O icone do Vamp (assets/icon.*, ui/art/icon.png) e o V cromado em fundo preto.
