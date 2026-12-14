@@ -193,6 +193,14 @@
   function wireAccount() {
     var btn = byId('vamp-account');
     if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); showLogin(); });
+    // a mesma conta tambem mora dentro da engrenagem (Ajustes > Conta do site)
+    var gearRow = byId('vamp-login-row');
+    if (gearRow) gearRow.addEventListener('click', function (e) {
+      e.preventDefault();
+      var d = byId('settings-dlg');
+      if (d && d.open && d.close) d.close();
+      showLogin();
+    });
     var form = byId('vamp-login-form');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
