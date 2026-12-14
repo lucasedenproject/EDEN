@@ -120,8 +120,14 @@
     // google=1: a tela do site ja pede o Google sozinha — a pessoa clica UMA vez, aqui no app,
     // e cai direto na tela do Google (antes precisava clicar de novo la dentro).
     const url = SITE + '/login?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId + '&google=1';
-    try { window.open(url, 'vampSiteLogin', 'popup=yes,width=520,height=760'); } catch (e) {}
-    show('Entre com o Google na janela do site: o editor entra sozinho quando voce terminar.', true);
+    let win = null;
+    try { win = window.open(url, 'vampSiteLogin', 'popup=yes,width=520,height=760'); } catch (e) {}
+    if (!win) {
+      // Janela bloqueada: sem isto a tela ficava muda e parecia que o botao nao fazia nada.
+      show('O navegador bloqueou a janela do Google. Libere as janelas pop-up e toque de novo.');
+      return;
+    }
+    show('Abrindo o Google… o editor entra sozinho quando voce terminar.', true);
     pollPair(pairId);
   });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
