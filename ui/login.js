@@ -2,6 +2,7 @@
   'use strict';
   const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
   const sw = document.getElementById('switch'), swText = document.getElementById('switch-text');
+  const rec = document.getElementById('recover');
   const MSG = {
     bad_login: 'E-mail ou senha incorretos.',
     bad_request: 'Preencha e-mail e senha.',
@@ -22,6 +23,20 @@
     swText.textContent = mode === 'login' ? 'Primeira vez aqui?' : 'Já tem conta?';
     sw.textContent = mode === 'login' ? 'Criar uma conta' : 'Entrar';
     f.password.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+  });
+
+  rec.addEventListener('click', async () => {
+    if (!confirm('Isto volta a senha da conta admin deste computador para a senha padrão e entra nela. Continuar?')) return;
+    clear(); rec.disabled = true;
+    try {
+      const r = await fetch('/api/auth/recover', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+      if (r.ok) { location.href = '/'; return; }
+      show('Não foi possível recuperar o acesso agora.');
+    } catch {
+      show('Não foi possível falar com o Vamp. Tente de novo.');
+    } finally {
+      rec.disabled = false;
+    }
   });
 
   f.addEventListener('submit', async (e) => {
