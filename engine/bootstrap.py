@@ -646,9 +646,6 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
     when it exited because something else took the web UI's port meanwhile."""
     env = dict(os.environ)
     env[updater.TRIAL_ENV] = version
-    # A janela que ja esta aberta aponta para este mesmo endereco e volta sozinha quando o novo
-    # servidor responde: o novo NAO pode abrir outra (eram dois icones do Vamp na barra, 14 Dec 2026).
-    env.setdefault('SAVEGARAGE_NO_BROWSER', '1')
     host, port = address()
     # the new version keeps this start's stdin, stdout and stderr (its words in the same Terminal, a desktop app's
     # lifeline), each one checked first: a closed or dead one is os.devnull, never one it can't start with (macstdio-160)
