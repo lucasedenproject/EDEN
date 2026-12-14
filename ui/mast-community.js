@@ -136,6 +136,9 @@
     btn.classList.toggle('is-in', !!a);
     btn.title = a ? (a.name || a.email || 'Conta do site') : 'Entrar com a conta do site';
     btn.setAttribute('aria-label', btn.title);
+    // o selo: quem comprou o save pelo card da home tem o app
+    var seal = byId('vamp-seal');
+    if (seal) seal.hidden = !(a && a.owns);
     if (a && a.photo) { img.src = a.photo; img.hidden = false; ini.hidden = true; }
     else {
       img.hidden = true; ini.hidden = false;
@@ -152,6 +155,12 @@
       byId('vamp-login-mail').textContent = a.email || '';
       var ph = byId('vamp-login-photo');
       if (a.photo) { ph.src = a.photo; ph.hidden = false; } else { ph.hidden = true; }
+      var sl = byId('vamp-login-seal');
+      if (sl) {
+        sl.hidden = false;
+        sl.textContent = a.owns ? 'Selo ativo: voce tem o app (compra do save).' : 'A compra do save nao apareceu nesta conta.';
+        sl.className = 'vamp-login-seal' + (a.owns ? ' is-on' : ' is-off');
+      }
     } else {
       var msg = byId('vamp-login-msg'); if (msg) { msg.textContent = ''; msg.className = 'vamp-login-msg'; }
       var f = byId('vamp-login-email'); if (f) f.focus();
@@ -181,6 +190,7 @@
               acc.username = d.user.username || '';
               acc.photo = d.user.photo || '';
             }
+            acc.owns = !!(d && d.owns);
             setAccount(acc); paintAccount(); hideLogin();
           });
       })

@@ -124,3 +124,15 @@ html { background: #000; }
 .vamp-login-photo[hidden] { display: none; }
 .vamp-login-name { margin: 0; font-weight: 700; color: #fff; }
 .vamp-login-mail { margin: 2px 0 0; font-size: .82rem; color: rgb(255 255 255 / .60); }
+
+/* O SELO DE QUEM TEM O APP (compra do save no card da home do site) */
+.mast-seal {
+  display: inline-flex; align-items: center; gap: 3px; flex: none;
+  height: 20px; padding: 0 7px; border-radius: 999px;
+  background: #fff; color: #000; font-size: 9px; font-weight: 800; letter-spacing: .06em;
+}
+.mast-seal .icon { width: 10px; height: 10px; }
+.mast-seal[hidden] { display: none; }
+.vamp-login-seal { margin: 0; font-size: .82rem; color: rgb(255 255 255 / .70); }
+.vamp-login-seal.is-on { color: #fff; font-weight: 600; }
+.vamp-login-seal[hidden] { display: none; }
