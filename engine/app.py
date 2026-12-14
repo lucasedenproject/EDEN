@@ -912,7 +912,9 @@ def load_signin():
 # (/api/update/install) and skip one (skipVersion).
 # Vamp: a copy installed by Vamp-Setup.exe updates by running the next release's installer (updater.stage_setup).
 LAYOUT = updater.detect(ROOT, VERSION, DESKTOP)
-if LAYOUT.mode != 'install' and updater.setup_install():
+if LAYOUT.mode != 'install' and (updater.setup_install() or updater.portable_install()):
+    # Vamp instalado pelo instalador OU a pasta extraida do zip: os dois atualizam pelo Vamp-Setup.exe, apontado para
+    # esta mesma pasta, entao a versao nova entra por cima em vez de aparecer uma segunda copia.
     LAYOUT = updater.setup_layout(ROOT, VERSION, DESKTOP)
 UPDATER = updater.Updater(VERSION, LAYOUT, proxy=G.proxy,
                           busy=lambda: JOB['status'] == 'running',
@@ -10786,7 +10788,7 @@ def main():
             print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
         except Exception:
             pass
-        if UPDATER.layout.flavour == updater.SETUP_FLAVOUR:
+        if updater.uses_installer(UPDATER.layout):
             try:                                    # Vamp-Setup.exe replaces the files and starts Vamp again
                 v = updater.run_staged_setup(UPDATER.dir, UPDATER.layout)
             except updater.UpdateError as e:        # it can't start: stay on this version, the page offers the update again
