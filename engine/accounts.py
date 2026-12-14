@@ -54,14 +54,19 @@ def _write_private(path, text):
 
 
 class Accounts:
-    """One instance per running app, holding its data folder's accounts.json and the sessions issued since it
-    started (sessions don't survive a restart of the app: logging in again after an update or a restart is the
-    tradeoff for not keeping session tokens on disk)."""
+    """One instance per running app, holding its data folder's accounts.json — as contas E as sessões. A sessão fica
+    gravada no arquivo, então fechar o app (ou atualizar) não pede o código de novo: é o mesmo token que o navegador
+    do app já guarda no cookie, e o arquivo é 600 (só o dono do computador lê)."""
 
     def __init__(self, data_dir):
         self.path = Path(data_dir) / 'accounts.json'
-        self.sessions = {}                      # token -> {'email': ..., 'role': ..., 'until': monotonic-ish}
         self._load()
+        # A SESSÃO SALVA é o que mantém a pessoa dentro do app de uma abertura para outra. Antes ela vivia só na
+        # memória e fechar o Vamp apagava tudo — o código tinha que ser digitado outra vez (14 Dec 2026).
+        self.sessions = self._doc.setdefault('sessions', {})     # token -> {'email', 'role', 'until', ...}
+        now = time.time()
+        for tok in [t for t, s in self.sessions.items() if not isinstance(s, dict) or s.get('until', 0) < now]:
+            del self.sessions[tok]
 
     # ---- storage -----------------------------------------------------------------------------------------------
     def _load(self):
@@ -71,6 +76,7 @@ class Accounts:
             self._doc = {'users': {}, 'sharedGarlic': None}
         self._doc.setdefault('users', {})
         self._doc.setdefault('sharedGarlic', None)
+        self._doc.setdefault('sessions', {})
 
     def _save(self):
         _write_private(self.path, json.dumps(self._doc, indent=2))
@@ -146,9 +152,9 @@ class Accounts:
                 and self._doc['users'][email]['role'] == 'admin':
             raise AuthError('last_admin')
         del self._doc['users'][email]
-        self._save()
-        for tok in [t for t, s in self.sessions.items() if s['email'] == email]:
+        for tok in [t for t, s in self.sessions.items() if s.get('email') == email]:
             del self.sessions[tok]
+        self._save()
 
     # ---- login / sessions ----------------------------------------------------------------------------------------
     def verify(self, email, password):
@@ -169,10 +175,12 @@ class Accounts:
             if k in ('name', 'username', 'photo', 'clan', 'owns', 'app'):
                 s[k] = v
         self.sessions[token] = s
+        self._save()                            # fica gravado: fechar o app não desloga mais
         return token
 
     def end_session(self, token):
         self.sessions.pop(token, None)
+        self._save()
 
     def session(self, token):
         """{'email', 'role'} for a live token, else None (also drops it once it has expired)."""
@@ -183,6 +191,7 @@ class Accounts:
             return None
         if s['until'] < time.time():
             del self.sessions[token]
+            self._save()
             return None
         return {k: v for k, v in s.items() if k != 'until'}
 
