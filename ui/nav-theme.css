@@ -1,89 +1,127 @@
 /* ================================================================ Vamp nav bar
-   The masthead's row of loose pills became ONE glass bar, the same shape the site
-   (vampshop.base44.app) uses at the bottom: a rounded capsule holding icon-over-label
-   items, the item in use lit from inside, the account status reading as a chip at the
-   start of the bar. Everything here is presentation only: same elements, same actions. */
+   Os botoes do topo sao REDONDOS, como os do site: um circulo escuro com o icone no
+   meio, o nome no title e no leitor de tela, o item em uso aceso. A unica peca com
+   texto e o seletor de idioma. Tudo aqui e so aparencia: mesmos elementos, mesmas
+   acoes. */
 
 .mast-side {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 5px;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / .13) 0%, rgb(255 255 255 / .05) 46%, rgb(255 255 255 / .028) 100%),
-    rgb(10 10 16 / .55);
-  border: 1px solid rgb(255 255 255 / .12);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  backdrop-filter: blur(18px) saturate(165%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .22),
-    0 18px 40px rgb(0 0 0 / .45),
-    0 3px 10px rgb(0 0 0 / .28);
+  gap: 6px;
+  margin-inline-start: auto;
 }
 
-/* one item: the icon on top, its name under it, in the bar's own voice */
 .mast-side .mast-pill,
-.mast-side .lang {
+.mast-side .mast-btn {
   position: relative;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 0;
-  padding: 8px 13px 7px;
-  border: 1px solid transparent;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+  color: rgb(255 255 255 / .80);
+  text-decoration: none;
+  transition: background-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.mast-side .mast-pill .icon,
+.mast-side .mast-btn .icon { width: 17px; height: 17px; color: inherit; }
+
+/* o nome do botao nao ocupa a roda: fica no title e no aria-label */
+.mast-side .mast-pill .mast-pill-label,
+.mast-side .mast-pill .find-kbd { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .mast-side .mast-pill:hover,
+  .mast-side .mast-btn:hover { background: #fff; color: #000; }
+}
+
+/* o item em uso, e uma atualizacao esperando: a roda acesa */
+.mast-side .mast-pill[aria-current="page"],
+.mast-side .mast-pill.is-new { background: #fff; color: #000; }
+
+/* a bolinha verde da atualizacao */
+.mast-side .upd-dot {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 2px #0b0b0e;
+}
+
+/* a foto do comando, na roda do topo */
+.mast-ava { padding: 0; overflow: hidden; }
+.mast-ava img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* o selo de conexao: pastilha curta, com a bolinha do estado */
+.mast-side .status { display: flex; align-items: center; gap: 6px; }
+.mast-side .status:empty { display: none; }
+.mast-side .status .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: 15rem;
+  padding: .34rem .7rem;
   border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  color: rgb(255 255 255 / .66);
+  background: rgb(255 255 255 / .07);
+  color: rgb(255 255 255 / .74);
   font-size: .68rem;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, border-color .18s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.mast-side .mast-pill .icon,
-.mast-side .lang .icon { width: 1.05rem; height: 1.05rem; color: inherit; }
-.mast-side .mast-pill .mast-pill-label { display: block; line-height: 1; }
-.mast-side .mast-pill .find-kbd { position: absolute; top: 5px; inset-inline-end: 7px; font-size: .55rem; opacity: .45; }
+.mast-side .status .pill b { color: #fff; font-weight: 700; }
 
-@media (hover: hover) and (pointer: fine) {
-  .mast-side .mast-pill:hover,
-  .mast-side .lang:hover { background: rgb(255 255 255 / .12); color: #fff; }
-}
-
-/* the item in use: the glass capsule of the site's nav, lit from the top edge */
-.mast-side .mast-pill[aria-current="page"] {
-  background: linear-gradient(180deg, rgb(255 255 255 / .26) 0%, rgb(255 255 255 / .11) 100%);
-  border-color: rgb(255 255 255 / .28);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 8px 20px rgb(0 0 0 / .34);
-}
-.mast-side .mast-pill[aria-current="page"] .icon { color: #fff; }
-
-/* the account status, at the start of the bar, quieter than the actions beside it */
-.mast-side .status { align-items: center; gap: 4px; padding-inline: 4px; }
-.mast-side .status:not(:empty) {
-  padding-inline-end: 9px;
-  margin-inline-end: 3px;
-  border-inline-end: 1px solid rgb(255 255 255 / .13);
-}
-.mast-side .status .pill {
-  min-height: 0;
-  padding: 5px 9px;
+/* o idioma, a unica peca com texto na barra */
+.mast-side .lang {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  height: 38px;
+  padding: 0 .7rem 0 .6rem;
+  border: 0;
   border-radius: 999px;
   background: rgb(255 255 255 / .07);
-  border-color: transparent;
-  color: rgb(255 255 255 / .70);
-  font-size: .64rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+  color: rgb(255 255 255 / .80);
 }
-.mast-side .status .pill b { color: #fff; }
+.mast-side .lang .icon { width: 16px; height: 16px; color: inherit; }
+.mast-side .lang select {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+}
 
-/* the language picker keeps its own little capsule inside the bar */
-.mast-side .lang { padding: 8px 11px 7px; }
-.mast-side .lang select { font-size: .68rem; font-weight: 600; color: #fff; padding-block: .1rem; }
+@media (max-width: 900px) {
+  .mast-side { flex-wrap: wrap; }
+}
+
+@media (max-width: 640px) {
+  .mast-row { flex-direction: column; align-items: stretch; gap: var(--sg-space-3); }
+  .mast-side {
+    position: static;
+    width: 100%;
+    justify-content: flex-start;
+    margin-inline-start: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mast-side::-webkit-scrollbar { display: none; }
+}
 
 /* ================================================================ footer: Vamp and the site */
 .foot-brand { display: flex; align-items: center; gap: var(--sg-space-3); flex-wrap: wrap; }
@@ -122,8 +160,8 @@
 /* ================================================================ o cartao do topo
    O cabecalho virou UM cartao, o mesmo desenho do topo da home do site
    (vampshop.base44.app): fundo preto translucido, cantos redondos, sombra — e nenhuma
-   borda, porque ela nao gosta de bordas. Dentro dele ficam a marca, as pastilhas de
-   acao e, embaixo, o card do crew em 3D com o Pix ao lado. */
+   borda, porque ela nao gosta de bordas. Dentro dele ficam a marca, as rodas de acao e,
+   embaixo, o card do comando com o Pix ao lado. */
 
 .mast-row.mast-card {
   position: relative;
@@ -137,19 +175,18 @@
   box-shadow: 0 16px 40px rgb(0 0 0 / .55);
 }
 
-/* as pastilhas ficam soltas dentro do cartao: sem a moldura de vidro e sem fio em volta */
+/* as rodas ficam soltas dentro do cartao: sem a moldura de vidro e sem fio em volta */
 .mast-row.mast-card .mast-side {
   padding: 0;
-  gap: 2px;
+  gap: 6px;
   border: 0;
   background: transparent;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.mast-row.mast-card .mast-pill[aria-current="page"] { border-color: transparent; }
 
-/* ---- o card do crew: o mesmo do site, girando devagar em perspectiva ---- */
+/* ---- o card do comando: a foto grande, o nome e o selo ---- */
 .mast-crew {
   flex: 1 1 100%;
   display: flex;
@@ -163,39 +200,58 @@
 .crew3d {
   display: flex;
   align-items: center;
-  gap: .6rem;
+  gap: .7rem;
   min-width: 0;
-  flex: 1 1 20rem;
-  padding: .45rem .55rem;
-  border-radius: 14px;
+  flex: 1 1 22rem;
+  padding: .5rem .6rem;
+  border-radius: 16px;
   border: 0;
-  background: rgb(255 255 255 / .06);
+  background: linear-gradient(180deg, rgb(255 255 255 / .10) 0%, rgb(255 255 255 / .04) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
   color: #fff;
   text-decoration: none;
-  transform-style: preserve-3d;
-  animation: crew-3d-float 9s ease-in-out infinite alternate;
+  /* sem girar: o texto em perspectiva saia borrado, e era isso que estragava o card.
+     O card so flutua alguns pixels, o suficiente para nao ficar parado. */
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  animation: crew-3d-float 11s ease-in-out infinite alternate;
 }
-.crew3d:hover { background: rgb(255 255 255 / .1); }
+.crew3d:hover { background: linear-gradient(180deg, rgb(255 255 255 / .15) 0%, rgb(255 255 255 / .06) 100%); }
 
 @keyframes crew-3d-float {
-  from { transform: perspective(1200px) rotateY(-4deg) rotateX(1.6deg) translate3d(0, 0, 0); }
-  to { transform: perspective(1200px) rotateY(4deg) rotateX(-1.6deg) translate3d(0, -4px, 0); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -3px, 0); }
 }
 
-.crew3d-logo { width: 40px; height: 40px; flex: none; border-radius: 12px; object-fit: cover; display: block; }
-.crew3d-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.crew3d-kicker { font-size: .58rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: rgb(255 255 255 / .42); line-height: 1; }
-.crew3d-name { font-size: .95rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crew3d-motto { font-size: .68rem; font-weight: 600; color: rgb(255 255 255 / .5); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crew3d-free { margin-inline-start: auto; flex: none; padding: .22rem .5rem; border-radius: 999px; background: rgb(52 211 153 / .16); color: rgb(52 211 153); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.crew3d-logo {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(255 255 255 / .10);
+}
+.crew3d-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.crew3d-kicker { font-size: .56rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: rgb(255 255 255 / .45); line-height: 1; }
+.crew3d-name { font-size: 1rem; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew3d-motto { font-size: .68rem; font-weight: 600; color: rgb(255 255 255 / .52); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew3d-free { margin-inline-start: auto; flex: none; padding: .24rem .55rem; border-radius: 999px; background: rgb(52 211 153 / .16); color: rgb(52 211 153); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 
-/* ---- o Pix, na mesma linha do crew ---- */
+/* ---- o Pix, na mesma linha do comando ---- */
 .mast-pay { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 .pay-pix,
 .pay-link {
-  display: inline-flex; align-items: center; gap: .35rem;
-  padding: .42rem .8rem; border-radius: 999px; border: 0;
-  font-size: .68rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .42rem .8rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .pay-pix { background: #fff; color: #000; }
 .pay-pix b { font-weight: 900; }
