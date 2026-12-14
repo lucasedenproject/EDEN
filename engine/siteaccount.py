@@ -114,21 +114,22 @@ def pair(pair_id):
     raise SiteDown(str((d or {}).get('error') or status))
 
 
-def app_login(username, password):
-    """Entra na conta do site pelo @ e pela SENHA DO APP (criada na conta, no site).
+def app_login(code):
+    """Entra na conta do site pelo CODIGO DE ACESSO da conta.
 
-    Devolve (ficha, None) quando entra, ou (None, codigo) quando o site recusa:
-    bad_login, no_password (ainda nao criou a senha do app) ou locked (muitas tentativas).
+    O codigo e gerado sozinho para cada conta com o app liberado e aparece no site (Minha
+    conta -> Seguranca) e no painel do save. Devolve (ficha, None) quando entra, ou
+    (None, codigo) quando o site recusa: bad_login (codigo errado) ou no_access (a conta
+    ainda nao tem o app liberado).
     """
-    username = (username or '').strip().lstrip('@').lower()
-    if not username or not password:
+    code = (code or '').strip()
+    if not code:
         return None, 'bad_request'
-    code, d = _call('/functions/appPassword',
-                    {'action': 'login', 'username': username, 'password': password or ''})
-    if code == 200 and isinstance(d, dict) and d.get('ok'):
+    status, d = _call('/functions/appCode', {'action': 'login', 'code': code})
+    if status == 200 and isinstance(d, dict) and d.get('ok'):
         ficha = _ficha(d)
         return (ficha, None) if ficha['email'] else (None, 'bad_login')
     err = d.get('error') if isinstance(d, dict) else None
-    if code in (401, 403, 429):
+    if status in (401, 403, 429):
         return None, (err or 'bad_login')
-    raise SiteDown(str(err or code))
+    raise SiteDown(str(err or status))
