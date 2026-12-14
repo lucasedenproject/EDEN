@@ -1,12 +1,15 @@
 // Vamp - o cabecalho igual ao do site (mast).
 'use strict';
-// O CABECALHO DO APP E O DO SITE, COM A MESMA FONTE.
+// O CABECALHO DO APP E O DO SITE, COM A MESMA FONTE E OS MESMOS BOTOES.
 //
-// O site monta esse topo com o que esta no painel: as redes cadastradas (a LivePix entre elas),
-// a foto de cada servidor do Discord com quem esta online agora e o comando oficial. O app do
-// computador nao tem login do site, entao le tudo de uma vez na funcao desktopHeader - a mesma
-// leitura que a home faz - e guarda o retrato. Site fora do ar: o ultimo retrato continua no
-// topo, em vez de um cabecalho vazio.
+// O site monta esse topo com o que esta no painel: o emblema do comando, as redes cadastradas
+// (a LivePix entre elas), a foto de cada servidor do Discord com quem esta online agora e o
+// cartao do comando. O app do computador nao tem login do site, entao le tudo de uma vez na
+// funcao desktopHeader - a mesma leitura que a home faz - e guarda o retrato. Site fora do ar:
+// o ultimo retrato continua no topo, em vez de um cabecalho vazio.
+//
+// Aqui tambem mora o botao da aba COMUNIDADE: ele nunca teve nada ligado a ele, entao clicar
+// nao abria painel nenhum (14 Dec 2026: "quando clica em comunidade nao aparece nada").
 (function (window, document) {
   var API = 'https://vampshop.base44.app/functions/desktopHeader';
   var KEY = 'vamp:header:v1';
@@ -21,7 +24,17 @@
   function recall() { try { return JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function remember(data) { try { window.localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* modo privado */ } }
 
-  // As redes: o PNG de cada marca, sem pastilha, como no botao do site.
+  // ---- o painel da comunidade ----
+  function panel(force) {
+    var box = byId('community-panel'), tab = byId('community-tab');
+    if (!box || !tab) return;
+    var open = typeof force === 'boolean' ? force : box.hidden;
+    box.hidden = !open;
+    tab.classList.toggle('is-open', open);
+    tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  // ---- as redes: o PNG de cada marca, sem pastilha, como no botao do site ----
   function socials(list) {
     var box = byId('mast-socials');
     if (!box) return;
@@ -36,7 +49,7 @@
     box.hidden = false;
   }
 
-  // A foto do servidor (GIF quando o Discord tem um) e a bolinha de quem esta online.
+  // ---- a foto do servidor (GIF quando o Discord tem um) e a bolinha de quem esta online ----
   function server(s) {
     var key = s.key;
     var links = document.querySelectorAll('[data-srv="' + key + '"]');
@@ -64,12 +77,15 @@
     if (ico && s.icon) { ico.src = s.icon; ico.hidden = false; if (gsvg) gsvg.hidden = true; }
   }
 
-  // O comando oficial: nome, lema, emblema e os dois botoes.
+  // ---- o comando oficial: emblema, nome, lema e os dois botoes ----
   function crew(c) {
     if (!c) return;
+    var mark = byId('mast-mark-img');
+    if (mark && c.logo) mark.src = c.logo;
+    var logo = byId('crew-logo');
+    if (logo && c.logo) { logo.src = c.logo; logo.alt = 'Emblema do comando ' + (c.name || 'oficial'); }
     var name = byId('crew-name'); if (name && c.name) name.textContent = c.name;
     var motto = byId('crew-motto'); if (motto && c.motto) motto.textContent = c.motto;
-    var logo = byId('crew-logo'); if (logo && c.logo) logo.src = c.logo;
     var join = byId('crew-join'); if (join && c.discord) join.setAttribute('href', c.discord);
     var hier = byId('crew-hier'); if (hier && c.url) hier.setAttribute('href', c.url);
   }
@@ -91,8 +107,19 @@
       .catch(function () { /* sem site: fica o ultimo retrato */ });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
-  else load();
+  // ---- os botoes do topo: a aba e as fotos dos servidores abrem o painel (como no site) ----
+  function wire() {
+    var tab = byId('community-tab');
+    if (tab) tab.addEventListener('click', function (e) { e.preventDefault(); panel(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.mast-srv'), function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); panel(true); });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel(false); });
+  }
 
-  window.vampHeader = { load: load };
+  function start() { wire(); load(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  window.vampHeader = { load: load, panel: panel };
 })(window, document);
