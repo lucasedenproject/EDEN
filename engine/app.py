@@ -10339,6 +10339,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, {'error': 'forbidden'})
         if path == '/api/auth/handoff':                            # a janela do app buscando o login feito no site
             return self._auth_handoff()
+        if path == '/api/auth/site-pair':                          # o app perguntando pelo par desta tentativa
+            return self._site_pair(parse_qs(url.query).get('pair', [''])[0])
         if path.startswith('/api/auth/'):
             return self._auth_api('GET', url)
         if path == '/auth' and parse_qs(url.query).get('code'):     # voltando do login do site (e do Google)
@@ -10782,6 +10784,38 @@ class H(BaseHTTPRequestHandler):
     def _vamp_session(self):
         return ACCOUNTS.session(ACCOUNTS.cookie_from(self.headers.get('Cookie')))
 
+    def _site_enter(self, who):
+        """A conta do site vira a sessao deste computador: cria (ou promove) o usuario local e
+        devolve o token. Admin no site e admin aqui."""
+        email = who['email']
+        role = 'admin' if who.get('role') == 'admin' else 'user'
+        mine = next((u for u in ACCOUNTS.list_users() if u['email'] == email), None)
+        if mine is None:
+            ACCOUNTS.create_user(email, secrets.token_urlsafe(18), role)
+        elif role == 'admin' and mine['role'] != 'admin':
+            ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
+        return ACCOUNTS.start_session(email, role, who), email, role
+
+    def _site_pair(self, pair_id):
+        """O app perguntando pelo par (login feito no site, Google inclusive): a sessao entra
+        aqui mesmo, sem o navegador precisar abrir 127.0.0.1 — era ai que travava."""
+        try:
+            who = siteaccount.pair(pair_id)
+        except siteaccount.SiteDown:
+            return self._send(502, {'error': 'site_down'})
+        if not who or not who.get('email'):
+            return self._send(200, {'ok': False, 'waiting': True})       # ainda nao entrou: segue perguntando
+        token, email, role = self._site_enter(who)
+        payload = json.dumps(dict({'ok': True, 'email': email, 'role': role}, **who)).encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d'
+                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def _site_handoff(self, code):
         """Voltando do login do site (inclusive o Google): o codigo de uso unico vira a sessao local."""
         try:
@@ -10790,14 +10824,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(502, raw=self.HANDOFF_FAIL, ctype='text/html; charset=utf-8')
         if not who or not who.get('email'):
             return self._send(400, raw=self.HANDOFF_FAIL, ctype='text/html; charset=utf-8')
-        email = who['email']
-        role = 'admin' if who.get('role') == 'admin' else 'user'
-        mine = next((u for u in ACCOUNTS.list_users() if u['email'] == email), None)
-        if mine is None:
-            ACCOUNTS.create_user(email, secrets.token_urlsafe(18), role)
-        elif role == 'admin' and mine['role'] != 'admin':
-            ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
-        token = ACCOUNTS.start_session(email, role, who)
+        token, _email, _role = self._site_enter(who)
         # O login terminou no navegador de fora: a sessao fica guardada e a janela do app busca
         # em /api/auth/handoff. Esta pagina so avisa que ja pode voltar — o site nunca abre dentro
         # da janela do editor.

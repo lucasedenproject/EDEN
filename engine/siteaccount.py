@@ -98,3 +98,17 @@ def redeem(code):
     if status in (400, 404):
         return None
     raise SiteDown(str((d or {}).get('error') or status))
+
+def pair(pair_id):
+    """O app pergunta pelo par que a tela dele inventou. Devolve a ficha de quem entrou no site
+    (inclusive pelo Google) ou None enquanto a pessoa ainda nao entrou."""
+    pair_id = (pair_id or '').strip()
+    if not pair_id or len(pair_id) > 64:
+        return None
+    status, d = _call('/functions/appPair', {'pair': pair_id})
+    if status == 200 and isinstance(d, dict) and d.get('ok'):
+        ficha = _ficha(d)
+        return ficha if ficha['email'] else None
+    if status in (400, 404) or (isinstance(d, dict) and d.get('waiting')):
+        return None
+    raise SiteDown(str((d or {}).get('error') or status))

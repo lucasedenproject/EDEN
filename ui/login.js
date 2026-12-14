@@ -86,14 +86,35 @@
   // nunca o navegador de fora), e quando o Google termina la a sessao volta sozinha para ca.
   // Antes o window.open levava 'noopener', que devolve null: a tela achava que a janela nao
   // abriu e parava de esperar — era por isso que nada acontecia no app.
+  // O PAR DESTA TENTATIVA: um codigo comprido e aleatorio que a tela do site devolve quando a
+  // pessoa entra. O app pergunta por ele ao proprio servidor (/api/auth/site-pair), que fala
+  // com o site pela API — o navegador nunca precisa abrir 127.0.0.1, que era onde travava.
+  function newPair() {
+    try {
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) { return String(Date.now()) + Math.random().toString(16).slice(2, 18); }
+  }
+  async function takePair(pairId) {
+    try {
+      const r = await fetch('/api/auth/site-pair?pair=' + encodeURIComponent(pairId), { cache: 'no-store' });
+      const d = await r.json().catch(() => null);
+      if (d && d.ok) { location.href = '/'; return true; }
+    } catch (e) {}
+    return false;
+  }
+
   $('google').addEventListener('click', () => {
-    const url = SITE + '/login?app=' + encodeURIComponent(location.origin);
+    const pairId = newPair();
+    const url = SITE + '/login?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId;
     try { window.open(url, 'vampSiteLogin', 'popup=yes,width=520,height=760'); } catch (e) {}
     show('Entre com o Google na janela do site: o editor entra sozinho quando voce terminar.', true);
     let tries = 0;
     const timer = setInterval(async () => {
       if (++tries > 150) { clearInterval(timer); return; }        // 5 minutos
-      await takeHandoff();
+      if (await takePair(pairId)) { clearInterval(timer); return; }
+      await takeHandoff();                                        // reserva: o caminho antigo
     }, 2000);
   });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
