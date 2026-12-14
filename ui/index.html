@@ -51,6 +51,36 @@
   <script defer src="npcfaces.js"></script>
   <script defer src="app.js"></script>
   <script defer src="mast-community.js"></script>
+  <!-- Ajustes do topo: a janela abre inteira e legivel mesmo se um tema faltar, e o topo fica
+       so com a conta e os botoes (sem a marca, sem "todos os cursos", sem a aba Comunidade). -->
+  <style id="vamp-top-fixes">
+    /* a janela de Ajustes: medidas fixas, sem depender dos tokens do tema */
+    #settings-dlg { width: min(26rem, calc(100% - 32px)); padding: 0; }
+    #settings-dlg .dialog-box { display: grid; gap: 16px; padding: 20px; max-width: 26rem; }
+    #settings-dlg .cv-lead { margin: 0; font-size: 11.5px; line-height: 1.4; color: rgb(255 255 255 / .62); }
+    #settings-dlg .st-list { display: flex; flex-direction: column; gap: 6px; }
+    #settings-dlg .st-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: rgb(255 255 255 / .06); color: #fff; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+    #settings-dlg .st-ico { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; background: rgb(255 255 255 / .10); }
+    #settings-dlg .st-ico .icon { width: 16px; height: 16px; }
+    #settings-dlg .st-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    #settings-dlg .st-name { font-size: 12.5px; font-weight: 800; line-height: 1.15; }
+    #settings-dlg .st-desc { font-size: 10.5px; font-weight: 500; line-height: 1.3; color: rgb(255 255 255 / .62); }
+    #settings-dlg .st-chev { width: 14px; height: 14px; flex: none; opacity: .6; }
+    #settings-dlg .st-gh { margin: 10px 0 0; font-size: 9px; font-weight: 900; line-height: 1; letter-spacing: .18em; text-transform: uppercase; color: rgb(255 255 255 / .45); }
+    #settings-dlg .st-gh:first-child { margin-top: 0; }
+    #settings-dlg .st-row select { flex: none; max-width: 8.5rem; padding: 6px 8px; border: 0; border-radius: 8px; background: rgb(255 255 255 / .12); color: #fff; font-size: 11px; font-weight: 700; }
+    #settings-dlg .dialog-actions { display: flex; gap: 12px; align-items: center; }
+
+    /* o topo: so a conta e os botoes */
+    .mast-mark, .mast-titles, .mast-tabs { display: none !important; }
+    .mast-actions { margin-inline-start: auto; }
+    .mast-account { width: 44px; height: 44px; }
+    .mast-account-img { width: 44px !important; height: 44px !important; }
+    .mast-account-ini { font-size: 15px; }
+    .mast-tools { gap: 8px; }
+    .mast-tool { width: 40px; height: 40px; }
+    .mast-tool .icon { width: 19px; height: 19px; }
+  </style>
 </head>
 <body>
   <!-- sprite:start (icons from icons.svg: Lucide, ISC, see icons-LICENSE.txt; gun, ammo, wardrobe/gear icons and the road signs drawn for Vamp; the D-pad presses are Lucide's arrows with a heavier stroke, never mirrored) -->
