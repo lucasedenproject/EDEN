@@ -8815,7 +8815,7 @@
     const sub = ['clothing', 'weapons', 'outfits', 'editor', 'barber', 'tools'].includes(W.sub) ? W.sub : 'clothing';
     const stage = sub === 'weapons' ? wdWeaponsStage(s, gunsHere)
       : sub === 'outfits' ? `<div class="group wd-stage-card">${ofMain(s, who)}</div>`
-      : sub === 'editor' ? `<div class="group wd-stage-card">${nw3Switch()}${nw3On() ? nw3Html() : oeMain(s, who)}</div>`
+      : sub === 'editor' ? `${wdBodyCard(s, who)}<div class="group wd-stage-card">${nw3Switch()}${nw3On() ? nw3Html() : oeMain(s, who)}</div>`
       : sub === 'tools' ? wdToolsStage(s, who)
       : sub === 'barber' ? `${clPromo(s, who, 'barber')}<div class="wd-barber">${wdBarberStage(s, who)}</div><div class="cl-stage">${wdCharLooksStage(s, who)}</div>`
       : wdClothingStage(s, gunsHere);
@@ -10511,6 +10511,15 @@
   // 1.59.0 (npcswap): the old places lead to NPC swap, where every look swap is
   const nsLink = who => `<div class="callout info ns-link"><span>${esc('Every look swap, for Lucia and Jason, is in one place now: NPC swap.')}</span>
       <button type="button" class="btn small primary" data-act="ns-open" data-who="${who}">${ic('user')}<span>${esc('Open NPC swap')}</span>${ic('chevron-right', 1)}</button></div>`;
+  // O CORPO À MÃO NO CARD DO EDITOR: os controles de corpo do jogo aparecem abertos, na
+  // primeira coisa que a pessoa vê ao abrir o Editor, sem ter de procurar na aba do barbeiro.
+  function wdBodyCard(s, who) {
+    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
+    if (!R || !c) return '';
+    const pick = clEdit(draftOf(s.file).charLooks)[who], on = wdExp() || !!pick;
+    const html = clSliders(s, who, R, c, pick, on, true);
+    return html ? `<div class="group wd-stage-card cl-body-card">${html}</div>` : '';
+  }
   function wdCharLooksStage(s, who) {
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
     const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
@@ -10614,10 +10623,10 @@
     for (const k of kits) { const l = layer.get(k); if (!l || Object.hasOwn(out, l)) return null; out[l] = k; }
     return out;
   }
-  function clSliders(s, who, R, c, pick, on) {
+  function clSliders(s, who, R, c, pick, on, openNow) {
     const SL = (Array.isArray(R.sliders) ? R.sliders : []).filter(x => clHex(x?.id) && typeof x.name === 'string' && Array.isArray(x.opts) && x.opts.length);
     if (!SL.length) return '';
-    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!S.wd.clSl?.[who] || n > 0;
+    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!openNow || !!S.wd.clSl?.[who] || n > 0;
     let grp = '';
     const rows = !open ? '' : SL.map(x => {
       const staged = x.id in sh, kit = staged ? sh[x.id] : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
