@@ -1,60 +1,30 @@
-/* ================================================================ o topo, igual ao do site
-   O mesmo desenho do cabecalho de vampshop.base44.app, peça por peça: o cartao preto
-   translucido de cantos redondos, a foto do comando, "Todos os cursos / Comunidade", as
-   rodas de acao a direita e, embaixo, a aba COMUNIDADE com as fotos dos servidores. Abrindo
-   a aba vem o cartao do comando, do mesmo jeito que no site. */
+/* ================================================================ o topo
+   O formato do site - o cartao de cantos redondos e as rodas de acao - com o conteudo
+   deste app: a marca Vamp, o status da conexao, o comando e o Pix. As cores saem das
+   variaveis do app, entao o tema claro, o escuro e os conjuntos de cores continuam
+   valendo. */
 
 .mast-top {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
 }
 
-/* a foto do comando, quadradinha como no site */
-.mast-mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 10px;
-  background: rgb(255 255 255 / .07);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
-}
-.mast-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mast-top .brand { min-width: 0; }
 
-.mast-title { min-width: 0; flex: 1; }
-.mast-eyebrow {
-  margin: 0;
-  font-size: 7.5px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / .40);
-}
-.mast-name {
-  margin: 4px 0 0;
-  font-family: var(--sg-font-display, 'Anton', Impact, sans-serif);
-  font-size: 13px;
-  font-weight: 800;
-  font-stretch: 90%;
-  line-height: 1;
-  text-transform: uppercase;
-  color: #fff;
-}
-
-/* as rodas de acao: o mesmo circulo #0c0c0e do site, com o brilho de dentro */
 .mast-side {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-left: auto;
+  min-width: 0;
 }
 
+/* as rodas de acao: o mesmo circulo do site */
 .mast-side .mast-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -64,9 +34,9 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #0c0c0e;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
-  color: rgb(255 255 255 / .75);
+  background: var(--sg-surface-2);
+  box-shadow: inset 0 0 0 1px var(--sg-line-2);
+  color: var(--sg-text-2);
   text-decoration: none;
   transition: background-color .16s ease, color .16s ease;
 }
@@ -75,9 +45,9 @@
 .mast-side .mast-pill .find-kbd { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
-  .mast-side .mast-pill:hover { background: #17171b; color: #fff; }
+  .mast-side .mast-pill:hover { background: var(--sg-surface-3); color: var(--sg-text-1); }
 }
-.mast-side .mast-pill.is-new { background: #fff; color: #000; }
+.mast-side .mast-pill.is-new { background: var(--sg-accent-solid); color: var(--sg-text-on-accent); }
 
 .mast-side .upd-dot {
   position: absolute;
@@ -86,12 +56,12 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 2px #0c0c0e;
+  background: var(--sg-ok);
+  box-shadow: 0 0 0 2px var(--sg-surface-2);
 }
 
 /* o selo de conexao: pastilha curta */
-.mast-side .status { display: flex; align-items: center; gap: 6px; }
+.mast-side .status { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mast-side .status:empty { display: none; }
 .mast-side .status .pill {
   display: inline-flex;
@@ -100,8 +70,8 @@
   max-width: 15rem;
   padding: .34rem .7rem;
   border-radius: 999px;
-  background: rgb(255 255 255 / .07);
-  color: rgb(255 255 255 / .74);
+  background: var(--sg-surface-2);
+  color: var(--sg-text-2);
   font-size: .68rem;
   font-weight: 600;
   line-height: 1;
@@ -109,213 +79,65 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.mast-side .status .pill b { color: #fff; font-weight: 700; }
+.mast-side .status .pill b { color: var(--sg-text-1); font-weight: 700; }
 
-/* a linha da aba: COMUNIDADE e as fotos dos servidores */
-.mast-tabs {
+/* ---- o card do comando: o mesmo do site, girando devagar em perspectiva ---- */
+.mast-crew {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px 8px;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 0 12px 12px;
 }
 
-.mast-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / .06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
-  color: rgb(255 255 255 / .55);
-  font-size: 9.5px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  transition: background-color .16s ease, color .16s ease;
-}
-.mast-tab:hover { color: #fff; }
-.mast-tab.is-open { background: #fff; color: #000; box-shadow: none; }
-.mast-chev { width: 12px; height: 12px; transition: transform .26s ease; }
-.mast-tab.is-open .mast-chev { transform: rotate(180deg); }
-
-.mast-srv {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 8px;
-  background: rgb(255 255 255 / .08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15);
-  color: rgb(255 255 255 / .70);
-  transition: filter .16s ease;
-}
-.mast-srv:hover { filter: brightness(1.25); }
-.mast-srv img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.mast-srv .icon { width: 14px; height: 14px; }
-.mast-srv-on {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 2px #0a0a0d;
-}
-
-/* a aba aberta */
-.mast-panel { padding: 8px 10px 10px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .10); }
-.mast-lead { margin: 0; font-size: 11.5px; font-weight: 500; line-height: 1.35; color: rgb(255 255 255 / .60); }
-.mast-lead b { color: #fff; font-weight: 700; }
-
-.mast-servers { display: grid; gap: 6px; margin-top: 8px; }
-@media (min-width: 560px) { .mast-servers { grid-template-columns: 1fr 1fr; } }
-
-.srv-card {
+.crew3d {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / .05);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
-  color: #fff;
-  text-decoration: none;
-  transition: background-color .16s ease;
-}
-.srv-card:hover { background: rgb(255 255 255 / .09); }
-
-.srv-icon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  flex: none;
-  overflow: hidden;
+  gap: .6rem;
+  min-width: 0;
+  flex: 1 1 20rem;
+  padding: .45rem .55rem;
   border-radius: 14px;
-  background: rgb(0 0 0 / .60);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15);
-}
-.srv-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.srv-icon--discord { color: rgb(255 255 255 / .70); }
-.srv-icon--discord .icon { width: 20px; height: 20px; }
-.srv-on {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 2px #0b0b0e;
-}
-
-.srv-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.srv-name { font-family: var(--sg-font-display, 'Anton', Impact, sans-serif); font-size: 14px; font-weight: 800; font-stretch: 90%; line-height: 1; text-transform: uppercase; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.srv-meta { margin-top: 6px; font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: .10em; text-transform: uppercase; color: rgb(255 255 255 / .45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.srv-go {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  border-radius: 50%;
-  background: #fff;
-  color: #000;
-}
-.srv-go .icon { width: 16px; height: 16px; }
-
-/* ---- o cartao do comando: o codigo do site, inteiro ---- */
-.crew-card {
-  margin-top: 8px;
-  padding: 10px;
-  border-radius: 12px;
-  background: rgb(255 255 255 / .06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
-}
-.crew-top { display: flex; align-items: center; gap: 10px; }
-.crew-logo {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 12px;
-  background: rgb(255 255 255 / .08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15);
-}
-.crew-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.crew-info { min-width: 0; flex: 1; }
-.crew-kicker { margin: 0; font-size: 7.5px; font-weight: 900; line-height: 1; letter-spacing: .26em; text-transform: uppercase; color: rgb(255 255 255 / .40); }
-.crew-name { margin: 4px 0 0; font-family: var(--sg-font-display, 'Anton', Impact, sans-serif); font-size: 14px; font-weight: 800; font-stretch: 90%; line-height: 1; text-transform: uppercase; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.crew-motto { margin: 4px 0 0; font-size: 10px; font-weight: 500; line-height: 1.1; color: rgb(255 255 255 / .45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.crew-free {
-  flex: none;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgb(52 211 153 / .15);
-  color: #34d399;
-  font-size: 8px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.crew-actions { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.crew-join {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 1;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #fff;
-  color: #000;
-  font-size: 9.5px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  border: 0;
+  background: var(--sg-surface-2);
+  color: var(--sg-text-1);
   text-decoration: none;
+  transform-style: preserve-3d;
+  animation: crew-3d-float 9s ease-in-out infinite alternate;
 }
-.crew-join .icon { width: 14px; height: 14px; }
-.crew-hier {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / .08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
-  color: rgb(255 255 255 / .65);
-  font-size: 9.5px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-decoration: none;
+.crew3d:hover { background: var(--sg-surface-3); }
+
+@keyframes crew-3d-float {
+  from { transform: perspective(1200px) rotateY(-4deg) rotateX(1.6deg) translate3d(0, 0, 0); }
+  to { transform: perspective(1200px) rotateY(4deg) rotateX(-1.6deg) translate3d(0, -4px, 0); }
 }
-.crew-hier:hover { color: #fff; }
-.crew-hier .icon { width: 12px; height: 12px; }
+
+.crew3d-logo { width: 40px; height: 40px; flex: none; border-radius: 12px; object-fit: cover; display: block; }
+.crew3d-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.crew3d-kicker { font-size: .58rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--sg-text-3); line-height: 1; }
+.crew3d-name { font-size: .95rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew3d-motto { font-size: .68rem; font-weight: 600; color: var(--sg-text-2); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew3d-free { margin-inline-start: auto; flex: none; padding: .22rem .5rem; border-radius: 999px; background: rgb(52 211 153 / .16); color: rgb(52 211 153); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ---- o Pix, na mesma linha do crew ---- */
+.mast-pay { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.pay-pix,
+.pay-link {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .42rem .8rem; border-radius: 999px; border: 0;
+  font-size: .68rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.pay-pix { background: var(--sg-text-1); color: var(--sg-bg); }
+.pay-pix b { font-weight: 900; }
+.pay-link { background: var(--sg-surface-2); color: var(--sg-text-2); }
+.pay-link:hover { background: var(--sg-surface-3); color: var(--sg-text-1); }
 
 @media (max-width: 640px) {
-  .mast-title { display: none; }
-  .mast-side { overflow-x: auto; scrollbar-width: none; }
-  .mast-side::-webkit-scrollbar { display: none; }
+  .mast-top { flex-wrap: wrap; }
+  .brand-sub { display: none; }
+  .crew3d-motto { display: none; }
 }
 
 /* ================================================================ footer: Vamp and the site */
@@ -352,86 +174,3 @@
 }
 
 
-/* ================================================================ o cartao do topo
-   O mesmo cartao do site: preto translucido, cantos redondos de 16, aro de 1px e sombra
-   funda. Nenhuma borda, porque ela nao gosta de bordas. */
-
-.mast-row.mast-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 16px;
-  background: rgb(0 0 0 / .75);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10), 0 16px 40px rgb(0 0 0 / .55);
-}
-
-/* ---- a janela de Ajustes, aberta pela engrenagem do topo ---- */
-#settings-dlg .dialog-box { max-width: 26rem; }
-#settings-dlg .cv-lead { margin: 0; color: rgb(255 255 255 / .55); font-size: 11.5px; line-height: 1.4; }
-.st-list { display: flex; flex-direction: column; gap: 6px; }
-.st-gh {
-  margin: 10px 0 0;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / .35);
-}
-.st-gh:first-child { margin-top: 0; }
-
-.st-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px;
-  border: 0;
-  border-radius: 12px;
-  background: rgb(255 255 255 / .06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
-  color: #fff;
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color .16s ease;
-}
-.st-row:hover { background: rgb(255 255 255 / .10); }
-
-.st-ico {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  border-radius: 10px;
-  background: rgb(255 255 255 / .08);
-  color: rgb(255 255 255 / .80);
-}
-.st-ico .icon { width: 16px; height: 16px; }
-
-.st-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.st-name { font-size: 12.5px; font-weight: 800; line-height: 1.1; color: #fff; }
-.st-desc { font-size: 10.5px; font-weight: 500; line-height: 1.25; color: rgb(255 255 255 / .45); }
-.st-chev { width: 14px; height: 14px; flex: none; color: rgb(255 255 255 / .35); }
-
-.st-row select {
-  flex: none;
-  max-width: 8.5rem;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: rgb(255 255 255 / .10);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-@media (max-width: 640px) {
-  .mast-row.mast-card { border-radius: 14px; }
-  .crew-motto { display: none; }
-}
