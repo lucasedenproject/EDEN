@@ -68,11 +68,23 @@
     show('No site: ' + url.replace('https://', ''), true);
   }
 
-  // O Google entra pelo SITE e volta para o app: a janela vai para a tela de login do site
-  // com o endereco daqui, e o site devolve a sessao por /auth?code=... (inclusive quem entrou
-  // pelo Google, que nao tem senha nenhuma).
+  // GOOGLE — SEGUNDA OPCAO: o site abre numa JANELA separada e a janela do app NAO sai do
+  // lugar. Quando o login termina la, o app busca a sessao pronta (/api/auth/handoff) e entra
+  // sozinho. Quem quer so e-mail e senha nem precisa passar pelo site.
   $('google').addEventListener('click', () => {
-    location.href = SITE + '/login?app=' + encodeURIComponent(location.origin);
+    const url = SITE + '/login?app=' + encodeURIComponent(location.origin);
+    const win = window.open(url, '_blank');
+    if (!win) { location.href = url; return; }          // sem janela nova: o app vai e volta
+    show('Termine o login na janela do site: esta tela entra sozinha.', true);
+    let tries = 0;
+    const timer = setInterval(async () => {
+      if (++tries > 150) { clearInterval(timer); return; }          // 5 minutos
+      try {
+        const r = await fetch('/api/auth/handoff', { cache: 'no-store' });
+        const d = await r.json().catch(() => null);
+        if (d && d.ok) { clearInterval(timer); location.href = '/'; }
+      } catch (e) {}
+    }, 2000);
   });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
   $('register').addEventListener('click', (e) => { e.preventDefault(); openSite('/register'); });

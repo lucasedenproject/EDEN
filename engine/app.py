@@ -10329,6 +10329,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, {'error': 'forbidden'})
         if path.startswith('/api/auth/'):
             return self._auth_api('GET', url)
+        if path == '/api/auth/handoff':                            # a janela do app buscando o login feito no site
+            return self._auth_handoff()
         if path == '/auth' and parse_qs(url.query).get('code'):     # voltando do login do site (e do Google)
             return self._site_handoff(parse_qs(url.query)['code'][0])
         if self._vamp_gate(path):
@@ -10754,6 +10756,12 @@ class H(BaseHTTPRequestHandler):
     LOGIN_ASSETS = ('/vamp-theme.css', '/shop-theme.css', '/login.js', '/vamp-fx.js')
     LOGIN_PREFIXES = ('/fonts/', '/art/')
     # Voltando do login do site com um codigo que nao serviu: uma pagina simples, com saida.
+    # Login feito no navegador de fora: a janela do app avisa que ja pode voltar.
+    HANDOFF_DONE = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
+                    '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'
+                    'height:100vh;margin:0;text-align:center"><div><p style="font-weight:700">Pronto, voce entrou.</p>'
+                    '<p style="opacity:.6">Volte para a janela do Vamp: ela entra sozinha.</p></div>')
+    PENDING = None          # a sessao que nasceu no navegador e espera a janela do app buscar
     HANDOFF_FAIL = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
                     '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'
                     'height:100vh;margin:0;text-align:center"><div><p>Nao foi possivel voltar do site agora.</p>'
@@ -10778,13 +10786,26 @@ class H(BaseHTTPRequestHandler):
         elif role == 'admin' and mine['role'] != 'admin':
             ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
         token = ACCOUNTS.start_session(email, role, who)
-        self.send_response(302)
-        self.send_header('Location', '/')
+        # O login pode ter terminado no NAVEGADOR de fora (Google): guarda a sessao para a
+        # janela do app buscar em /api/auth/handoff, em vez de entregar o cookie aqui.
+        type(self).PENDING = (token, time.time())
+        return self._send(200, raw=self.HANDOFF_DONE, ctype='text/html; charset=utf-8')
+
+    def _auth_handoff(self):
+        """A janela do app busca aqui a sessao que nasceu no navegador (login pelo Google)."""
+        pend = type(self).PENDING
+        type(self).PENDING = None
+        if not pend or time.time() - pend[1] > 300:
+            return self._send(200, {'ok': False})
+        body = json.dumps({'ok': True}).encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d'
-                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
+                         % (accounts.COOKIE, pend[0], accounts.SESSION_TTL))
         self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Length', '0')
+        self.send_header('Content-Length', str(len(body)))
         self.end_headers()
+        self.wfile.write(body)
 
     def _vamp_gate(self, path):
         """True once it has already sent a response and the caller must stop; False to let the request go on, because
