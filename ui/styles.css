@@ -70,12 +70,12 @@ button { -webkit-tap-highlight-color: transparent; }
 .status { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); justify-content: flex-end; }
 .pill {
   display: inline-flex; align-items: center; gap: .45rem; min-height: 2rem; padding: 0 .8rem; border-radius: var(--sg-radius-pill);
-  background: rgb(16 15 39 / .72); border: 1px solid var(--sg-line-2); color: var(--sg-text-2); font-size: var(--sg-text-label); white-space: nowrap;
+  background: #0c0c0e; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); color: var(--sg-text-2); font-size: var(--sg-text-label); white-space: nowrap;
 }
 .pill b { color: var(--sg-text-1); font-weight: 600; }
 /* 1.59.0: the GarlicSaves pill opens the Sign in step, where the account and Sign out of GarlicSaves are */
 .pill-btn { font: inherit; font-size: var(--sg-text-label); cursor: pointer; }
-.pill-btn:hover { border-color: var(--sg-text-3); color: var(--sg-text-1); }
+.pill-btn:hover { filter: brightness(1.18); color: var(--sg-text-1); }
 .gs-account .gs-priority { margin-left: .4rem; vertical-align: middle; }
 .signout-after { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); justify-content: space-between; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sg-text-3); flex: none; display: inline-block; }
@@ -83,7 +83,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .dot.wait { background: var(--sg-wait); box-shadow: 0 0 6px rgb(246 215 50 / .7); }
 .dot.bad { background: var(--sg-bad); box-shadow: 0 0 6px rgb(243 65 60 / .8); }
 .lang { position: relative; display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: 0 .3rem 0 .75rem; border-radius: var(--sg-radius-pill);
-  background: rgb(16 15 39 / .72); border: 1px solid var(--sg-line-2); color: var(--sg-text-2); }
+  background: #0c0c0e; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); color: var(--sg-text-2); }
 .lang .icon { width: 1rem; height: 1rem; }
 .lang select {
   appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--sg-text-1); font-size: var(--sg-text-label); font-weight: 600;
