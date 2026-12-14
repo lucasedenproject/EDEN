@@ -1,9 +1,10 @@
 (() => {
   'use strict';
-  // ENTRAR NO APP COM A CONTA DO SITE.
+  // ENTRAR NO APP COM O CODIGO DA CONTA DO SITE.
   //
-  // Sem Google: o app entra com o @ do site e a SENHA DO APP, criada na conta do site
-  // (Minha conta -> Seguranca). A conta e a mesma: perfil, cla, compras e permissoes vem de la.
+  // Ninguem cria senha: cada conta com o app liberado ganha um codigo, que aparece no site
+  // (Minha conta -> Seguranca) e no painel do save. A conta e a mesma: perfil, cla, compras e
+  // permissoes vem de la.
   const $ = (id) => document.getElementById(id);
   const SITE = 'https://vampshop.base44.app';
   const DEFAULTS = {
@@ -12,13 +13,12 @@
     footer: 'Ainda nao tem conta?', register: 'Criar conta',
     benefits: 'Pagamento seguro \u00b7 Acesso imediato \u00b7 Suporte no Discord',
   };
-  const SUBTITLE = 'Entre com o seu usu\u00e1rio do site e a senha do app.';
-  const HINT = 'A senha do app \u00e9 criada no site, em Minha conta \u2192 Seguran\u00e7a. O mesmo @ e a mesma senha abrem o site e o editor.';
+  const SUBTITLE = 'Entre com o seu c\u00f3digo de acesso.';
+  const HINT = 'O c\u00f3digo fica no site, em Minha conta \u2192 Seguran\u00e7a, e \u00e9 o mesmo que a equipe envia junto com o pack.';
   const MSG = {
-    bad_login: 'Usu\u00e1rio ou senha incorretos.',
-    no_password: 'Voc\u00ea ainda n\u00e3o criou a senha do app. Crie no site, em Minha conta \u2192 Seguran\u00e7a.',
-    locked: 'Muitas tentativas erradas. Espere 10 minutos e tente de novo.',
-    bad_request: 'Preencha o usu\u00e1rio e a senha.',
+    bad_login: 'C\u00f3digo inv\u00e1lido. Confira no site, em Minha conta \u2192 Seguran\u00e7a.',
+    no_access: 'Este c\u00f3digo existe, mas o acesso ao editor ainda n\u00e3o foi liberado nesta conta.',
+    bad_request: 'Digite o seu c\u00f3digo de acesso.',
     site_down: 'N\u00e3o conseguimos falar com o site agora. Tente de novo.',
   };
 
@@ -31,7 +31,7 @@
     $('title').textContent = screen.title;
     $('subtitle').textContent = SUBTITLE;
     $('go').textContent = screen.button;
-    $('forgot').textContent = 'Criar senha do app';
+    $('forgot').textContent = 'Ver no site';
     $('hint').textContent = HINT;
     $('footText').textContent = screen.footer;
     $('register').textContent = screen.register;
@@ -71,7 +71,7 @@
     try {
       const r = await fetch('/api/auth/app', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: f.username.value.trim(), password: f.password.value }),
+        body: JSON.stringify({ code: f.code.value.trim() }),
       });
       if (r.ok) { location.href = '/'; return; }
       const d = await r.json().catch(() => ({}));
