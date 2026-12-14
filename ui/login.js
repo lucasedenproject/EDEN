@@ -117,7 +117,9 @@
 
   $('google').addEventListener('click', () => {
     const pairId = newPair();
-    const url = SITE + '/login?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId;
+    // google=1: a tela do site ja pede o Google sozinha — a pessoa clica UMA vez, aqui no app,
+    // e cai direto na tela do Google (antes precisava clicar de novo la dentro).
+    const url = SITE + '/login?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId + '&google=1';
     try { window.open(url, 'vampSiteLogin', 'popup=yes,width=520,height=760'); } catch (e) {}
     show('Entre com o Google na janela do site: o editor entra sozinho quando voce terminar.', true);
     pollPair(pairId);
