@@ -161,9 +161,14 @@ class Accounts:
             return None
         return u['role']
 
-    def start_session(self, email, role):
+    def start_session(self, email, role, extra=None):
         token = secrets.token_urlsafe(32)
-        self.sessions[token] = {'email': email.strip().lower(), 'role': role, 'until': time.time() + SESSION_TTL}
+        s = {'email': email.strip().lower(), 'role': role, 'until': time.time() + SESSION_TTL}
+        # quem entrou pela conta do site: o app mostra o nome, a foto e o selo que vieram de la
+        for k, v in (extra or {}).items():
+            if k in ('name', 'username', 'photo', 'clan', 'owns'):
+                s[k] = v
+        self.sessions[token] = s
         return token
 
     def end_session(self, token):
@@ -179,7 +184,7 @@ class Accounts:
         if s['until'] < time.time():
             del self.sessions[token]
             return None
-        return {'email': s['email'], 'role': s['role']}
+        return {k: v for k, v in s.items() if k != 'until'}
 
     def cookie_from(self, headers_cookie):
         for part in (headers_cookie or '').split(';'):

@@ -21,6 +21,7 @@ import models3d
 import pagecheck
 import assetgrant
 import accounts
+import siteaccount
 import keepawake
 
 MAX_RECOVERY = 32 * 1024 * 1024
@@ -10781,10 +10782,11 @@ class H(BaseHTTPRequestHandler):
                   headers={'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})
         return True
 
-    def _send_session(self, email, role):
-        """Signs someone in: the session cookie plus who they are."""
-        token = ACCOUNTS.start_session(email, role)
-        payload = json.dumps({'email': email.strip().lower(), 'role': role}).encode('utf-8')
+    def _send_session(self, email, role, extra=None):
+        """Signs someone in: the session cookie plus who they are (and, for the site account, the name, the photo and
+        the seal that came from there)."""
+        token = ACCOUNTS.start_session(email, role, extra)
+        payload = json.dumps(dict({'email': email.strip().lower(), 'role': role}, **(extra or {}))).encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d'
@@ -10796,6 +10798,8 @@ class H(BaseHTTPRequestHandler):
 
     def _auth_api(self, method, url):
         path = url.path
+        if method == 'GET' and path == '/api/auth/site-screen':   # a tela de login do site, para a do app ser a mesma
+            return self._send(200, siteaccount.screen())
         if method == 'GET' and path == '/api/auth/me':
             sess = self._vamp_session()
             return self._send(200, sess or {'email': None, 'role': None})
@@ -10813,6 +10817,23 @@ class H(BaseHTTPRequestHandler):
             body = self._json_body(n) if n else {}
         except Fail as e:
             return self._send(400, {'error': e.code})
+        if path == '/api/auth/site':            # a conta do site: a senha vai para o site, nao fica neste computador
+            email = (body.get('email') or '').strip().lower()
+            try:
+                who = siteaccount.login(email, body.get('password') or '')
+            except siteaccount.SiteDown:
+                return self._send(502, {'error': 'site_down'})
+            if not who:
+                time.sleep(0.4)                 # the same flat delay as the local login: a wrong password answers no faster
+                return self._send(401, {'error': 'bad_login'})
+            email = who['email']
+            role = 'admin' if who.get('role') == 'admin' else 'user'
+            mine = next((u for u in ACCOUNTS.list_users() if u['email'] == email), None)
+            if mine is None:
+                ACCOUNTS.create_user(email, secrets.token_urlsafe(18), role)
+            elif role == 'admin' and mine['role'] != 'admin':
+                ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')   # a conta do site e a dona: entra como admin
+            return self._send_session(email, role, who)
         if path == '/api/auth/login':
             role = ACCOUNTS.verify(body.get('email', ''), body.get('password', ''))
             if not role:
