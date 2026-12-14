@@ -1157,7 +1157,9 @@ class Updater:
 
     def check_now(self):
         with self.lock:
-            if self.st['status'] in ('checking', 'downloading') or time.monotonic() - self.last < MANUAL_GAP and self.st['checked']:
+            # a manual press always checks: MANUAL_GAP only swallows a double click, it never leaves the
+            # button dead for the presses after it (14 Dec 2026: "it only works once")
+            if self.st['status'] in ('checking', 'downloading') or time.monotonic() - self.last < 2:
                 return
             self.manual = True
             if self.thread is not None:         # the page shows it at once, not after the thread wakes
@@ -1312,9 +1314,9 @@ def run_staged_setup(update_dir, layout, popen=None):
     if os.name == 'nt':
         # the pause before starting Vamp lets the installer's own [Run] bring it up first: this second start then finds
         # the address taken and leaves at once, without touching anything (ping is a sleep in a window-less command)
-        cmd = ('cmd.exe /c start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /LOG="%s"'
-               ' & ping -n 9 127.0.0.1 >nul & start "" "%s" --no-browser'
-               % (exe, log_path, Path(EXECUTABLE).resolve()))
+        cmd = ('cmd.exe /c ping -n 4 127.0.0.1 >nul'
+                   ' & start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /LOG="%s"'
+                   ' & ping -n 9 127.0.0.1 >nul & start "" "%s" --no-browser' % (exe, log_path, Path(EXECUTABLE).resolve()))
     else:
         cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(log_path)]
     try:
