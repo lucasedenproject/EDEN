@@ -193,14 +193,36 @@
     busy = true; try { walk(document.body); document.title = BRAND_TO; } finally { obs.takeRecords(); busy = false; }
   }
 
+  // A LÍNGUA DE QUEM ABRE, SEM ELA TER DE ESCOLHER (14 Dec 2026): a do sistema, pela região.
+  // Antes o app começava sempre em inglês e só ficava em português se a pessoa achasse o
+  // seletor — no Brasil, o app abria em inglês. Agora pt-BR e pt-PT caem em Português (Brasil),
+  // en-GB em inglês, zh-TW em tradicional, e o fuso do Brasil decide quando o navegador não
+  // diz nada (Windows em português com o navegador da janela em inglês, por exemplo).
+  const BR_TZ = /^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Manaus|Araguaina|Santarem|Noronha|Eirunepe)$/;
+  function guessLang() {
+    const list = [...(navigator.languages || []), navigator.language].filter(l => typeof l === 'string' && l);
+    for (const raw of list) {
+      const low = raw.replace('_', '-').toLowerCase();
+      const same = LANGS.find(([c]) => c.toLowerCase() === low);
+      if (same) return same[0];
+      const base = low.split('-')[0];
+      const near = LANGS.find(([c]) => c.toLowerCase().split('-')[0] === base);
+      if (near) return near[0];
+    }
+    try { if (BR_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) return 'pt-BR'; } catch { /* sem Intl */ }
+    return 'en';
+  }
+
   function start() {
     const sel = document.getElementById('lang');
     if (sel) {
       sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
       sel.addEventListener('change', () => setLang(sel.value, true));
     }
-    let saved = 'en';
-    try { saved = localStorage.getItem(KEY) || 'en'; } catch { /* private mode */ }
+    // A escolha da pessoa manda; sem escolha, vale a língua do lugar dela.
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch { /* private mode */ }
+    if (!saved) saved = guessLang();
     obs.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
     setLang(saved, false);
   }
