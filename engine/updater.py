@@ -1310,8 +1310,11 @@ def run_staged_setup(update_dir, layout, popen=None):
     log_path = upd / 'setup.log'
     flags = (0x00000008 | 0x00000200) if os.name == 'nt' else 0      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     if os.name == 'nt':
+        # the pause before starting Vamp lets the installer's own [Run] bring it up first: this second start then finds
+        # the address taken and leaves at once, without touching anything (ping is a sleep in a window-less command)
         cmd = ('cmd.exe /c start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /LOG="%s"'
-               ' & start "" "%s" --no-browser' % (exe, log_path, Path(EXECUTABLE).resolve()))
+               ' & ping -n 9 127.0.0.1 >nul & start "" "%s" --no-browser'
+               % (exe, log_path, Path(EXECUTABLE).resolve()))
     else:
         cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(log_path)]
     try:
