@@ -105,20 +105,32 @@
     return false;
   }
 
-  $('google').addEventListener('click', () => {
-    const pairId = newPair();
-    const url = SITE + '/login?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId;
-    try { window.open(url, 'vampSiteLogin', 'popup=yes,width=520,height=760'); } catch (e) {}
-    show('Entre com o Google na janela do site: o editor entra sozinho quando voce terminar.', true);
+  // FICA PERGUNTANDO PELO PAR ate a sessao chegar (o site entrega quando a pessoa entra la).
+  function pollPair(pairId) {
     let tries = 0;
     const timer = setInterval(async () => {
       if (++tries > 150) { clearInterval(timer); return; }        // 5 minutos
       if (await takePair(pairId)) { clearInterval(timer); return; }
       await takeHandoff();                                        // reserva: o caminho antigo
     }, 2000);
+  }
+
+  $('google').addEventListener('click', () => {
+    const pairId = newPair();
+    const url = SITE + '/login?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId;
+    try { window.open(url, 'vampSiteLogin', 'popup=yes,width=520,height=760'); } catch (e) {}
+    show('Entre com o Google na janela do site: o editor entra sozinho quando voce terminar.', true);
+    pollPair(pairId);
   });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
-  $('register').addEventListener('click', (e) => { e.preventDefault(); openSite('/register'); });
+  // CRIAR CONTA PELO APP: o par vai junto, entao a conta nasce no site E a sessao volta para
+  // o editor sozinha assim que o e-mail for confirmado.
+  $('register').addEventListener('click', (e) => {
+    e.preventDefault();
+    const pairId = newPair();
+    openSite('/register?app=' + encodeURIComponent(location.origin) + '&pair=' + pairId);
+    pollPair(pairId);
+  });
 
   $('localToggle').addEventListener('click', () => {
     mode = mode === 'site' ? 'local' : 'site';
