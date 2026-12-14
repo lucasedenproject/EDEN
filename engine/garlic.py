@@ -469,6 +469,24 @@ class Unavailable(GarlicError):
         super().__init__('GarlicSaves is unavailable (HTTP %d)' % status)
 
 
+class FrontDown(Unavailable):
+    """1.61.0: the web server in front of Save Garage's backup service answered with an error of its own, not the
+    service's (relayworker.FRONT_STATUSES: nginx's 500 when it ran out of connections, a 502 or 504, Cloudflare's 520 to
+    527 when the connection behind it dropped or timed out), with none of the relay's one-word reasons. An Unavailable,
+    so it is tried again like a busy backup (FailoverGarlic's free wait) and never ends a job as "internal". seconds: how
+    long the answers went on when the job gave up (None: not known). engine/app.py ends a job with backup_unreachable."""
+
+    def __init__(self, status, seconds=None):
+        self.status, self.seconds = status, seconds
+        minutes = round(seconds / 60) if seconds is not None and seconds >= 60 else 0
+        GarlicError.__init__(self, "Save Garage's backup service couldn't be reached (HTTP %d from the web server)%s"
+                             % (status, ' for %d minute%s' % (minutes, '' if minutes == 1 else 's') if minutes else ''))
+
+
+# the backup's on_status words while it tries again after its web server's own error (relayworker.RelayCrypto._call)
+FRONT_SAID = re.compile(r"backup service couldn't be reached \(HTTP (\d{3}) from the web server\)")
+
+
 # 1.59.5: GarlicSaves' own verdict in its public stats (/api/v1/stats "health", added by GarlicSaves for apps to read).
 # "online" is up; these mean it is not taking jobs. Any other value, or none, goes by its workers online (none given:
 # up, as a 200 always was).
@@ -616,6 +634,16 @@ class ResultPending(GarlicError):
 class JobGone(GarlicError):
     """A job kept from an earlier try is no longer at GarlicSaves (HTTP 404 or 410 to its status, or a status saying it
     was called off or expired): the save is sent as a new job. Never leaves Garlic."""
+
+
+def _rate_text(per_second):
+    """Bytes a second as Show details says them: '1 KB/s' for 1024, '300 bytes/s' under 1 KB/s."""
+    return '%g KB/s' % round(per_second / 1024, 1) if per_second >= 1024 else '%d bytes/s' % per_second
+
+
+def _span_text(seconds):
+    """Seconds as Show details says them: '30 min' for 1800, '90 s' under 2 minutes."""
+    return '%g min' % round(seconds / 60, 1) if seconds >= 120 else '%g s' % round(seconds)
 
 
 def job_text(job_id):
@@ -1490,7 +1518,7 @@ class Garlic:
         src = next((n for n in (scheme + '_proxy', scheme.upper() + '_PROXY') if os.environ.get(n)), scheme + '_proxy') if v else None
         return (v, src) if with_source else v
 
-    def _curl(self, args, timeout=320, key=True, data=None, stall=None, cwd=None):
+    def _curl(self, args, timeout=320, key=True, data=None, stall=None, cwd=None, floor=1, stop=None):
         """Run curl. Returns (HTTP status, headers, body), the headers a dict with lower-case names. curl prints each
         response's headers (-D -; a proxy's CONNECT answer or a 100 Continue comes before the real one), then the body
         unless -o sends it to a file; the status is the last header block's (parse_response; never -w, GitHub #309).
@@ -1499,7 +1527,12 @@ class Garlic:
         standard input (-K -), never on its command line, which other users of the computer can read; -q keeps a
         ~/.curlrc out. Without a key NotSignedIn is raised before anything is sent. A curl failure raises
         NetworkError('network: ...'); a redirect (any 3xx but 304) raises Redirected, never followed. stall: seconds with no byte moving before curl gives up (save jobs), with a
-        CONNECT_TIMEOUT to connect. cwd: the folder curl runs in (curl_file), given only when there is one."""
+        CONNECT_TIMEOUT to connect. cwd: the folder curl runs in (curl_file), given only when there is one.
+        floor: with stall, the bytes a second below which those stall seconds count (curl --speed-limit; 1, nothing
+        moving, unless a caller asks for more: a result's download, RESULT_FLOOR). stop: events (Garlic.stop, a job's
+        own) that end curl at once when set, raising Cancelled, for a request that may run for many minutes (a result's
+        download): curl then runs with Popen, checked every CANCEL_TICK seconds. A failed run's NetworkError also
+        carries .headers, the answer's headers curl had printed before it failed ({} when none)."""
         conf, k = [], None
         if key:
             k = self.key
@@ -1513,13 +1546,19 @@ class Garlic:
         cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', str(timeout if stall else timeout - 10)] + list(
                ANSWER_ARGS) + ['-K', '-', '-A', self.user_agent, '-H', self.client_header()]
         if stall:
-            cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', '1', '--speed-time', str(int(stall))]
+            cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', str(max(1, int(floor))),
+                    '--speed-time', str(int(stall))]
         if self.proxy:
             cmd += ['-x', self.proxy]
         cmd += args
+        given = ''.join(c + '\n' for c in conf).encode('utf-8')
+        kw = dict(env=curl_env(), creationflags=NOWIN, **({'cwd': cwd} if cwd else {}))
+        stop = tuple(ev for ev in (stop or ()) if ev is not None)
         try:
-            r = subprocess.run(cmd, input=''.join(c + '\n' for c in conf).encode('utf-8'), capture_output=True,
-                               timeout=timeout + 5, env=curl_env(), creationflags=NOWIN, **({'cwd': cwd} if cwd else {}))
+            if stop:
+                r = self._run_stoppable(cmd, given, timeout + 5, stop, kw)
+            else:
+                r = subprocess.run(cmd, input=given, capture_output=True, timeout=timeout + 5, **kw)
         except subprocess.TimeoutExpired:
             raise NetworkError('network: no answer in %g s' % timeout, stderr='no answer in %g s' % timeout) from None
         rc = curl_exit(r.returncode, r.stdout, cmd, cwd)
@@ -1530,11 +1569,38 @@ class Garlic:
         if rc != 0:
             err = r.stderr.decode('utf-8', 'replace').strip()
             err = (err.replace(k, '<worker key>') if k else err)[:400]
-            raise NetworkError('network: ' + err[:200], rc, err)
+            e = NetworkError('network: ' + err[:200], rc, err)
+            e.headers = parse_response(r.stdout or b'')[1]
+            raise e
         status, headers, body = parse_response(r.stdout)
         if redirected(status):                  # 1.60.0: never followed (no -L), so the key stays with GarlicSaves
             raise Redirected(status, redirect_target(headers.get('location')))
         return status, headers, body
+
+    CANCEL_TICK = 0.5               # seconds between looks at Cancel while a stoppable curl runs (_run_stoppable)
+
+    def _run_stoppable(self, cmd, given, timeout, stop, kw):
+        """subprocess.run(cmd, input=given, capture_output=True, timeout=timeout, **kw), but curl is ended at once
+        (killed, and Cancelled raised) when one of the stop events is set: a result's download may run for many minutes
+        (RESULT_TIMEOUT), and Cancel must not wait for it."""
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
+        end, feed = time.monotonic() + timeout, given
+        while True:
+            try:
+                out, err = p.communicate(feed, timeout=max(0.01, min(self.CANCEL_TICK, end - time.monotonic())))
+                return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+            except subprocess.TimeoutExpired:
+                feed = None                     # sent with the first call; never again
+            cancelled = any(ev.is_set() for ev in stop)
+            if cancelled or time.monotonic() >= end:
+                p.kill()
+                try:
+                    p.communicate(timeout=10)   # curl is gone (and has let go of its -o file) before this returns
+                except Exception:
+                    pass
+                if cancelled:
+                    raise Cancelled()
+                raise subprocess.TimeoutExpired(cmd, timeout)
 
     def _refusal(self, status, headers, body):
         """Raise the GarlicRefused an answer stands for: RateLimited (429, which also starts limited()), KeyDisabled (401,
@@ -1647,8 +1713,17 @@ class Garlic:
     # given up after 15 s (30 before), so a GarlicSaves that hangs hands the job to the backup sooner.
     CONNECT_TIMEOUT = 10        # seconds to connect
     POLL_TIMEOUT = 10           # seconds for a status check in all
-    SEND_TIMEOUT = 320          # seconds for sending a save (the job's request) or downloading a result in all
+    SEND_TIMEOUT = 320          # seconds for sending a save (the job's request) in all
     STALL_TIME = 15             # seconds with nothing moving before a request is given up
+    # GitHub #389 (1.59.5): a finished job's result coming down at about 9 KB/s was cut at SEND_TIMEOUT with 2.9 of its
+    # 8.4 MB received, every try, and each try started from zero. A result's download has no fixed time of its own: it
+    # goes on while it moves, and is given up only when it stalls, slower than RESULT_FLOOR bytes a second for
+    # RESULT_STALL_TIME seconds (curl --speed-limit/--speed-time), or once its tries together have taken RESULT_TIMEOUT
+    # seconds, so it can't hang for ever. Not resumed from where a try stopped: GarlicSaves' result endpoint isn't known
+    # to answer a Range request, so each try downloads the whole result.
+    RESULT_TIMEOUT = 30 * 60    # seconds a result's download may take in all, its tries together
+    RESULT_FLOOR = 1024         # bytes a second: slower than this ...
+    RESULT_STALL_TIME = 60      # ... for this many seconds, and the download has stalled
     DOWN_WAITS = (3, 6, 9)      # seconds between the tries after a 5xx or no answer (DOWN_TRIES tries in all)
 
     def check_every(self, waited, running=False):
@@ -2040,38 +2115,60 @@ class Garlic:
 
     def _result(self, job_id, path, stop=None, on_status=None):
         """Download a finished job's result to path. A 5xx or no answer at all is tried again, up to RESULT_TRIES tries in
-        all; then, or at any other HTTP error, it raises (a refusal as its GarlicRefused, a 5xx as Unavailable, no answer
-        as NetworkError) and leaves no file. on_status (or _fetch's) hears each try again."""
+        all, within RESULT_TIMEOUT for the tries together; then, or at any other HTTP error, it raises (a refusal as its
+        GarlicRefused, a 5xx as Unavailable, no answer or a stalled download as NetworkError) and leaves no file. Cancel
+        (self.stop or stop) ends a download at once. on_status (or _fetch's) hears each try again."""
         on_status = on_status or getattr(_RESULT_NOTES, 'on_status', None)
+        end = time.monotonic() + self.RESULT_TIMEOUT
         for attempt in range(1, self.RESULT_TRIES + 1):
             self._stopped(stop)
             try:
-                return self._fetch_result(job_id, path)
+                return self._fetch_result(job_id, path, max(1, int(end - time.monotonic())), stop)
             except (Unavailable, NetworkError) as e:
                 if attempt == self.RESULT_TRIES:
                     raise
                 wait = self.RESULT_WAITS[min(attempt, len(self.RESULT_WAITS)) - 1]
+                if end - time.monotonic() - wait < self.RESULT_STALL_TIME:
+                    raise                       # no time left for a try that could come through: RESULT_TIMEOUT
                 if on_status:
                     on_status("GarlicSaves finished job %s, but its result didn't come through (%s), downloading it again "
                               "in %g s (try %d of %d)" % (job_text(job_id), _short_error(e), wait, attempt + 1, self.RESULT_TRIES))
                 self._pause(wait, stop)
 
-    def _fetch_result(self, job_id, path):
-        """One try of _result. The folder it goes in is made first: curl -o doesn't make one (1.57.0)."""
+    def _fetch_result(self, job_id, path, timeout=None, stop=None):
+        """One try of _result, given timeout seconds in all (RESULT_TIMEOUT when None). The folder it goes in is made
+        first: curl -o doesn't make one (1.57.0). A download slower than RESULT_FLOOR for RESULT_STALL_TIME seconds is
+        given up, with the bytes that came in its error (stalled_error); anything else that moves goes on."""
+        timeout = self.RESULT_TIMEOUT if timeout is None else timeout
         folder = os.path.dirname(os.path.abspath(path))
         if folder:
             os.makedirs(winpath.long_path(folder), exist_ok=True)
         given, cwd = curl_file(path)
+        t0 = time.monotonic()
         try:
             status, headers, _ = self._curl([self.server + '/api/v1/jobs/%s/result' % job_id, '-o', given],
-                                            timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME, **({'cwd': cwd} if cwd else {}))
+                                            timeout=timeout, stall=self.RESULT_STALL_TIME, floor=self.RESULT_FLOOR,
+                                            stop=(self.stop, stop), **({'cwd': cwd} if cwd else {}))
         except NetworkError as e:
+            try:
+                got = os.path.getsize(path)     # what came in before it stopped
+            except OSError:
+                got = 0
             try:
                 os.remove(path)                 # a part of the file curl had written
             except OSError:
                 pass
             if e.exit == 23:                    # curl couldn't write it: this computer's folder, not GarlicSaves
                 raise LocalFileError(23, os.fspath(path), e.stderr) from None
+            late = self.stalled_error(e, got, time.monotonic() - t0, timeout)
+            if late is not None:
+                raise late from None
+            raise
+        except BaseException:                   # Cancel: curl is gone, and so is the part it had written
+            try:
+                os.remove(path)
+            except OSError:
+                pass
             raise
         if 200 <= status < 300:
             self.refused_key = None
@@ -2089,6 +2186,26 @@ class Garlic:
         if 500 <= status <= 599:
             raise Unavailable(status)
         raise GarlicError('result: HTTP %d' % status)
+
+    def stalled_error(self, e, got, took, timeout):
+        """For a result's download that curl gave up on as too slow (exit 28 "Operation too slow": under RESULT_FLOOR
+        for RESULT_STALL_TIME seconds) or for running out of its time (exit 28 at timeout, or no end at all), a
+        NetworkError that says so and how much came in ('network: the download stalled (under 1 KB/s for 60 s) with
+        2,932,377 of 8,388,768 bytes received'), keeping curl's exit code and words; None for any other failure. got:
+        the bytes written; took: the seconds the try ran; the size is the answer's Content-Length, when curl printed it."""
+        words = (e.stderr or '').lower()
+        if e.exit == 28 and 'too slow' in words:
+            what = 'the download stalled (under %s for %g s)' % (_rate_text(self.RESULT_FLOOR), self.RESULT_STALL_TIME)
+        elif (e.exit == 28 or e.exit is None) and took >= timeout - 1:
+            what = 'the download ran out of time after %s (%s at most for a result, its tries together)' % (
+                _span_text(took), _span_text(self.RESULT_TIMEOUT))
+        else:
+            return None
+        size = str(getattr(e, 'headers', {}).get('content-length', '')).strip()
+        of = ' of {:,}'.format(int(size)) if size.isdigit() else ''
+        late = NetworkError('network: %s with %s%s bytes received' % (what, '{:,}'.format(got), of), e.exit, e.stderr)
+        late.headers = getattr(e, 'headers', {})
+        return late
 
     def _job(self, fields, src, filename, on_status, stop, on_progress, on_trouble, hold_left=None):
         """Send one save job and wait for it to finish; its job ID. With the Save Garage line on (self.line, and only
@@ -3319,7 +3436,11 @@ class FailoverGarlic:
         backup that is busy, has a queue, is down or off gets no hedge.
       * When GarlicSaves fails in a way that isn't about the save or the sign-in (RETRYABLE, or its worker's CoW step,
         WORKER_FAILED), the backup does the job, waiting out its busy answers; once a hedge has failed for being busy,
-        it gets this one more try. A refusal (400, 401/403) or a job that failed on the save itself never goes to it.
+        it gets this one more try. A 400 (BadRequest) or a job that failed on the save itself never goes to it.
+        1.61.0 (keydis-161): nor did a 401/403 key refusal (KeyDisabled) before; signing in again didn't help a player
+        whose account GarlicSaves kept refusing, and the backup doesn't use the GarlicSaves key, so it now does the job
+        the same way (waiting out its busy answers like a job GarlicSaves' worker failed, GarlicSaves not asked again).
+        When the backup isn't allowed or fails too, GarlicSaves' KeyDisabled ends the job (garlic_key_disabled).
       * Right after a job the backup did because GarlicSaves' queue was long (Garlic.queue_busy), the backup goes first,
         and GarlicSaves gets the job too after PRIMARY_DELAY seconds, or at once if the backup fails.
     Exactly one result is used: the first try to end with a result that passes the caller's check (check=, a callable
@@ -3405,6 +3526,12 @@ class FailoverGarlic:
     # the backup the same way ("worker"): the backup again BACKUP_EVERY seconds after each busy answer, GarlicSaves not
     # asked again (its worker failed the job, not its queue), and once the queue-wait setting is used up GarlicSaves' own
     # error ends the job (enc_cow_failed), as it did before.
+    # 1.61.0 (players on 1.60.0 and 1.60.1, 13 Dec 2026): in a free wait the backup service's web server answered HTTP
+    # 500 (nginx out of connections) or Cloudflare's 520, and the job ended as "internal" after 30 to 50 minutes. Such an
+    # answer (FrontDown) is now tried again like a busy one, the gap growing each time it comes again (BACKUP_EVERY, then
+    # twice that, up to FRONT_EVERY_MAX); once the queue-wait setting is used up the job ends with a FrontDown that says
+    # for how long (backup_unreachable), not FreeWaitOver, as it was the backup service that couldn't be reached.
+    FRONT_EVERY_MAX = 300
     BACKUP_EVERY = 30
     LIMIT_GAP = RATE_WINDOW
     CLOSED_EVERY = 300
@@ -3641,9 +3768,16 @@ class FailoverGarlic:
         """Whether e is a job GarlicSaves' worker failed in a way about its own console (WORKER_FAILED)."""
         return isinstance(e, JobFailed) and any(t in str(e) for t in self.WORKER_FAILED)
 
+    @staticmethod
+    def _key_refused(e):
+        """1.61.0 (keydis-161): whether GarlicSaves turned the worker key down (KeyDisabled: a 401, or a 403 from its API;
+        a Cloudflare challenge page is Challenged and a 400 BadRequest, neither of them this). The backup doesn't use that
+        key, so it may do the job."""
+        return isinstance(e, KeyDisabled)
+
     def _failover_error(self, e):
         """Whether GarlicSaves' error e may send the job to the backup."""
-        return isinstance(e, self.RETRYABLE) or self._worker_failed(e)
+        return isinstance(e, self.RETRYABLE) or self._worker_failed(e) or self._key_refused(e)
 
     # ---- without GarlicSaves' job details (a primary that isn't a Garlic): one try, then the fallback once
     def _run_simple(self, op, args, kw):
@@ -3653,8 +3787,8 @@ class FailoverGarlic:
             if not self._can_failover():
                 raise
             return self._run_fallback(op, args, kw, e)
-        except JobFailed as e:
-            if not self._can_failover() or not any(t in str(e) for t in self.WORKER_FAILED):
+        except (JobFailed, KeyDisabled) as e:
+            if not self._can_failover() or not (self._key_refused(e) or any(t in str(e) for t in self.WORKER_FAILED)):
                 raise
             try:
                 return self._run_fallback(op, args, kw, e)
@@ -3841,7 +3975,7 @@ class FailoverGarlic:
 
         lock, changed = threading.Lock(), threading.Event()
         race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
-                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None}
+                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
         backup_kw = {k: v for k, v in kw.items() if k == 'on_status'}
@@ -3850,8 +3984,25 @@ class FailoverGarlic:
         def backup_status(text):                # the backup's own words: "busy, trying again in 30 s" marks it busy
             if 'busy' in str(text):
                 race['backup_busy'] = True
+            m = FRONT_SAID.search(str(text))    # 1.61.0: its web server's own error, tried again by the backup itself
+            if m:
+                race['backup_busy'] = True
+                front_seen(int(m.group(1)))
             if say is not None:
                 say(text)
+
+        def front_seen(status):
+            """The backup's web server answered with an error of its own (FrontDown): noted with when it started."""
+            with lock:
+                f = race['front']
+                race['front'] = {'status': status, 'since': f['since'] if f else time.monotonic(), 'n': f['n'] if f else 0}
+
+        def front_over(now):
+            """The FrontDown that ends a wait whose backup's last answer was its web server's own error, else None."""
+            with lock:
+                f = race['front']
+            return FrontDown(f['status'], now - f['since']) if f else None
+
         backup_kw['on_status'] = backup_status
         stoppable = getattr(self.fallback, 'STOPPABLE', False)
 
@@ -4008,6 +4159,11 @@ class FailoverGarlic:
             there, kept for the next try."""
             return isinstance(e, (NetworkError, Unavailable, ResultPending)) and not isinstance(e, RateLimited)
 
+        def key_off():
+            """keydis-161: whether GarlicSaves' latest try ended with the worker key turned down (KeyDisabled)."""
+            primary = runners.get('primary')
+            return primary is not None and primary.outcome is not None and self._key_refused(primary.outcome[1])
+
         def back_reason(now):
             """Why GarlicSaves should get the job again now while the backup has it (see SWITCH_AFTER), or None."""
             backup, primary = runners.get('backup'), runners.get('primary')
@@ -4015,6 +4171,8 @@ class FailoverGarlic:
                 return None
             if primary is not None and primary.outcome is None:
                 return None                     # GarlicSaves has it already
+            if key_off():
+                return None                     # keydis-161: it turned the key down; asking again won't help
             if now - backup.started < self.SWITCH_AFTER:
                 return None
             if primary is not None and race['primary_end'] is not None and now - race['primary_end'] < self.MIN_SIDE:
@@ -4037,8 +4195,8 @@ class FailoverGarlic:
             its worker failed the job's last step, so only the backup is waited for), or None."""
             if not hold or isinstance(e, (ResultPending, JobTimedOut)):
                 return None
-            if self._worker_failed(e):
-                return 'worker'
+            if self._worker_failed(e) or self._key_refused(e):
+                return 'worker'                 # keydis-161: a refused key too; asking GarlicSaves again won't help
             if e is not None and not isinstance(e, (RateLimited, Unavailable, NetworkError)):
                 return None
             if fq is not None and fq['closed'] and not self._has_priority():
@@ -4058,6 +4216,8 @@ class FailoverGarlic:
                 n = fq.get('waiting') if fq else None
                 return "GarlicSaves' free queue to reopen" + (', %d waiting in it' % n if n is not None else '')
             if why == 'worker':
+                if key_off():
+                    return "the backup service to be free, as GarlicSaves turned down the sign-in for this %s" % op
                 return "the backup service to be free, as GarlicSaves' worker couldn't finish this %s" % op
             return "GarlicSaves' limit to pass"
 
@@ -4076,10 +4236,12 @@ class FailoverGarlic:
                 until = ('until you cancel (the queue-wait setting has no limit)' if math.isinf(limit) else
                          'for up to %d min in all (the queue-wait setting)' % max(1, round(limit / 60)))
                 if why == 'worker':
+                    first = ("GarlicSaves turned down the sign-in for this %s (HTTP %d)" % (op, failure(
+                        runners['primary']).status) if key_off() else
+                        "GarlicSaves' worker couldn't finish this %s (its last step)" % op)
                     return self._tell(op, 'wait', FreeWait(
-                        "GarlicSaves' worker couldn't finish this %s (its last step) and Save Garage's backup service is "
-                        "busy, so this %s keeps waiting for the backup service %s, trying it every %d s"
-                        % (op, op, until, self.BACKUP_EVERY)))
+                        "%s and Save Garage's backup service is busy, so this %s keeps waiting for the backup service "
+                        "%s, trying it every %d s" % (first, op, until, self.BACKUP_EVERY)))
                 self._tell(op, 'wait', FreeWait(
                     "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
                     "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service every "
@@ -4150,9 +4312,23 @@ class FailoverGarlic:
                                 continue
                         raise failure(r)
                     # the backup ended without a result
+                    if r is backup:
+                        if isinstance(e, FrontDown):    # 1.61.0: its web server's own error, noted for the wait's end
+                            front_seen(e.status)
+                        elif r.checked is None and not isinstance(e, Cancelled):
+                            race['front'] = None    # it answered for itself: not unreachable now
                     if r is backup and race['wait'] is not None and backup_busy(r, e):
-                        race['wait']['backup_next'] = time.monotonic() + self.BACKUP_EVERY
-                        self._tell(op, 'busy', e)   # waiting: tried again at its rhythm
+                        if isinstance(e, FrontDown):
+                            # 1.61.0: tried again after a gap that grows each time in a row (FRONT_EVERY_MAX at most)
+                            with lock:
+                                race['front']['n'] += 1
+                                n = race['front']['n']
+                            gap = min(self.FRONT_EVERY_MAX, self.BACKUP_EVERY * 2 ** min(n - 1, 16))
+                            race['wait']['backup_next'] = time.monotonic() + gap
+                            self._tell(op, 'unreachable', FreeWait('%s, trying it again in %d s' % (e, round(gap))))
+                        else:
+                            race['wait']['backup_next'] = time.monotonic() + self.BACKUP_EVERY
+                            self._tell(op, 'busy', e)   # waiting: tried again at its rhythm
                         if primary is not None and primary.outcome is not None and primary.outcome[0] == 'ok':
                             return win(primary)
                         continue
@@ -4203,7 +4379,8 @@ class FailoverGarlic:
                         # 1.60.0 (GitHub #359): the backup got no answer at all while GarlicSaves gave one (a 5xx, a 429,
                         # a job that timed out): GarlicSaves' answer names the trouble, not "can't reach GarlicSaves"
                         answered = isinstance(e, NetworkError) and not isinstance(primary.outcome[1], NetworkError)
-                        if isinstance(primary.outcome[1], JobFailed) or r.early or answered or \
+                        # keydis-161: GarlicSaves turned the key down: its KeyDisabled ends the job (garlic_key_disabled)
+                        if isinstance(primary.outcome[1], (JobFailed, KeyDisabled)) or r.early or answered or \
                                 (primary.checked is not None and r.checked is None):
                             raise pe                # GarlicSaves' own error (or its refused result) names the trouble
                         raise failure(r)
@@ -4229,8 +4406,9 @@ class FailoverGarlic:
                             "set to wait" % max(1, round(limit / 60))))
                         raise failure(primary)
                     if now >= deadline and not (p_on and st in ('queued', 'pending', 'running')):
-                        # the queue-wait setting is used up (a job GarlicSaves has in its queue ends by its own wait)
-                        over = FreeWaitOver(limit, wait['why'])
+                        # the queue-wait setting is used up (a job GarlicSaves has in its queue ends by its own wait);
+                        # 1.61.0: the backup's web server answering with its own error is named, with for how long
+                        over = front_over(now) or FreeWaitOver(limit, wait['why'])
                         self._tell(op, 'waitover', over)
                         raise over
                     if p_on and st == 'limited' and wait['why'] == 'closed' and not primary.parked:

@@ -15,6 +15,11 @@
 @media (hover: hover) and (pointer: fine) { .sgpm-choice:hover { background: #16161a; } }
 .sgpm-choice:active { transform: scale(.99); }
 .sgpm-choice:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sgpm-sub { font-weight: 600; }
+.sgpm-xnote { margin: 0; }
+.sgpm-other { display: grid; gap: .75rem; margin-top: 1rem; }
+.sgpm-local { width: 100%; min-height: 0; }
+.sgpm-other > details.other-save { margin: 0; }
 .sgpm-return-row { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
 .sgpm-return { font-size: var(--sg-text-small, 11px); white-space: nowrap; }
 @media (max-width: 620px) { .sgpm-platforms { grid-template-columns: 1fr; } .sgpm-choice { min-height: 0; } }
