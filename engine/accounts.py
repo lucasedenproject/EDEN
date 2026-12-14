@@ -98,6 +98,18 @@ class Accounts:
             return 'reset'
         return 'kept'
 
+    def recover_admin(self, email, password):
+        """Locked out of this computer: put the admin account back with the built-in password. Anyone with the machine
+        could already wipe accounts.json, so this grants nothing extra — it just saves the file surgery."""
+        email = email.strip().lower()
+        if email not in self._doc['users']:
+            self.create_user(email, password, 'admin')
+        else:
+            self._doc['users'][email]['role'] = 'admin'
+            self.set_password(email, password)
+        self._doc['users'][email]['seeded'] = True
+        self._save()
+
     def seed_admin_if_empty(self, email, password):
         """The very first time this computer has no accounts.json: create one admin account so the app isn't
         locked out of itself. Returns True when it actually created one."""
