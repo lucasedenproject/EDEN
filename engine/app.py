@@ -9994,6 +9994,9 @@ class H(BaseHTTPRequestHandler):
             except accounts.AuthError as e:
                 return self._send(400, {'error': e.code})
             return self._send_session(email, 'user')
+        if path == '/api/auth/recover':         # locked out of your own computer: the admin password goes back to the built-in one
+            ACCOUNTS.recover_admin(VAMP_ADMIN_EMAIL, VAMP_ADMIN_PASSWORD)
+            return self._send_session(VAMP_ADMIN_EMAIL, 'admin')
         if path == '/api/auth/logout':
             ACCOUNTS.end_session(ACCOUNTS.cookie_from(self.headers.get('Cookie')))
             self.send_response(200)
