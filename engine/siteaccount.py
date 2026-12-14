@@ -83,3 +83,17 @@ def login(email, password):
     if code in (401, 403):
         return None
     raise SiteDown(str((d or {}).get('error') or code))
+
+
+def redeem(code):
+    """Troca o codigo de uso unico que voltou do site pela ficha de quem entrou (inclusive pelo Google)."""
+    code = (code or '').strip()
+    if not code or len(code) > 128:
+        return None
+    status, d = _call('/functions/appRedeem', {'code': code})
+    if status == 200 and isinstance(d, dict) and d.get('ok'):
+        ficha = _ficha(d)
+        return ficha if ficha['email'] else None
+    if status in (400, 404):
+        return None
+    raise SiteDown(str((d or {}).get('error') or status))

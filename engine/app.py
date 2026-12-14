@@ -10329,6 +10329,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, {'error': 'forbidden'})
         if path.startswith('/api/auth/'):
             return self._auth_api('GET', url)
+        if path == '/auth' and parse_qs(url.query).get('code'):     # voltando do login do site (e do Google)
+            return self._site_handoff(parse_qs(url.query)['code'][0])
         if self._vamp_gate(path):
             return
         if path.startswith(('/api/xbox/', '/api/platform/', '/api/vodka/')):
@@ -10751,9 +10753,38 @@ class H(BaseHTTPRequestHandler):
     # ---- the Vamp login (engine/accounts.py): who may open this app on this computer -----------------------------
     LOGIN_ASSETS = ('/vamp-theme.css', '/shop-theme.css', '/login.js', '/vamp-fx.js')
     LOGIN_PREFIXES = ('/fonts/', '/art/')
+    # Voltando do login do site com um codigo que nao serviu: uma pagina simples, com saida.
+    HANDOFF_FAIL = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
+                    '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'
+                    'height:100vh;margin:0;text-align:center"><div><p>Nao foi possivel voltar do site agora.</p>'
+                    '<p><a href="/" style="color:#fff">Tentar de novo</a></p></div>')
 
     def _vamp_session(self):
         return ACCOUNTS.session(ACCOUNTS.cookie_from(self.headers.get('Cookie')))
+
+    def _site_handoff(self, code):
+        """Voltando do login do site (inclusive o Google): o codigo de uso unico vira a sessao local."""
+        try:
+            who = siteaccount.redeem(code)
+        except siteaccount.SiteDown:
+            return self._send(502, raw=self.HANDOFF_FAIL, ctype='text/html; charset=utf-8')
+        if not who or not who.get('email'):
+            return self._send(400, raw=self.HANDOFF_FAIL, ctype='text/html; charset=utf-8')
+        email = who['email']
+        role = 'admin' if who.get('role') == 'admin' else 'user'
+        mine = next((u for u in ACCOUNTS.list_users() if u['email'] == email), None)
+        if mine is None:
+            ACCOUNTS.create_user(email, secrets.token_urlsafe(18), role)
+        elif role == 'admin' and mine['role'] != 'admin':
+            ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
+        token = ACCOUNTS.start_session(email, role, who)
+        self.send_response(302)
+        self.send_header('Location', '/')
+        self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d'
+                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
 
     def _vamp_gate(self, path):
         """True once it has already sent a response and the caller must stop; False to let the request go on, because

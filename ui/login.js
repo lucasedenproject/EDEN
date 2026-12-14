@@ -68,7 +68,12 @@
     show('No site: ' + url.replace('https://', ''), true);
   }
 
-  $('google').addEventListener('click', () => openSite('/login'));
+  // O Google entra pelo SITE e volta para o app: a janela vai para a tela de login do site
+  // com o endereco daqui, e o site devolve a sessao por /auth?code=... (inclusive quem entrou
+  // pelo Google, que nao tem senha nenhuma).
+  $('google').addEventListener('click', () => {
+    location.href = SITE + '/login?app=' + encodeURIComponent(location.origin);
+  });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
   $('register').addEventListener('click', (e) => { e.preventDefault(); openSite('/register'); });
 
