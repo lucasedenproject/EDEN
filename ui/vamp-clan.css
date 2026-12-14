@@ -1,0 +1,81 @@
+/* ==========================================================================
+   TEMA CLAN - o app inteiro no preto e branco da area de membros do site.
+   Carregado por ultimo (index.html), entao manda sobre tokens.css, styles.css,
+   vamp-theme.css, shop-theme.css e nav-theme.css.
+
+   A ideia e a do site: a tela e preta, o cartao e preto com um fio branco fino,
+   o texto e branco e o botao principal e branco com o texto preto. Aqui so se
+   trocam as CORES de base (superficies, textos, fios e o preenchimento dos
+   botoes) - o desenho de cada tela continua o mesmo, entao a troca vale para
+   todas as telas de uma vez.
+   ========================================================================== */
+
+:root,
+html[data-theme="night"],
+html[data-theme="day"],
+html[data-contrast="more"],
+html[data-contrast="less"] {
+  /* ---- o preto do fundo: a tela e preta, o cartao um degrau acima ---- */
+  --sg-night-950: #000;
+  --sg-night-900: #000;
+  --sg-night-850: #0a0a0a;
+  --sg-night-800: #131313;
+  --sg-night-750: #1c1c1c;
+  --sg-night-700: #2b2b2b;
+
+  --sg-bg: #000;
+  --sg-surface-1: #0a0a0a;
+  --sg-surface-2: #141414;
+  --sg-surface-3: #1e1e1e;
+  --sg-surface-sunken: #050505;
+
+  /* ---- o branco das coisas ---- */
+  --sg-shell: #fff;
+  --sg-haze: #d8d8dc;
+  --sg-smoke: #a4a4ad;
+  --sg-text-1: #fff;
+  --sg-text-2: #d8d8dc;
+  --sg-text-3: #a4a4ad;
+  --sg-text-accent: #fff;
+  --sg-text-on-accent: #000;
+  --sg-text-projected: #fff;
+
+  /* ---- fios brancos, finos ---- */
+  --sg-line-1: rgb(255 255 255 / .10);
+  --sg-line-2: rgb(255 255 255 / .18);
+  --sg-line-control: rgb(255 255 255 / .38);
+  --sg-focus: #fff;
+
+  /* ---- o botao principal: branco chapado (era o degrado do por do sol) ---- */
+  --sg-sunset: linear-gradient(var(--sg-sunset-angle), #fff 0%, #fff 100%);
+  --sg-sunset-hi: linear-gradient(var(--sg-sunset-angle), #fff 0%, #fff 100%);
+  --sg-horizon: linear-gradient(90deg, transparent 0%, #fff 18%, #fff 82%, transparent 100%);
+  --sg-accent-solid: #fff;
+  --sg-changed: #fff;
+
+  /* ---- o tema claro do app tambem passa a ser preto ---- */
+  --sg-ink: #000;
+  --sg-ink-2: #2c2c2c;
+  --sg-ink-3: #4a4a4a;
+  --sg-stucco: #fff;
+  --sg-stucco-hi: #fff;
+  --sg-seafoam: #f4f4f4;
+
+  /* ---- o veu do topo, preto (era roxo) ---- */
+  --sg-scrim-mast: radial-gradient(52% 150% at var(--sg-start-x, 50%) 0%, rgb(0 0 0 / .92) 0%, rgb(0 0 0 / .82) 42%, rgb(0 0 0 / 0) 100%);
+
+  /* ---- as superficies de vidro do app ---- */
+  --vamp-ink: #000;
+  --vamp-glass: rgb(10 10 10 / .72);
+  --vamp-glass-2: rgb(20 20 20 / .80);
+  --vamp-glass-3: rgb(34 34 34 / .86);
+  --vamp-edge: rgb(255 255 255 / .16);
+}
+
+/* A janela e preta; a arte do app continua por cima, so mais discreta. */
+html { background: #000; }
+
+/* O cartao: preto, canto largo e o fio branco fino do site. */
+.panel, .group, .card, details.fold, .modal, dialog, .menu, [role="dialog"], [role="menu"] {
+  border-color: rgb(255 255 255 / .16);
+}

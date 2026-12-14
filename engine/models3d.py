@@ -175,7 +175,13 @@ def page_csp(html, cfg):
     import hashlib
     hashes = ["'sha256-%s'" % base64.b64encode(hashlib.sha256(m.group(1)).digest()).decode()
               for m in IMPORTMAP.finditer(html)]
-    connect, img = ["'self'", 'blob:', 'https://discord.com'], ["'self'", 'data:', 'blob:']
+    # O TOPO DO APP E O DO SITE: mast-community.js le a funcao desktopHeader em vampshop.base44.app
+    # (connect) e mostra a foto de cada servidor do Discord, o emblema do comando e a LivePix, que ficam em
+    # cdn.discordapp.com, base44.app e no favicon do Google (img). Sem estas linhas o topo ficava sem as fotos
+    # e sem os numeros, mesmo com o site no ar.
+    connect, img = (["'self'", 'blob:', 'https://discord.com', 'https://vampshop.base44.app'],
+                    ["'self'", 'data:', 'blob:', 'https://cdn.discordapp.com', 'https://www.google.com',
+                     'https://base44.app', 'https://*.base44.app'])
     o = origin_of(settings(cfg)['assetsBase'])
     if o:
         connect.append(o)
