@@ -372,3 +372,59 @@
   font-weight: 700;
 }
 
+
+/* ---- o cabecalho igual ao do site: as redes, a foto do servidor e os numeros ao vivo ---- */
+/* As redes num botao so, como no topo do site: o PNG de cada marca (a LivePix entre elas),
+   sem pastilha em volta e sem borda — so o vidro preto com o brilho de dentro. */
+.mast-socials {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #0c0c0e;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
+}
+.mast-socials[hidden] { display: none; }
+.mast-net {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  opacity: .9;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.mast-net:hover { opacity: 1; transform: scale(1.08); }
+.mast-net img { display: block; width: 17px; height: 17px; object-fit: contain; }
+.mast-net-txt { font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #fff; }
+
+/* A FOTO DO SERVIDOR: e o proprio icone do Discord (GIF, quando ele tem um, se mexe sozinho),
+   com a bolinha de quem esta online agora. */
+.mast-srv { position: relative; }
+.srv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.srv-img[hidden] { display: none; }
+.srv-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 0 2px #0a0a0d;
+}
+.srv-dot[hidden] { display: none; }
+
+/* No cartao do painel: a foto grande e os numeros no lugar do texto fixo. */
+.srv-ico { position: relative; }
+.srv-ico-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.srv-ico-img[hidden] { display: none; }
+.srv-num {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: rgb(255 255 255 / .50);
+}
