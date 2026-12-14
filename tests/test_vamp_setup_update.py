@@ -89,7 +89,11 @@ class SetupUpdate(unittest.TestCase):
         v = updater.run_staged_setup(u.dir, u.layout, popen=lambda cmd, **kw: ran.append((cmd, kw)))
         self.assertEqual(v, NEW)
         cmd = ran[0][0]
-        line = cmd if isinstance(cmd, str) else ' '.join(cmd)     # Windows: cmd.exe runs the installer, then starts Vamp
+        if isinstance(cmd, list):                                 # Windows: o roteiro (apply-update.cmd) faz o trabalho
+            line = Path(cmd[-1]).read_text(encoding='utf-8', errors='replace')
+            self.assertIn('taskkill /F /IM', line)                # fecha o Vamp antes de trocar os arquivos
+        else:
+            line = cmd
         self.assertIn(str(staged), line)
         self.assertIn('/SILENT', line)
         self.assertIn('/CLOSEAPPLICATIONS', line)
