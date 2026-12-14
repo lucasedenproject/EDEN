@@ -201,16 +201,22 @@
   const BR_TZ = /^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Manaus|Araguaina|Santarem|Noronha|Eirunepe)$/;
   function guessLang() {
     const list = [...(navigator.languages || []), navigator.language].filter(l => typeof l === 'string' && l);
+    let hit = null;
     for (const raw of list) {
       const low = raw.replace('_', '-').toLowerCase();
       const same = LANGS.find(([c]) => c.toLowerCase() === low);
-      if (same) return same[0];
+      if (same) { hit = same[0]; break; }
       const base = low.split('-')[0];
       const near = LANGS.find(([c]) => c.toLowerCase().split('-')[0] === base);
-      if (near) return near[0];
+      if (near) { hit = near[0]; break; }
     }
-    try { if (BR_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) return 'pt-BR'; } catch { /* sem Intl */ }
-    return 'en';
+    // BRASIL: o inglês do sistema é a língua "neutra" do computador, não a da pessoa — quem
+    // está no Brasil lê em português. Outra língua posta no sistema (alemão, japonês, russo)
+    // é respeitada. A escolha feita no seletor continua valendo acima disto.
+    try {
+      if (BR_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') && (!hit || hit === 'en')) return 'pt-BR';
+    } catch { /* sem Intl */ }
+    return hit || 'en';
   }
 
   function start() {
