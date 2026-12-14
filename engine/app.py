@@ -10760,9 +10760,9 @@ class H(BaseHTTPRequestHandler):
     HANDOFF_DONE = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
                     '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'
                     'height:100vh;margin:0;text-align:center"><div><p style="font-weight:700">Pronto, voce entrou.</p>'
-                    '<p style="opacity:.6">Volte para a janela do Vamp: ela entra sozinha.</p></div>'
-                    '<script>try{window.close()}catch(e){}'
-                    'setTimeout(function(){if(!window.closed)location.href="/"},600)</script>')
+                    '<p style="opacity:.6">Volte para a janela do Vamp: ela entra sozinha.</p>'
+                    '<p><a href="/" style="color:#fff">Abrir o app</a></p></div>'
+                    '<script>try{window.close()}catch(e){}</script>')
     PENDING = None          # a sessao que nasceu no navegador e espera a janela do app buscar
     HANDOFF_FAIL = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
                     '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'
@@ -10788,17 +10788,11 @@ class H(BaseHTTPRequestHandler):
         elif role == 'admin' and mine['role'] != 'admin':
             ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
         token = ACCOUNTS.start_session(email, role, who)
-        # ENTRA DE VEZ: o cookie vai nesta resposta e a janela ja cai na tela de escolha.
-        # Se o login terminou em OUTRA janela (o Google abriu o site fora do app), a sessao
-        # fica guardada para a janela do app buscar em /api/auth/handoff.
+        # O login terminou numa janela que NAO e a do app (o Google abre o site fora): a sessao
+        # fica guardada e a janela do app busca em /api/auth/handoff. Esta janela so avisa que
+        # ja pode fechar — ela nunca navega para o app, senao vira uma segunda janela dele.
         type(self).PENDING = (token, time.time())
-        self.send_response(302)
-        self.send_header('Location', '/')
-        self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d'
-                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
-        self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Length', '0')
-        self.end_headers()
+        return self._send(200, raw=self.HANDOFF_DONE, ctype='text/html; charset=utf-8')
 
     def _auth_handoff(self):
         """A janela do app busca aqui a sessao que nasceu no navegador (login pelo Google)."""
