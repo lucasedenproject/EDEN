@@ -28,7 +28,6 @@
   <script src="appearance.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
-  <script defer src="discord-invite.js"></script>
   <script defer src="tested-status.js"></script>
   <script defer src="art/pictures.js"></script>
   <link rel="stylesheet" href="platform-choice.css">
@@ -38,6 +37,7 @@
   <link rel="stylesheet" href="map3d/map3d.css" data-lm3-css>
   <link rel="stylesheet" href="vamp-theme.css">
   <link rel="stylesheet" href="shop-theme.css">
+  <link rel="stylesheet" href="nav-theme.css">
   <script defer src="platform-choice.js"></script>
   <script defer src="xbox-download.js"></script>
   <script defer src="garmentsearch.js"></script>
@@ -184,9 +184,13 @@
   <div class="passed" id="passed" hidden role="status" aria-live="assertive"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer class="foot">
+    <div class="foot-brand">
+      <img src="art/wordmark.svg" alt="Vamp" width="116" height="20" loading="lazy" decoding="async">
+      <a class="foot-site" href="https://vampshop.base44.app" target="_blank" rel="noopener">vampshop.base44.app</a>
+    </div>
     <p class="credit">GTA VI artwork © Rockstar Games. Vamp is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive. <button class="link" type="button" data-act="go" data-view="credits">Credits</button></p>
     <div class="foot-row">
-      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n>Vamp is a modified version of Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">source</a>), not the official one. Free software under the GNU GPL v3, with no warranty.</span></span></span>
+      <span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span>
       <span class="foot-actions"><button class="link" type="button" data-act="go" data-view="help">Help</button><span id="version"></span><button class="link" id="quit" type="button" hidden>Quit Vamp</button></span>
      <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
     </div>
