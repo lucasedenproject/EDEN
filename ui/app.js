@@ -27393,25 +27393,19 @@
   // VIP (1.60.0): the VIP role on the Vamp Discord, sold on savegarage.dev/vip, under the tips as another way to
   // support. A link like the tips (it opens in the player's browser, and counts as following one); it unlocks nothing
   // here and speeds nothing up, and the block says so. The wording is the site's VIP page's.
-  const VIP_URL = 'https://savegarage.dev/vip';
+  const VIP_URL = 'https://discord.gg/3FK99QMQMj';
   const vipChoice = id => `<div class="vip-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get VIP</p>
       <p class="vip-text">VIP on the Vamp Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.</p>
       <p class="vip-text">It’s a way to support Vamp: it doesn’t speed up decryption or change any queue.</p>
       <div class="row"><a class="btn small vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div>`;
   const SUPPORT_LEAD = 'Vamp is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.';
   // the Done screen's card, under the success message: quiet (no primary button, nothing lit), and it blocks nothing
-  const supportCard = () => `<section class="panel support-card" aria-labelledby="support-card-h">
-      <div class="support-head">${heartMark}<div class="support-text"><h2 class="h3" id="support-card-h">Support Vamp</h2>
-        <p class="detail">Vamp is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</p></div></div>
-      ${tipChoices('tip-label-card')}${vipChoice('vip-label-card')}</section>`;
+  const supportCard = () => '';      // sem pedido de gorjeta no fim do trabalho
   // an occasional, dismissible line on the Edit home: shown to a returning player at most once per version, never on a
   // first run, never while a job runs, and not in a version whose send-back question has already come up. Opening
   // Support, or Dismiss, settles it for this version. It blocks nothing and interrupts no edit or transfer.
   const supportNudgeShow = () => { const v = S.state?.version, p = prefs(); return !!(v && p && !firstRun() && !running() && p.nudged !== v && p.asked !== v); };
-  const supportNudge = () => supportNudgeShow() ? `<div class="support-nudge" role="note">${heartMark}
-      <p class="support-nudge-text"><strong>Support Vamp</strong> <span>Vamp is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</span></p>
-      <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
-      <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
+  const supportNudge = () => '';      // nada de pedido de gorjeta dentro do editor
   // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
   // question after a send-back, whose Support Vamp turns it into the panel and whose Get VIP opens
   // savegarage.dev/vip in the browser (and closes it, as a tip link does). data-first: where the keyboard starts
