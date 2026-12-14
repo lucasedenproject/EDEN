@@ -76,7 +76,7 @@
     try {
       const r = await fetch('/api/auth/handoff', { cache: 'no-store' });
       const d = await r.json().catch(() => null);
-      if (d && d.ok) { location.href = '/'; return true; }
+      if (d && d.ok) { location.href = '/start.html'; return true; }
     } catch (e) {}
     return false;
   }
@@ -113,7 +113,7 @@
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ email: f.email.value.trim(), password: f.password.value }),
       });
-      if (r.ok) { location.href = '/'; return; }
+      if (r.ok) { location.href = '/start.html'; return; }
       const d = await r.json().catch(() => ({}));
       show(MSG[d.error] || 'Nao foi possivel agora. Tente de novo.');
     } catch (e2) {
