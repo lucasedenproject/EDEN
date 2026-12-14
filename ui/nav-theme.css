@@ -152,28 +152,18 @@
 }
 .foot-site:hover { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .26); }
 
-/* ================================================================ narrow windows */
-@media (max-width: 900px) {
-  .mast-side .mast-pill .mast-pill-label { display: none; }
-  .mast-side .mast-pill { padding: 9px; }
-}
-
+/* ================================================================ janelas estreitas */
 @media (max-width: 640px) {
-  .mast-row { flex-direction: column; align-items: stretch; gap: var(--sg-space-3); }
+  .mast-top { gap: 8px; }
+  /* as rodas continuam rodas: a linha rola de lado em vez de espremer os botoes */
   .mast-side {
-    position: static;
     width: 100%;
     justify-content: flex-start;
     overflow-x: auto;
     scrollbar-width: none;
-    border-radius: 22px;
   }
   .mast-side::-webkit-scrollbar { display: none; }
-  .mast-side .mast-pill { position: static; top: auto; inset-inline-end: auto; }
-  .mast-side .mast-pill .mast-pill-label { display: block; }
 }
-
-
 
 /* ================================================================ o cartao do topo
    O mesmo cartao do site: cantos redondos de 16, aro fino e sombra funda. As cores vem
