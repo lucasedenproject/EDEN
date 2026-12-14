@@ -48,12 +48,16 @@ O icone do Vamp (assets/icon.*, ui/art/icon.png) e o V cromado em fundo preto.
 
 LOGIN E CONTA ADMIN
 --------------------
-O Vamp agora pede login para abrir. Na primeira vez que o app rodar no seu computador, ele cria sozinho uma conta
-admin com o e-mail lucasnxteps5@gmail.com e grava uma senha gerada na hora em:
-  %LOCALAPPDATA%\Vamp\first-admin-password.txt   (ou a pasta de dados do app)
-Abra esse arquivo, entre com ele, e troque a senha no painel Admin (o escudo dourado no topo). Depois apague o
-arquivo. Essa senha e so para abrir o Vamp neste computador; nao tem nenhuma ligacao com sua conta do Gmail de
-verdade, e por isso ela NAO e a senha do seu e-mail.
+O Vamp pede login para abrir. A conta admin deste computador e:
+  e-mail: lucasnxteps5@gmail.com
+  senha:  Vamp2026admin
+Entre com ela e, se quiser, troque a senha no painel Admin (o escudo dourado no topo). Essa senha e so para abrir o
+Vamp neste computador; nao tem nenhuma ligacao com sua conta do Gmail de verdade, e por isso ela NAO e a senha do
+seu e-mail.
+
+Na tela de login qualquer pessoa cria a propria conta no link "Criar uma conta" (conta comum: abre o app, mas nao
+entra no painel Admin). Se a senha do admin se perder, o link "Nao consigo entrar" devolve a senha padrao acima e
+entra.
 
 No painel Admin voce pode:
   - Criar, remover e trocar a senha de outras contas do Vamp (cada uma loga com o proprio GarlicSaves por padrao).
