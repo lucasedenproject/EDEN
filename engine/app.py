@@ -17,6 +17,7 @@ import sendtool
 import models3d
 import pagecheck
 import assetgrant
+import accounts
 
 MAX_RECOVERY = 32 * 1024 * 1024
 # secapp-160: the largest request body taken at all (the biggest upload is encsave.MAX_UPLOAD, 192 MiB), and the largest
@@ -39,6 +40,7 @@ elif os.name == 'nt':
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
 DATA = APP_SUPPORT / 'SaveGarage' if DESKTOP else ROOT / 'data'
+ACCOUNTS = None                                 # set once DATA is final, below
 # A host that keeps its data elsewhere names the folder itself (Save Garage for Android and for iPhone: the app's own
 # storage). The mobile settings below all do nothing unless they are set; a computer sets none of them.
 if os.environ.get('SAVEGARAGE_DATA'):
@@ -452,6 +454,11 @@ def _token_provider():
 
 TOKEN_PROVIDER = _token_provider()
 
+DATA.mkdir(parents=True, exist_ok=True)
+ACCOUNTS = accounts.Accounts(DATA)
+VAMP_ADMIN_EMAIL = os.environ.get('VAMP_ADMIN_EMAIL', 'lucasnxteps5@gmail.com').strip().lower()
+
+
 
 def _pool_keys_service():
     """PoolWorker for transfer keys through the pool, in an official build (it signs with the per-install token, or the
@@ -848,6 +855,43 @@ def private_data_folder(folder=None):
         return False
 
 
+def seed_admin_account():
+    """The very first run on this computer: create the one admin account (Admin panel > Accounts) so the app isn't
+    locked out of itself, and leave the generated password in a local, private file (never sent anywhere; delete it
+    once you've changed the password in the Admin panel)."""
+    if ACCOUNTS.list_users():
+        return
+    password = os.environ.get('VAMP_ADMIN_PASSWORD') or secrets.token_urlsafe(10)
+    ACCOUNTS.create_user(VAMP_ADMIN_EMAIL, password, 'admin')
+    try:
+        write_private(DATA / 'first-admin-password.txt',
+                      'Vamp admin login\n%s\n%s\n\nThis file stays only on this computer and is never sent anywhere. '
+                      'Sign in with it once, then set your own password in the Admin panel and delete this file.\n'
+                      % (VAMP_ADMIN_EMAIL, password))
+    except OSError:
+        pass
+
+
+def _shared_garlic_public():
+    """{'enabled', 'username'} for the Admin panel: never the worker key itself, even to an admin's own browser."""
+    sg = ACCOUNTS.shared_garlic()
+    return {'enabled': bool(sg and sg.get('enabled')), 'username': (sg or {}).get('username') or None}
+
+
+def resolve_garlic_signin():
+    """Which GarlicSaves key this request should use: the shared one an admin turned on for everyone who logs in to
+    Vamp here, else whoever is signed in personally (config.json, load_signin's own job). Called once at start-up and
+    again whenever the shared account is turned on, off, or replaced."""
+    shared = ACCOUNTS.shared_garlic()
+    if shared and shared.get('enabled'):
+        with LOCK:
+            ACCOUNT['signin'] = {'key': shared['workerKey'], 'installation': shared['installationId'],
+                                 'username': shared['username'], 'kept': None}
+            G.set_signin(DEV_KEY or shared['workerKey'], None if DEV_KEY else shared['installationId'])
+        return ACCOUNT['signin']
+    return load_signin()
+
+
 def load_signin():
     """Read the sign-in from config.json in the data folder again and use its key (the development key, when one is
     set, still comes first). A config.json holding a sign-in that others may read is made private (mode 600)."""
@@ -878,7 +922,9 @@ LAYOUT = updater.detect(ROOT, VERSION, DESKTOP)
 if LAYOUT.mode != 'install' and updater.setup_install():
     LAYOUT = updater.setup_layout(ROOT, VERSION, DESKTOP)
 UPDATER = updater.Updater(VERSION, LAYOUT, proxy=G.proxy,
-                          busy=lambda: JOB['status'] == 'running', auto=CFG.get('autoUpdate', True) is not False,
+                          busy=lambda: JOB['status'] == 'running',
+                          auto=False if os.environ.get('SAVEGARAGE_NO_UPDATE_CHECK') == '1'
+                               else CFG.get('autoUpdate', True) is not False,
                           skip=CFG.get('skipVersion'))
 RESTART = threading.Event()                                 # set by /api/update/restart: main() starts Save Garage again
 SRV = {'s': None}
@@ -9455,6 +9501,10 @@ class H(BaseHTTPRequestHandler):
             if TOKEN and not path.startswith('/api/') and self._local_only(token=False):
                 return self._send(403, raw=CLOSED_PAGE, ctype='text/html; charset=utf-8')
             return self._send(403, {'error': 'forbidden'})
+        if path.startswith('/api/auth/'):
+            return self._auth_api('GET', url)
+        if self._vamp_gate(path):
+            return
         if path.startswith(('/api/xbox/', '/api/platform/')):
             return self._xbox('GET', url)
         if path.startswith('/api/local-enc/'):
@@ -9861,9 +9911,121 @@ class H(BaseHTTPRequestHandler):
         ctype = STATIC_TYPES.get(f.suffix.lower()) or mimetypes.guess_type(str(f))[0] or 'application/octet-stream'
         self._send(200, raw=data, ctype=ctype + ('; charset=utf-8' if f.suffix in ('.html', '.js', '.mjs', '.css') else ''), headers=headers)
 
+    # ---- the Vamp login (engine/accounts.py): who may open this app on this computer -----------------------------
+    LOGIN_ASSETS = ('/vamp-theme.css', '/login.js', '/vamp-fx.js')
+    LOGIN_PREFIXES = ('/fonts/', '/art/')
+
+    def _vamp_session(self):
+        return ACCOUNTS.session(ACCOUNTS.cookie_from(self.headers.get('Cookie')))
+
+    def _vamp_gate(self, path):
+        """True once it has already sent a response and the caller must stop; False to let the request go on, because
+        nobody (or not an admin) is signed in to this install of Vamp. The GarlicSaves sign-in (garlic.py) is separate
+        and unaffected."""
+        if os.environ.get('VAMP_SKIP_LOGIN') == '1':            # the test suite only: tests/conftest.py
+            return False
+        sess = self._vamp_session()
+        if sess:
+            if path == '/admin.html' and sess['role'] != 'admin':
+                self._send(403, raw=b'<p style="font:16px sans-serif;color:#fff;background:#070707;padding:2rem">'
+                                    b'Only an admin account can open this page.</p>', ctype='text/html; charset=utf-8')
+                return True
+            return False
+        if path in self.LOGIN_ASSETS or path.startswith(self.LOGIN_PREFIXES):
+            return False
+        if path.startswith('/api/'):
+            self._send(401, {'error': 'auth_required'})
+            return True
+        try:
+            data = (UI / 'login.html').read_bytes()
+        except OSError:
+            self._send(500, {'error': 'unreadable', 'detail': 'login.html'})
+            return True
+        self._send(200, raw=data, ctype='text/html; charset=utf-8',
+                  headers={'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})
+        return True
+
+    def _auth_api(self, method, url):
+        path = url.path
+        if method == 'GET' and path == '/api/auth/me':
+            sess = self._vamp_session()
+            return self._send(200, sess or {'email': None, 'role': None})
+        if method == 'GET' and path == '/api/auth/users':
+            sess = self._vamp_session()
+            if not sess or sess['role'] != 'admin':
+                return self._send(403, {'error': 'forbidden'})
+            return self._send(200, {'users': ACCOUNTS.list_users(), 'sharedGarlic': _shared_garlic_public()})
+        if method != 'POST':
+            return self._send(404, {'error': 'not_found'})
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            if not 0 <= n <= 8192:
+                raise Fail('bad_request')
+            body = self._json_body(n) if n else {}
+        except Fail as e:
+            return self._send(400, {'error': e.code})
+        if path == '/api/auth/login':
+            role = ACCOUNTS.verify(body.get('email', ''), body.get('password', ''))
+            if not role:
+                time.sleep(0.4)                 # a flat delay either way: a wrong password answers no faster than a right one
+                return self._send(401, {'error': 'bad_login'})
+            token = ACCOUNTS.start_session(body.get('email', ''), role)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d'
+                             % (accounts.COOKIE, token, accounts.SESSION_TTL))
+            self.send_header('Cache-Control', 'no-store')
+            payload = json.dumps({'email': body.get('email', '').strip().lower(), 'role': role}).encode('utf-8')
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if path == '/api/auth/logout':
+            ACCOUNTS.end_session(ACCOUNTS.cookie_from(self.headers.get('Cookie')))
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Set-Cookie', '%s=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' % accounts.COOKIE)
+            self.send_header('Content-Length', b'{}'.__len__().__str__())
+            self.end_headers()
+            self.wfile.write(b'{}')
+            return
+        sess = self._vamp_session()
+        if not sess or sess['role'] != 'admin':
+            return self._send(403, {'error': 'forbidden'})
+        try:
+            if path == '/api/auth/users/add':
+                ACCOUNTS.create_user(body.get('email', ''), body.get('password', ''), body.get('role') or 'user')
+            elif path == '/api/auth/users/remove':
+                ACCOUNTS.delete_user(body.get('email', ''))
+            elif path == '/api/auth/users/password':
+                ACCOUNTS.set_password(body.get('email', ''), body.get('password', ''))
+            elif path == '/api/auth/shared-garlic/share-mine':
+                # takes whatever GarlicSaves account this admin is personally signed in to right now and makes it the
+                # one everyone who logs in to Vamp on this computer uses, instead of each person signing in themselves
+                mine = ACCOUNT.get('signin')
+                if not mine or not mine.get('key'):
+                    return self._send(409, {'error': 'not_signed_in'})
+                ACCOUNTS.store_shared_garlic(mine['key'], mine.get('installation'), mine.get('username') or '')
+                resolve_garlic_signin()
+            elif path == '/api/auth/shared-garlic/enabled':
+                ACCOUNTS.set_shared_garlic_enabled(bool(body.get('on')))
+                resolve_garlic_signin()
+            elif path == '/api/auth/shared-garlic/clear':
+                ACCOUNTS.clear_shared_garlic()
+                resolve_garlic_signin()
+            else:
+                return self._send(404, {'error': 'not_found'})
+        except accounts.AuthError as e:
+            return self._send(400, {'error': e.code})
+        return self._send(200, {'users': ACCOUNTS.list_users(), 'sharedGarlic': _shared_garlic_public()})
+
     def do_POST(self):
         if not self._local_only():
             return self._send(403, {'error': 'forbidden'})
+        if urlsplit(self.path).path.startswith('/api/auth/'):
+            return self._auth_api('POST', urlsplit(self.path))
+        if self._vamp_gate(urlsplit(self.path).path):
+            return
         try:
             n = int(self.headers.get('Content-Length') or 0)
             if not 0 <= n <= MAX_BODY:          # secapp-160: a negative length read until the connection closed
@@ -10579,7 +10741,8 @@ def main():
         return
     DATA.mkdir(parents=True, exist_ok=True)
     private_data_folder()                       # saves, backups and pairings: this user's only (secapp-160)
-    load_signin()                               # and a config.json holding a sign-in that others could read is made private
+    seed_admin_account()                        # the one Vamp login account this computer starts with, first run only
+    resolve_garlic_signin()                     # the shared GarlicSaves account if one's on, else load_signin() as before
     settle_all_swaps()                          # saves whose edits were being saved when Save Garage was closed (1.57.0)
     keep_limits()                               # GarlicSaves' rate limit and pauses from before a restart (1.56.0)
     srv = ThreadingHTTPServer((BIND, PORT), H)

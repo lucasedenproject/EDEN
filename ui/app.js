@@ -29037,6 +29037,11 @@
       return;
     }
     if (a === 'signout-keep') { S.signoutAfter = false; S.mainKey = ''; renderMain(); renderDisconnect(); return; }
+    if (a === 'vamp-logout') {
+      if (!confirm(T('Log out of Vamp on this computer?'))) return;
+      fetch('/api/auth/logout', {method: 'POST'}).finally(() => { location.href = '/'; });
+      return;
+    }
     // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
     if (['pair', 'download', 'retry-decrypt', 'upload', 'send-prep'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
     if (a === 'pair') { act('/api/pair'); return; }
@@ -30747,4 +30752,7 @@
   api('/api/network', {}).catch(() => {});
   poll();
   openHash();
+  fetch('/api/auth/me').then(r => r.json()).then(me => {
+    const ap = $('#admin-pill'); if (ap) ap.hidden = me.role !== 'admin';
+  }).catch(() => {});
 })();

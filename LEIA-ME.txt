@@ -44,3 +44,19 @@ INSTALAR E ATUALIZAR O VAMP
 LOGO
 ----
 O icone do Vamp (assets/icon.*, ui/art/icon.png) e o V cromado em fundo preto.
+
+
+LOGIN E CONTA ADMIN
+--------------------
+O Vamp agora pede login para abrir. Na primeira vez que o app rodar no seu computador, ele cria sozinho uma conta
+admin com o e-mail lucasnxteps5@gmail.com e grava uma senha gerada na hora em:
+  %LOCALAPPDATA%\Vamp\first-admin-password.txt   (ou a pasta de dados do app)
+Abra esse arquivo, entre com ele, e troque a senha no painel Admin (o escudo dourado no topo). Depois apague o
+arquivo. Essa senha e so para abrir o Vamp neste computador; nao tem nenhuma ligacao com sua conta do Gmail de
+verdade, e por isso ela NAO e a senha do seu e-mail.
+
+No painel Admin voce pode:
+  - Criar, remover e trocar a senha de outras contas do Vamp (cada uma loga com o proprio GarlicSaves por padrao).
+  - Ligar "GarlicSaves compartilhado": depois de voce (admin) entrar na sua conta do GarlicSaves normalmente na
+    etapa Sign in, clique em "Usar a minha conta do GarlicSaves para todos" para que qualquer pessoa que logar no
+    Vamp deste computador use essa mesma conta, sem precisar entrar no GarlicSaves de novo.

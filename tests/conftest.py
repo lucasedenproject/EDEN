@@ -10,6 +10,17 @@ import pytest
 # relay.token; tests/test_assetgate_157.py gives the engine its own asker.
 os.environ.setdefault('SAVEGARAGE_ASSET_GRANT_URL', 'off')
 
+# Vamp's own local login (engine/accounts.py) guards every page and /api/ route. A test that launches the real
+# server as a subprocess (tests/test_appearance.py and friends, driving a headless browser against it) inherits this
+# from os.environ and never sees a login page where it expects the app itself. tests/test_vamp_accounts.py removes
+# it for the duration of its own tests, since those are exactly what it's testing.
+os.environ.setdefault('VAMP_SKIP_LOGIN', '1')
+
+# The update check now reaches a real, live GitHub repo (lucasedenproject/EDEN) that genuinely publishes releases,
+# so a test's subprocess server would otherwise find a real update and show "Update available" while a browser test
+# is clicking around the app, blocking it with that dialog. Not something these tests are about either way.
+os.environ.setdefault('SAVEGARAGE_NO_UPDATE_CHECK', '1')
+
 
 @pytest.fixture(autouse=True)
 def _no_save_left_decrypting():
@@ -17,3 +28,15 @@ def _no_save_left_decrypting():
     app = sys.modules.get('app')
     if app is not None and hasattr(app, 'decrypts_idle'):
         app.decrypts_idle(10)
+
+
+@pytest.fixture(autouse=True)
+def _vamp_logged_in(monkeypatch):
+    """Vamp's own local login (engine/accounts.py) guards the app's pages and /api/ routes, on top of everything
+    these tests already check. A test that builds app.H directly, the way most of tests/test_*_api*.py and friends
+    do, never sets a Vamp session cookie, so without this it would see 401 instead of what it came to test. Tests for
+    the login itself (tests/test_vamp_accounts.py) turn this back off to see the real gate."""
+    app = sys.modules.get('app')
+    if app is not None and hasattr(app, 'H'):
+        monkeypatch.setattr(app.H, '_vamp_gate', lambda self, path: False, raising=False)
+    yield

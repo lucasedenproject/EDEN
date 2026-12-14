@@ -352,6 +352,7 @@ class Endpoints(unittest.TestCase):
         h.requestline = '%s %s HTTP/1.1' % (method, path)
         h.headers = email.message.Message()
         h.headers['Host'] = 'localhost'
+        h.headers['Cookie'] = '%s=%s' % (app.accounts.COOKIE, self.session_token)   # a logged-in Vamp admin
         if method == 'POST':
             h.headers['Content-Type'], h.headers['Content-Length'] = 'application/json', str(len(data))
         h.rfile, h.wfile = io.BytesIO(data), io.BytesIO()
@@ -363,6 +364,8 @@ class Endpoints(unittest.TestCase):
         self.td = tempfile.TemporaryDirectory()
         self.addCleanup(self.td.cleanup)
         app = self.app
+        self.session_token = app.ACCOUNTS.start_session('test@local', 'admin')
+        self.addCleanup(app.ACCOUNTS.end_session, self.session_token)
         self.u = updater.Updater(CURRENT, TmpLayout(self.td.name), auto=False, fetch=Fetch(release()))
         for p in (mock.patch.object(app, 'UPDATER', self.u), mock.patch.object(app, 'DATA', Path(self.td.name)),
                   mock.patch.dict(app.CFG, {}), mock.patch.dict(app.STATE, {'localEdit': False, 'console': None})):

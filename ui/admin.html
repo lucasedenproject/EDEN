@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vamp — Admin</title>
+<link rel="icon" href="art/icon.png" type="image/png">
+<link rel="stylesheet" href="vamp-theme.css?v=1">
+<style>
+  body { margin: 0; padding: 2rem 1.25rem 4rem; color: #fff; font-family: var(--sg-font-text, system-ui); min-height: 100%; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  a.back { color: rgb(255 255 255 / .7); text-decoration: none; font-size: .85rem; }
+  h1 { font-family: var(--sg-font-display); font-weight: 900; letter-spacing: -.01em; margin: .75rem 0 .25rem; }
+  h2 { font-weight: 800; font-size: 1.05rem; margin: 2rem 0 .75rem; }
+  .panel { border-radius: 18px; border: 1px solid rgb(255 255 255 / .16);
+    background: linear-gradient(160deg, rgb(255 255 255 / .08), rgb(10 10 12 / .66) 40%); padding: 1.25rem; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .row:last-child { border-bottom: none; }
+  .row .who { font-size: .92rem; }
+  .row .role { font-size: .72rem; color: rgb(255 255 255 / .55); text-transform: uppercase; letter-spacing: .04em; }
+  button, input { font-family: inherit; }
+  .btn { border-radius: 10px; border: 1px solid rgb(255 255 255 / .25); background: rgb(255 255 255 / .08);
+    color: #fff; padding: .4rem .75rem; font-size: .82rem; cursor: pointer; }
+  .btn.primary { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
+  .btn.danger { border-color: rgb(255 120 120 / .5); color: #ffb3b3; background: rgb(255 70 70 / .12); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  form.add { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  form.add input { flex: 1 1 140px; padding: .5rem .65rem; border-radius: 8px; border: 1px solid rgb(255 255 255 / .22);
+    background: rgb(0 0 0 / .4); color: #fff; }
+  select { padding: .5rem; border-radius: 8px; background: rgb(0 0 0 / .4); color: #fff; border: 1px solid rgb(255 255 255 / .22); }
+  .note { font-size: .8rem; color: rgb(255 255 255 / .6); line-height: 1.5; margin: .5rem 0 0; }
+  .msg { margin-top: .75rem; font-size: .85rem; padding: .5rem .75rem; border-radius: 8px; display: none; }
+  .msg.ok { display: block; background: rgb(120 255 160 / .12); border: 1px solid rgb(120 255 160 / .35); color: #c9ffd8; }
+  .msg.bad { display: block; background: rgb(255 70 70 / .14); border: 1px solid rgb(255 120 120 / .4); color: #ffd4d4; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">&larr; Voltar ao Vamp</a>
+    <h1>Admin</h1>
+    <p class="note" id="who"></p>
+
+    <h2>GarlicSaves compartilhado</h2>
+    <div class="panel">
+      <div class="toggle-row">
+        <div>
+          <div class="who">Usar uma conta do GarlicSaves para todo mundo que logar aqui</div>
+          <div class="note" id="shared-status">—</div>
+        </div>
+        <button class="btn" id="shared-toggle" disabled>…</button>
+      </div>
+      <p class="note">Primeiro entre na sua conta do GarlicSaves normalmente, na etapa "Sign in" do Vamp. Depois volte aqui e clique em "Usar esta conta para todos" — ela passa a valer para qualquer pessoa que logar no Vamp deste computador, sem precisar entrar no GarlicSaves de novo.</p>
+      <button class="btn primary" id="share-mine" style="margin-top:.75rem">Usar a minha conta do GarlicSaves para todos</button>
+      <div class="msg" id="shared-msg"></div>
+    </div>
+
+    <h2>Contas do Vamp</h2>
+    <div class="panel">
+      <div id="users"></div>
+      <form class="add" id="add-form">
+        <input type="email" id="new-email" placeholder="e-mail" required>
+        <input type="password" id="new-password" placeholder="senha (mín. 8)" required minlength="8">
+        <select id="new-role"><option value="user">Usuário</option><option value="admin">Admin</option></select>
+        <button class="btn primary" type="submit">Adicionar</button>
+      </form>
+      <div class="msg" id="users-msg"></div>
+    </div>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>
