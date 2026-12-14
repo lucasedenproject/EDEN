@@ -10,6 +10,11 @@
   function open() {
     dlg = document.getElementById('settings-dlg');
     if (!dlg) return;
+    // o painel do topo fecha: senao ficaria aberto atras da janela
+    var panel = document.getElementById('community-panel');
+    if (panel && !panel.hidden) panel.hidden = true;
+    var tab = document.getElementById('community-tab');
+    if (tab) { tab.classList.remove('is-open'); tab.setAttribute('aria-expanded', 'false'); }
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); }
     else { dlg.setAttribute('open', ''); }
     var title = document.getElementById('settings-title');
