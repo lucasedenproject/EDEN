@@ -1,0 +1,98 @@
+// Vamp - o cabecalho igual ao do site (mast).
+'use strict';
+// O CABECALHO DO APP E O DO SITE, COM A MESMA FONTE.
+//
+// O site monta esse topo com o que esta no painel: as redes cadastradas (a LivePix entre elas),
+// a foto de cada servidor do Discord com quem esta online agora e o comando oficial. O app do
+// computador nao tem login do site, entao le tudo de uma vez na funcao desktopHeader - a mesma
+// leitura que a home faz - e guarda o retrato. Site fora do ar: o ultimo retrato continua no
+// topo, em vez de um cabecalho vazio.
+(function (window, document) {
+  var API = 'https://vampshop.base44.app/functions/desktopHeader';
+  var KEY = 'vamp:header:v1';
+  var TTL = 5 * 60 * 1000;
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function byId(id) { return document.getElementById(id); }
+  function recall() { try { return JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function remember(data) { try { window.localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* modo privado */ } }
+
+  // As redes: o PNG de cada marca, sem pastilha, como no botao do site.
+  function socials(list) {
+    var box = byId('mast-socials');
+    if (!box) return;
+    if (!list || !list.length) { box.hidden = true; return; }
+    box.innerHTML = list.map(function (s) {
+      var label = esc(s.name || 'Rede');
+      var face = s.icon
+        ? '<img src="' + esc(s.icon) + '" alt="" width="17" height="17" loading="lazy" decoding="async">'
+        : '<span class="mast-net-txt">' + label + '</span>';
+      return '<a class="mast-net" href="' + esc(s.url) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '">' + face + '</a>';
+    }).join('');
+    box.hidden = false;
+  }
+
+  // A foto do servidor (GIF quando o Discord tem um) e a bolinha de quem esta online.
+  function server(s) {
+    var key = s.key;
+    var links = document.querySelectorAll('[data-srv="' + key + '"]');
+    Array.prototype.forEach.call(links, function (a) {
+      if (s.url) a.setAttribute('href', s.url);
+      if (s.name) a.setAttribute('title', s.name + (s.online ? ' - ' + s.online + ' online' : ''));
+      var img = a.querySelector('.srv-img');
+      var svg = a.querySelector('svg.icon');
+      if (img && s.icon) { img.src = s.icon; img.hidden = false; if (svg) svg.hidden = true; }
+      var dot = a.querySelector('.srv-dot');
+      if (dot) dot.hidden = !(Number(s.online) > 0);
+    });
+
+    var row = document.querySelector('[data-srv-row="' + key + '"]');
+    if (!row) return;
+    if (s.url) row.setAttribute('href', s.url);
+    var name = row.querySelector('.srv-name');
+    if (name && s.label) name.textContent = s.label;
+    var num = row.querySelector('.srv-num');
+    if (num && (Number(s.members) || Number(s.online))) {
+      num.textContent = Number(s.online) + ' online - ' + Number(s.members) + ' membros';
+    }
+    var ico = row.querySelector('.srv-ico-img');
+    var gsvg = row.querySelector('.srv-ico svg.icon');
+    if (ico && s.icon) { ico.src = s.icon; ico.hidden = false; if (gsvg) gsvg.hidden = true; }
+  }
+
+  // O comando oficial: nome, lema, emblema e os dois botoes.
+  function crew(c) {
+    if (!c) return;
+    var name = byId('crew-name'); if (name && c.name) name.textContent = c.name;
+    var motto = byId('crew-motto'); if (motto && c.motto) motto.textContent = c.motto;
+    var logo = byId('crew-logo'); if (logo && c.logo) logo.src = c.logo;
+    var join = byId('crew-join'); if (join && c.discord) join.setAttribute('href', c.discord);
+    var hier = byId('crew-hier'); if (hier && c.url) hier.setAttribute('href', c.url);
+  }
+
+  function apply(data) {
+    if (!data) return;
+    socials(data.socials);
+    (data.servers || []).forEach(server);
+    crew(data.crew);
+  }
+
+  function load() {
+    var cached = recall();
+    if (cached && cached.data) apply(cached.data);
+    if (cached && Date.now() - cached.at < TTL) return;
+    window.fetch(API, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.ok) { remember(d); apply(d); } })
+      .catch(function () { /* sem site: fica o ultimo retrato */ });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+
+  window.vampHeader = { load: load };
+})(window, document);
