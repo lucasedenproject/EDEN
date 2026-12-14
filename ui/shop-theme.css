@@ -291,3 +291,12 @@ label, .field > span, .field-label {
 .page-admin input:focus, .page-admin select:focus { outline: none; border-color: var(--shop-ring-hi); }
 .page-admin .note, .page-admin a.back { color: var(--shop-ink-2); }
 .page-admin .msg { border-radius: 12px; }
+
+/* o link de criar conta dentro do cartão do login */
+.login-card .switch { margin: 1rem 0 0; text-align: center; font-size: .8rem; color: var(--shop-ink-2); }
+.login-card .switch button {
+  width: auto; margin: 0; padding: 0; border: none; background: none; box-shadow: none;
+  color: #fff; font-family: var(--sg-font-text); font-size: .8rem; font-weight: 700;
+  text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.login-card .switch button:hover:not(:disabled) { filter: none; opacity: .8; }
