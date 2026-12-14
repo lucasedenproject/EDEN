@@ -10909,6 +10909,22 @@ class H(BaseHTTPRequestHandler):
             body = self._json_body(n) if n else {}
         except Fail as e:
             return self._send(400, {'error': e.code})
+        if path == '/api/auth/app':             # @ do site + senha do app (criada na conta do site)
+            try:
+                who, why = siteaccount.app_login(body.get('username') or '', body.get('password') or '')
+            except siteaccount.SiteDown:
+                return self._send(502, {'error': 'site_down'})
+            if not who:
+                time.sleep(0.4)                 # the same flat delay: a wrong password answers no faster
+                return self._send(401, {'error': why or 'bad_login'})
+            email = who['email']
+            role = 'admin' if who.get('role') == 'admin' else 'user'
+            mine = next((u for u in ACCOUNTS.list_users() if u['email'] == email), None)
+            if mine is None:
+                ACCOUNTS.create_user(email, secrets.token_urlsafe(18), role)
+            elif role == 'admin' and mine['role'] != 'admin':
+                ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')
+            return self._send_session(email, role, who)
         if path == '/api/auth/site':            # a conta do site: a senha vai para o site, nao fica neste computador
             email = (body.get('email') or '').strip().lower()
             try:
