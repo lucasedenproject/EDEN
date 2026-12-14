@@ -27,7 +27,10 @@
 @font-face { font-family: "Onest SG"; src: url("fonts/onest-text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 
 /* ---------------------------------------------------------------- base: preto absoluto */
-html, body { background: var(--shop-black); }
+/* A FOTO DE FUNDO VOLTA: o html fica preto (é o que aparece durante o carregamento) e o body fica
+   transparente, para a arte do vamp-theme (body::before, art/vamp-bg.webp) aparecer atrás de todas as telas. */
+html { background: var(--shop-black); }
+body { background: transparent; }
 body::before {
   background:
     linear-gradient(180deg, rgb(0 0 0 / .30) 0%, rgb(0 0 0 / .55) 34%, rgb(0 0 0 / .74) 68%, rgb(0 0 0 / .88) 100%),
@@ -308,3 +311,18 @@ label, .field > span, .field-label {
   text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
 }
 .login-card .recover button:hover:not(:disabled) { filter: none; color: #fff; }
+
+/* ------------------------------------------------------------------ a atualização aparece na tela
+   Enquanto baixa e quando está pronta para instalar, o aviso fica por cima do app — não escondido no
+   rodapé. É só uma pílula escura com o texto e o botão. */
+.update-banner {
+  position: fixed; z-index: 90; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--bar-h, 0px) + 1rem);
+  display: flex; align-items: center; gap: .9rem; max-width: min(92vw, 36rem);
+  padding: .6rem .7rem .6rem 1.1rem; border-radius: var(--shop-pill);
+  background: rgb(10 10 12 / .94); border: 1px solid var(--shop-ring-hi); box-shadow: var(--shop-shadow);
+  color: #fff; font-size: .85rem; line-height: 1.35;
+}
+.update-banner .upd-banner-text { min-width: 0; color: var(--shop-ink-2); }
+.update-banner .upd-banner-text b { color: #fff; font-weight: 700; }
+.update-banner .btn, .update-banner .link { flex: none; }
