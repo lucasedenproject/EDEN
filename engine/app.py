@@ -10758,7 +10758,10 @@ class H(BaseHTTPRequestHandler):
         if f.name == 'index.html':
             data = re.sub(rb'(src|href)="([^"?]+\.(?:js|css))"',
                           rb'\1="\2?v=' + VERSION.encode() + rb'"', data)
-        headers = {'X-Content-Type-Options': 'nosniff'}
+        # SEM CACHE: a janela do app sempre pega a interface DESTA versão. Sem este cabeçalho o
+        # WebView2 guardava o HTML/JS/CSS antigos e, às vezes, abria uma versão velha do app depois
+        # de atualizar (14 Dec 2026).
+        headers = {'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache'}
         if f.suffix == '.html':                          # engine/models3d.py: the page's one policy (Teleport map, View in 3D)
             headers.update({'Content-Security-Policy': models3d.page_csp(data, CFG), 'Referrer-Policy': 'no-referrer'})
         ctype = STATIC_TYPES.get(f.suffix.lower()) or mimetypes.guess_type(str(f))[0] or 'application/octet-stream'
