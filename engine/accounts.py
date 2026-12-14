@@ -75,6 +75,29 @@ class Accounts:
     def _save(self):
         _write_private(self.path, json.dumps(self._doc, indent=2))
 
+    def has_user(self, email):
+        return (email or '').strip().lower() in self._doc['users']
+
+    def ensure_admin_account(self, email, password):
+        """The admin account of this computer. Creates it the first time, and keeps the built-in password working until
+        the person sets their own in the Admin panel (which marks the account as no longer seeded). An account whose
+        password nobody chose yet — a fresh seed, or a file written before this flag existed — gets the built-in
+        password back, so a forgotten generated password can never lock the app out of itself."""
+        email = email.strip().lower()
+        u = self._doc['users'].get(email)
+        if u is None:
+            self.create_user(email, password, 'admin')
+            self._doc['users'][email]['seeded'] = True
+            self._save()
+            return 'created'
+        if u.get('role') == 'admin' and u.get('seeded') is not False:
+            if not self.verify(email, password):
+                self.set_password(email, password)
+            self._doc['users'][email]['seeded'] = True
+            self._save()
+            return 'reset'
+        return 'kept'
+
     def seed_admin_if_empty(self, email, password):
         """The very first time this computer has no accounts.json: create one admin account so the app isn't
         locked out of itself. Returns True when it actually created one."""
@@ -108,6 +131,7 @@ class Accounts:
         salt = secrets.token_bytes(16)
         self._doc['users'][email]['salt'] = salt.hex()
         self._doc['users'][email]['hash'] = _hash(password, salt)
+        self._doc['users'][email]['seeded'] = False   # a password the person chose: the built-in one never touches it
         self._save()
 
     def delete_user(self, email):
