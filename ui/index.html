@@ -162,34 +162,58 @@
   <header class="mast" id="mast">
     <div class="mast-art" aria-hidden="true"><img class="mast-img" alt="" width="1600" height="900" decoding="async"><img class="mast-img" alt="" width="1600" height="900" decoding="async"></div>
     <div class="mast-row mast-card">
-      <div class="mast-top">
-        <a class="brand" href="./">
-          <img src="art/wordmark.svg" alt="Vamp" width="174" height="30">
-          <span class="brand-sub">Story saves for GTA VI on PS5</span>
-        </a>
-        <div class="mast-side">
+      <div class="mast-head">
+        <span class="mast-mark"><img src="art/icon.png" alt="" width="64" height="64" decoding="async"></span>
+        <div class="mast-titles">
+          <p class="mast-eyebrow">Todos os cursos</p>
+          <p class="mast-title">Comunidade</p>
+        </div>
+        <div class="mast-actions">
           <div class="status" id="status" aria-live="polite"></div>
           <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
-          <button class="mast-pill" id="find-pill" type="button" title="Buscar" aria-label="Buscar" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
-          <button class="mast-pill" id="settings-pill" type="button" title="Ajustes" aria-label="Ajustes" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg></button>
-          <a class="mast-pill" id="admin-pill" href="/admin.html" title="Painel administrativo" aria-label="Painel administrativo" hidden><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></a>
-          <button class="mast-pill" id="logout-pill" type="button" data-act="vamp-logout" title="Sair da conta Vamp" aria-label="Sair da conta Vamp"><svg class="icon" aria-hidden="true"><use href="#i-log-out"/></svg></button>
-          <button class="mast-pill" id="disconnect-pill" type="button" data-act="signout" title="Desconectar esta conta do GarlicSaves" aria-label="Desconectar esta conta do GarlicSaves" hidden><svg class="icon" aria-hidden="true"><use href="#i-sign-in"/></svg></button>
         </div>
       </div>
-      <div class="mast-crew">
-        <a class="crew3d" href="https://socialclub.rockstargames.com/crew/devaxition/hierarchy" target="_blank" rel="noopener" title="Abrir o comando DEVAXITION">
-          <img class="crew3d-logo" src="art/crew.jpg" alt="Emblema do comando DEVAXITION" width="48" height="48" decoding="async">
-          <span class="crew3d-text">
-            <span class="crew3d-kicker">Comando oficial</span>
-            <span class="crew3d-name">DEVAXITION</span>
-            <span class="crew3d-motto">TODOS CAIRÃO PERANTE DEVA CREW</span>
-          </span>
-          <span class="crew3d-free">Grátis</span>
-        </a>
-        <div class="mast-pay">
-          <a class="pay-pix" href="https://vampshop.base44.app/save" target="_blank" rel="noopener" title="Pagar o save no Pix"><b>Pix</b> na hora</a>
-          <a class="pay-link" href="https://garlicsaves.com" target="_blank" rel="noopener" title="Abrir o GarlicSaves">GarlicSaves</a>
+      <div class="mast-tabs">
+        <button class="mast-tab" id="community-tab" type="button" aria-expanded="false" aria-controls="community-panel">Comunidade<svg class="icon mast-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <a class="mast-srv" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener" title="GTA 6 no Discord" aria-label="Abrir o servidor GTA 6 no Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></a>
+        <a class="mast-srv" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener" title="Warzone no Discord" aria-label="Abrir o servidor Warzone no Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></a>
+      </div>
+      <div class="mast-panel" id="community-panel" hidden>
+        <p class="mast-lead">Entra, faz amigos e joga em call com a galera. <b>É de graça.</b></p>
+        <div class="srv-grid">
+          <a class="srv-row" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener">
+            <span class="srv-ico"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></span>
+            <span class="srv-txt"><span class="srv-name">GTA 6</span><span class="srv-desc">Servidor da comunidade</span></span>
+            <svg class="icon srv-chev" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <a class="srv-row" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener">
+            <span class="srv-ico"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></span>
+            <span class="srv-txt"><span class="srv-name">Warzone</span><span class="srv-desc">Servidor da comunidade</span></span>
+            <svg class="icon srv-chev" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+        <div class="crew-card">
+          <div class="crew-top">
+            <img class="crew-logo" src="art/crew.jpg" alt="Emblema do comando DEVAXITION" width="80" height="80" decoding="async">
+            <div class="crew-txt">
+              <p class="crew-kicker">Comando oficial</p>
+              <p class="crew-name">DEVAXITION</p>
+              <p class="crew-motto">TODOS CAIRÃO PERANTE DEVA CREW</p>
+            </div>
+            <span class="crew-free">Grátis</span>
+          </div>
+          <div class="crew-btns">
+            <a class="crew-join" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>Entrar no comando</a>
+            <a class="crew-hier" href="https://socialclub.rockstargames.com/crew/devaxition/hierarchy" target="_blank" rel="noopener">Hierarquia<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </div>
+        </div>
+        <p class="mast-gh">Conta e app</p>
+        <div class="mast-tools">
+          <button class="mast-tool" id="find-pill" type="button" title="Buscar" aria-label="Buscar" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+          <button class="mast-tool" id="settings-pill" type="button" title="Ajustes" aria-label="Ajustes" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg></button>
+          <a class="mast-tool" id="admin-pill" href="/admin.html" title="Painel administrativo" aria-label="Painel administrativo" hidden><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></a>
+          <button class="mast-tool" id="logout-pill" type="button" data-act="vamp-logout" title="Sair da conta Vamp" aria-label="Sair da conta Vamp"><svg class="icon" aria-hidden="true"><use href="#i-log-out"/></svg></button>
+          <button class="mast-tool" id="disconnect-pill" type="button" data-act="signout" title="Desconectar esta conta do GarlicSaves" aria-label="Desconectar esta conta do GarlicSaves" hidden><svg class="icon" aria-hidden="true"><use href="#i-sign-in"/></svg></button>
         </div>
       </div>
     </div>
@@ -245,6 +269,7 @@
     <div class="dialog-actions"><button class="btn" type="button" id="settings-close">Fechar</button></div>
   </div>
 </dialog>
+<script src="header-community.js" defer></script>
 <script src="header-settings.js" defer></script>
 </body>
 </html>
