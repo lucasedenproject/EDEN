@@ -26894,14 +26894,11 @@
           + para('The models are for official Vamp releases: before the first one, Vamp asks that server for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Vamp, and carries nothing about you, this computer or your save.')
           + para('An item without a model is marked “No 3D model yet”. Without the models (no internet, or a browser without WebGL) an outfit shows as a list.')
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
-    ['support', 'Supporting Vamp', 'heart', 0, [
-      ['tips', 'How can I support Vamp?',
-        para('Vamp is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
-          'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
-          'You can also get VIP on the Vamp Discord, £15 paid once, with Get VIP below. It’s a way to support Vamp: it doesn’t speed up decryption or change any queue.')
-        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Vamp</button>`
-        + `<a class="btn small" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip">${ic('gem')}Get VIP</a></div>`
-        + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about Vamp helps too.')]]]];
+    ['support', 'Suporte', 'heart', 0, [
+      ['tips', 'Preciso de ajuda. Com quem eu falo?',
+        para('O suporte do Vamp é o Discord: entre, conte o que aconteceu e mande o print ou o log.')
+        + `<div class="row"><a class="btn small" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener noreferrer">${ic('external', 1)}Discord do Vamp</a></div>`
+        + para('Todas as funções continuam de graça.')]]]];
 
   // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
   // answering and, when a personal worker is set, how often it has stepped in. Reads state only; no controls.
