@@ -10327,10 +10327,10 @@ class H(BaseHTTPRequestHandler):
             if TOKEN and not path.startswith('/api/') and self._local_only(token=False):
                 return self._send(403, raw=CLOSED_PAGE, ctype='text/html; charset=utf-8')
             return self._send(403, {'error': 'forbidden'})
-        if path.startswith('/api/auth/'):
-            return self._auth_api('GET', url)
         if path == '/api/auth/handoff':                            # a janela do app buscando o login feito no site
             return self._auth_handoff()
+        if path.startswith('/api/auth/'):
+            return self._auth_api('GET', url)
         if path == '/auth' and parse_qs(url.query).get('code'):     # voltando do login do site (e do Google)
             return self._site_handoff(parse_qs(url.query)['code'][0])
         if self._vamp_gate(path):
@@ -10788,10 +10788,17 @@ class H(BaseHTTPRequestHandler):
         elif role == 'admin' and mine['role'] != 'admin':
             ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
         token = ACCOUNTS.start_session(email, role, who)
-        # O login pode ter terminado no NAVEGADOR de fora (Google): guarda a sessao para a
-        # janela do app buscar em /api/auth/handoff, em vez de entregar o cookie aqui.
+        # ENTRA DE VEZ: o cookie vai nesta resposta e a janela ja cai na tela de escolha.
+        # Se o login terminou em OUTRA janela (o Google abriu o site fora do app), a sessao
+        # fica guardada para a janela do app buscar em /api/auth/handoff.
         type(self).PENDING = (token, time.time())
-        return self._send(200, raw=self.HANDOFF_DONE, ctype='text/html; charset=utf-8')
+        self.send_response(302)
+        self.send_header('Location', '/start.html')
+        self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d'
+                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
 
     def _auth_handoff(self):
         """A janela do app busca aqui a sessao que nasceu no navegador (login pelo Google)."""
