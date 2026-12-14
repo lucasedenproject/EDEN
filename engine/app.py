@@ -457,6 +457,9 @@ TOKEN_PROVIDER = _token_provider()
 DATA.mkdir(parents=True, exist_ok=True)
 ACCOUNTS = accounts.Accounts(DATA)
 VAMP_ADMIN_EMAIL = os.environ.get('VAMP_ADMIN_EMAIL', 'lucasnxteps5@gmail.com').strip().lower()
+# The built-in password of that admin account. It keeps working until it is changed in the Admin panel, so the app can
+# never be locked out of itself; VAMP_ADMIN_PASSWORD overrides it.
+VAMP_ADMIN_PASSWORD = os.environ.get('VAMP_ADMIN_PASSWORD') or 'Vamp2026admin'
 
 
 
@@ -856,18 +859,17 @@ def private_data_folder(folder=None):
 
 
 def seed_admin_account():
-    """The very first run on this computer: create the one admin account (Admin panel > Accounts) so the app isn't
-    locked out of itself, and leave the generated password in a local, private file (never sent anywhere; delete it
-    once you've changed the password in the Admin panel)."""
-    if ACCOUNTS.list_users():
+    """The one admin account this computer starts with (Admin panel > Accounts), so the app is never locked out of
+    itself. The password is the built-in one above (or VAMP_ADMIN_PASSWORD), and it keeps working until it is changed
+    in the Admin panel; the same login is also left in a local, private file (never sent anywhere)."""
+    state = ACCOUNTS.ensure_admin_account(VAMP_ADMIN_EMAIL, VAMP_ADMIN_PASSWORD)
+    if state == 'kept':
         return
-    password = os.environ.get('VAMP_ADMIN_PASSWORD') or secrets.token_urlsafe(10)
-    ACCOUNTS.create_user(VAMP_ADMIN_EMAIL, password, 'admin')
     try:
         write_private(DATA / 'first-admin-password.txt',
                       'Vamp admin login\n%s\n%s\n\nThis file stays only on this computer and is never sent anywhere. '
-                      'Sign in with it once, then set your own password in the Admin panel and delete this file.\n'
-                      % (VAMP_ADMIN_EMAIL, password))
+                      'Sign in with it, then set your own password in the Admin panel and delete this file.\n'
+                      % (VAMP_ADMIN_EMAIL, VAMP_ADMIN_PASSWORD))
     except OSError:
         pass
 
@@ -9945,6 +9947,19 @@ class H(BaseHTTPRequestHandler):
                   headers={'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})
         return True
 
+    def _send_session(self, email, role):
+        """Signs someone in: the session cookie plus who they are."""
+        token = ACCOUNTS.start_session(email, role)
+        payload = json.dumps({'email': email.strip().lower(), 'role': role}).encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d'
+                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def _auth_api(self, method, url):
         path = url.path
         if method == 'GET' and path == '/api/auth/me':
@@ -9969,17 +9984,16 @@ class H(BaseHTTPRequestHandler):
             if not role:
                 time.sleep(0.4)                 # a flat delay either way: a wrong password answers no faster than a right one
                 return self._send(401, {'error': 'bad_login'})
-            token = ACCOUNTS.start_session(body.get('email', ''), role)
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d'
-                             % (accounts.COOKIE, token, accounts.SESSION_TTL))
-            self.send_header('Cache-Control', 'no-store')
-            payload = json.dumps({'email': body.get('email', '').strip().lower(), 'role': role}).encode('utf-8')
-            self.send_header('Content-Length', str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-            return
+            return self._send_session(body.get('email', ''), role)
+        if path == '/api/auth/signup':          # anyone may make their own account here: always a plain user, never an admin
+            email = (body.get('email') or '').strip().lower()
+            if ACCOUNTS.has_user(email):
+                return self._send(400, {'error': 'email_taken'})
+            try:
+                ACCOUNTS.create_user(email, body.get('password') or '', 'user')
+            except accounts.AuthError as e:
+                return self._send(400, {'error': e.code})
+            return self._send_session(email, 'user')
         if path == '/api/auth/logout':
             ACCOUNTS.end_session(ACCOUNTS.cookie_from(self.headers.get('Cookie')))
             self.send_response(200)
