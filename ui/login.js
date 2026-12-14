@@ -82,18 +82,10 @@
   }
   takeHandoff();          // voltando do site: entra direto, sem tocar em nada
 
-  // GOOGLE: o site abre numa JANELA separada e ESTA janela nao sai do lugar. Quando o login
-  // termina la, o app busca a sessao pronta (/api/auth/handoff) e entra direto no editor.
+  // GOOGLE: o site abre DENTRO da janela do app (nada de aba do navegador). Quando o login
+  // termina la, o botao branco "Voltar ao editor Vamp" devolve esta janela ao app com a sessao.
   $('google').addEventListener('click', () => {
-    const url = SITE + '/login?app=' + encodeURIComponent(location.origin);
-    const win = window.open(url, '_blank');
-    if (!win) { location.href = url; return; }          // sem janela nova: o app vai e volta
-    show('Termine o login na janela do site: esta tela entra sozinha.', true);
-    let tries = 0;
-    const timer = setInterval(async () => {
-      if (++tries > 150) { clearInterval(timer); return; }        // 5 minutos
-      await takeHandoff();
-    }, 2000);
+    location.href = SITE + '/login?app=' + encodeURIComponent(location.origin);
   });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
   $('register').addEventListener('click', (e) => { e.preventDefault(); openSite('/register'); });

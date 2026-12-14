@@ -21,6 +21,15 @@
     });
   }
   function byId(id) { return document.getElementById(id); }
+  // Uma imagem do site so entra no cabecalho se carregar de verdade: link quebrado mantem o PNG
+  // que ja vem junto do app (o emblema do comando e a marca V nunca ficam em branco).
+  function setImg(el, src, fallback) {
+    if (!el || !src) return;
+    var probe = new window.Image();
+    probe.onload = function () { el.src = src; };
+    probe.onerror = function () { if (fallback) el.src = fallback; };
+    probe.src = src;
+  }
   function recall() { try { return JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function remember(data) { try { window.localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* modo privado */ } }
 
@@ -82,9 +91,9 @@
   function crew(c) {
     if (!c) return;
     var mark = byId('mast-mark-img');
-    if (mark && c.logo) mark.src = c.logo;
+    if (mark && c.logo) setImg(mark, c.logo, 'art/icon.png');
     var logo = byId('crew-logo');
-    if (logo && c.logo) { logo.src = c.logo; logo.alt = 'Emblema do comando ' + (c.name || 'oficial'); }
+    if (logo && c.logo) { setImg(logo, c.logo, 'art/crew.jpg'); logo.alt = 'Emblema do comando ' + (c.name || 'oficial'); }
     var name = byId('crew-name'); if (name && c.name) name.textContent = c.name;
     var motto = byId('crew-motto'); if (motto && c.motto) motto.textContent = c.motto;
     var join = byId('crew-join'); if (join && c.discord) join.setAttribute('href', c.discord);
@@ -139,7 +148,10 @@
     // o selo: quem comprou o save pelo card da home tem o app
     var seal = byId('vamp-seal');
     if (seal) seal.hidden = !(a && a.owns);
-    if (a && a.photo) { img.src = a.photo; img.hidden = false; ini.hidden = true; }
+    if (a && a.photo) {
+      img.onerror = function () { img.hidden = true; ini.hidden = false; };   // foto quebrada: cai na inicial
+      img.src = a.photo; img.hidden = false; ini.hidden = true;
+    }
     else {
       img.hidden = true; ini.hidden = false;
       ini.textContent = a && (a.name || a.email) ? String(a.name || a.email).trim().charAt(0).toUpperCase() : '?';
@@ -221,7 +233,32 @@
     });
   }
 
-  function start() { wire(); wireAccount(); paintAccount(); load(); }
+  // A CONTA VEM DO PROPRIO APP: quem entrou pela tela de login (ou voltou do Google pelo site)
+  // tem a sessao no servidor local — nome, @, foto e selo vem de la, sem depender do
+  // localStorage que so o dialogo antigo preenchia.
+  function syncAccount() {
+    window.fetch('/api/auth/me', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) {
+        if (!s || !s.email) return;
+        var a = account() || {};
+        var next = {
+          email: s.email,
+          name: s.name || a.name || '',
+          photo: s.photo || a.photo || '',
+          username: s.username || a.username || '',
+          clan: s.clan || a.clan || '',
+          owns: s.owns != null ? !!s.owns : !!a.owns,
+          role: s.role || a.role || 'user'
+        };
+        if (a.email === next.email && a.name === next.name && a.photo === next.photo && a.owns === next.owns) return;
+        setAccount(next);
+        paintAccount();
+      })
+      .catch(function () { /* sem servidor: fica o que ja estava */ });
+  }
+
+  function start() { wire(); wireAccount(); paintAccount(); syncAccount(); load(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 
