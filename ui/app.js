@@ -2027,6 +2027,7 @@
     updFollow(u);
     updRender();
     updMaybePrompt(u);
+    renderUpdateBanner(u);
     const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
     const pct = u.status === 'downloading' && u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
     const [dot, text] = S.restarting || u.restarting ? ['wait', 'Restarting Save Garage…']
@@ -2053,6 +2054,27 @@
     if (sEl.dataset.html !== status) { sEl.innerHTML = status; sEl.dataset.html = status; }
     if (aEl.dataset.html !== actions) { aEl.innerHTML = actions; aEl.dataset.html = actions; }
     setHidden(box, false);
+  }
+  // the floating notice: the update shows up over the app while it downloads and when it is ready to install, so
+  // nobody has to go looking for it in the footer
+  function renderUpdateBanner(u) {
+    let el = $('#update-banner');
+    const st = u && !window.SG_DEMO ? u.status : null;
+    const show = st === 'ready' || st === 'downloading' || (st === 'available' && u.latest && u.skip !== u.latest);
+    if (!show) { el?.remove(); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'update-banner'; el.className = 'update-banner';
+      el.setAttribute('role', 'status');
+      document.body.append(el);
+    }
+    const pct = st === 'downloading' && u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
+    const html = st === 'ready'
+      ? `<span class="upd-banner-text"><b>Vamp ${esc(u.latest)} is ready.</b> Restart to install it.</span><button class="btn small primary" type="button" data-act="update-restart"${u.canRestart && !running() ? '' : ' disabled'}>Restart now</button>`
+      : st === 'downloading'
+      ? `<span class="upd-banner-text"><b>Downloading Vamp ${esc(u.latest)}</b>${pct != null ? ` · ${pct}%` : ''}</span><button class="link" type="button" data-act="update-open">Details</button>`
+      : `<span class="upd-banner-text"><b>Vamp ${esc(u.latest)} is out.</b> Update when you like.</span><button class="btn small primary" type="button" data-act="update-open">Update</button>`;
+    if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
   }
   // the masthead's version pill: the version this is, lit with "Update available" while a newer one waits (not one
   // that was skipped); it opens the update prompt
