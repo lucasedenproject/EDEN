@@ -110,14 +110,6 @@ class Accounts:
         self._doc['users'][email]['seeded'] = True
         self._save()
 
-    def seed_admin_if_empty(self, email, password):
-        """The very first time this computer has no accounts.json: create one admin account so the app isn't
-        locked out of itself. Returns True when it actually created one."""
-        if self._doc['users']:
-            return False
-        self.create_user(email, password, 'admin')
-        return True
-
     # ---- accounts ------------------------------------------------------------------------------------------------
     def list_users(self):
         return [{'email': e, 'role': u['role']} for e, u in sorted(self._doc['users'].items())]
