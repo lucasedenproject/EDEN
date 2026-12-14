@@ -643,7 +643,6 @@
     disk: 'the update couldn’t be saved on this computer', install_failed: 'the new version couldn’t be put in place',
     start_failed: 'the new version didn’t start', internal: 'something went wrong',
     tls_revocation_check: 'Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)'};
-  const RELEASES = 'https://github.com/lucasedenproject/EDEN/releases';
   // 1.59.0: GarlicSaves allows so many sign-in codes an hour per network (garlicsaves.com/api/docs: 20 per IP), so a
   // 429 to the code request is about the network, not the sign-in's own jobs (RATE_LIMITED is about those)
   const SIGNIN_LIMITED = 'GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.';
@@ -688,7 +687,7 @@
   // clicks handle), or {go: {...}, label} (anywhere Find a feature can go: a step, a section, a Help answer), or
   // {retry: true} (the action that failed, from ctx.kind).
   const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close Vamp and start it again.',
-    'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
+    'Still stuck? Choose Copy details below and send them to us on the Discord.'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
   const PB_KEPT = ['Downloads you already made stay on this PC.', 'Vamp never deletes them. Sign in with the account they came from, and Download shows its last one.'];
@@ -710,8 +709,8 @@
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
   const PB_KEPT_STEP = 'GarlicSaves may still finish this job. Press Try again: Vamp checks that job first instead of sending a new one.';
   const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let Vamp wait longer: Sign in step, Advanced options.'];
-  const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
-  const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
+  const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on the Discord.';
+  const PB_SEND = 'Choose Copy details below and send them to us on the Discord.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
   // 1.60.0 (GitHub #333, Windows only): "Let Vamp reach out to the PS5" (Experimental, off by default; engine
   // reach_out_after, state.reachOut). The pairing's and the send-back's card offer it when no PS5 search or connection
@@ -2029,7 +2028,6 @@
     updRender();
     updMaybePrompt(u);
     renderUpdateBanner(u);
-    const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
     const pct = u.status === 'downloading' && u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
     const [dot, text] = S.restarting || u.restarting ? ['wait', 'Restarting Vamp…']
       : u.status === 'checking' ? ['wait', 'Checking for updates…']
@@ -2038,7 +2036,7 @@
       : u.status === 'failed' ? ['bad', `Update failed: ${UPD_WHY[u.error] || UPD_WHY.internal}, Vamp stays on ${u.current}.`]
       : u.status === 'available' && u.skip === u.latest ? ['', `${u.latest} is skipped.`]
       : u.status === 'available' ? ['wait', `A new version is out: ${u.latest}.`]
-      : u.status === 'check_failed' ? ['bad', 'Couldn’t reach GitHub to check for updates.']
+      : u.status === 'check_failed' ? ['bad', 'Couldn’t check for updates.']
       : u.installed ? ['ok', `Vamp was updated to ${u.installed}.`]
       : u.status === 'current' ? ['ok', 'Up to date'] : ['', ''];
     const status = text ? `<span class="dot ${dot}"></span><span>${esc(text)}</span>${pct != null ? `<span class="pct" data-no-i18n>${pct}%</span>` : ''}` : '';
@@ -2046,8 +2044,6 @@
     const actions = [
       u.status === 'ready' && !restarting ? `<button class="btn small primary" type="button" data-act="update-restart" ${u.canRestart && !busy ? '' : 'disabled'}${busy ? ` title="${esc(ERR.busy)}"` : ''}>Restart now</button>` : '',
       u.action === 'install' && !restarting ? `<button class="btn small primary" type="button" data-act="update-open">Update to ${esc(u.latest)}</button>` : '',
-      u.action === 'download' ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Download it</a>`
-        : `<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Release notes</a>`,
       updIsNew(u) ? `<button class="link" type="button" data-act="update-open">What’s new</button>` : '',
       `<button class="link" type="button" data-act="update-check" ${['checking', 'downloading'].includes(u.status) || restarting ? 'disabled' : ''}>Check for updates</button>`,
       `<label class="toggle"><input type="checkbox" role="switch" data-act="update-auto" ${auto ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Update automatically</label>`].join('');
@@ -26889,13 +26885,13 @@
         + `<div class="row"><button class="btn small" type="button" data-act="update-check">${ic('refresh')}Check for updates</button></div>`],
       ['update-failed', 'The bottom of the page says “Update failed”',
         para('Nothing changed, and Vamp stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
-      ['github', quote('Couldn’t reach GitHub to check for updates.'),
+      ['github', quote('Couldn’t check for updates.'),
         para('Vamp keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
     // 1.37.0: tips, through the Support dialog (its links open the website; Help itself links out only to the guide)
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
-        () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Vamp’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
-          + para('The models are for official Vamp releases: before the first one, Vamp asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Vamp, and carries nothing about you, this computer or your save.')
+        () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Vamp’s own 3D models, exported from the game’s files and hosted on Vamp’s asset server. The page asks that server for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
+          + para('The models are for official Vamp releases: before the first one, Vamp asks that server for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Vamp, and carries nothing about you, this computer or your save.')
           + para('An item without a model is marked “No 3D model yet”. Without the models (no internet, or a browser without WebGL) an outfit shows as a list.')
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
     ['support', 'Supporting Vamp', 'heart', 0, [
@@ -26985,7 +26981,7 @@
   // the online guide (1.56.0): a short "Read more" link out to the exact savegarage.dev guide or FAQ section for a topic,
   // so the error card and the key steps point to the same page the Discord helper does (its anchors are mirrored here from
   // savegarage-discord/config/faq-links.json). The link opens in the browser; nothing about the player or their save is sent.
-  const GUIDE_SITE = 'https://savegarage.dev';
+  const GUIDE_SITE = 'https://discord.gg/3FK99QMQMj';   // suporte do Vamp: o Discord, no lugar do site antigo
   const GUIDE = {
     // the steps
     signin: '/guide#sign-in', pair: '/guide#pair', download: '/guide#download', edit: '/guide#edit', send: '/guides/send-back#send',
@@ -26996,7 +26992,7 @@
     'ce-120064': '/faq#ce-120064-3', garlicsaves: '/guides/send-back#garlicsaves', 'item-limit': '/guides/money#limits',
     'not-jsav': '/guide#troubleshooting', xbox: '/guide#xbox', 'xbox-changed': '/faq#xbox-cloud-changed',
     backups: '/safety#backups', troubleshooting: '/guide#troubleshooting'};
-  const guideUrl = topic => GUIDE[topic] ? GUIDE_SITE + GUIDE[topic] : '';
+  const guideUrl = () => GUIDE_SITE;
   // the "More help" an error card links out to, by its code (families and aliases keyed by their raw code)
   const GUIDE_ERR = {
     pair_failed: 'ce-112025', console_not_found: 'ce-112025', console_timeout: 'troubleshooting',
@@ -27011,10 +27007,10 @@
     save_item_limit: 'item-limit', permission: 'linux',
     xbox_cloud_locked: 'xbox', xbox_cloud_changed: 'xbox-changed', xbox_not_jsav: 'not-jsav'};
   // text is translated (delta_156_inhelp); the URL is an href, so i18n never touches it
-  const guideLink = (topic, text = 'Read more on savegarage.dev') => { const u = guideUrl(topic);
+  const guideLink = (topic, text = 'Suporte no Discord') => { const u = guideUrl(topic);
     return u ? `<a class="link help-link guide-link" href="${u}" target="_blank" rel="noopener noreferrer">${ic('external', 1)}${text}</a>` : ''; };
   // a calm "See this step on savegarage.dev" affordance under a step's heading (not a warning, so no caution sign)
-  const stepGuide = topic => guideUrl(topic) ? `<p class="st3-guide">${guideLink(topic, 'See this step on savegarage.dev')}</p>` : '';
+  const stepGuide = topic => guideUrl(topic) ? `<p class="st3-guide">${guideLink(topic, 'Suporte no Discord')}</p>` : '';
   // the Help an error has: [group, answer], by its code (a permission error on Linux has its own)
   const HELP_ERR = {
     console_not_found: ['connect', 'not-found'], pair_failed: ['connect', 'not-listed'], port_in_use: ['connect', 'ports'],
@@ -27669,14 +27665,11 @@
   }
   function updNotesHtml(u, mode) {
     if (['current', 'checking', 'check_failed'].includes(mode)) return '';
-    const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
-    const all = `<a class="upd-all" href="${esc(link)}" ${LINK_OUT}>${ic('external', 1)}Full release notes on GitHub</a>`;
     const n = updNotes && updNotes.version === u.latest ? updNotes : null;
-    if (!n) return `<p class="note">${updNotesFor === u.latest ? 'The release notes are on GitHub.' : 'Loading the release notes…'} ${all}</p>`;
+    if (!n) return `<p class="note">${updNotesFor === u.latest ? 'The release notes are not available right now.' : 'Loading the release notes…'}</p>`;
     const {lead, body} = updNotesParts(n.notes);
     return `${lead ? `<p class="upd-lead" dir="auto" data-no-i18n>${mdInline(lead)}</p>` : ''}
-      ${body ? `<div class="upd-notes" role="region" tabindex="0" aria-label="What’s new in ${esc(u.latest)}"><div dir="auto" data-no-i18n>${mdBlocks(body)}</div></div>` : ''}
-      <p class="upd-links">${all}</p>`;
+      ${body ? `<div class="upd-notes" role="region" tabindex="0" aria-label="What’s new in ${esc(u.latest)}"><div dir="auto" data-no-i18n>${mdBlocks(body)}</div></div>` : ''}`;
   }
   function updLive(u, mode) {
     const pct = u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
@@ -27707,14 +27700,13 @@
       actions = go('Update and restart') + later + skip;
     } else if (mode === 'manual') {
       const why = u.error === 'runtime' ? 'runtime' : u.status === 'failed' ? 'final' : UPD_WHY_NOT[u.why] ? u.why : 'other';
-      const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
       status = `<p class="upd-why">${UPD_WHY_NOT[why]}</p>`;
-      actions = `<a class="btn primary" href="${esc(link)}" ${LINK_OUT} data-act="update-page">${ic('external', 1)}Open the download page</a>` + later + skip;
+      actions = `<a class="btn primary" href="https://discord.gg/3FK99QMQMj" ${LINK_OUT}>Suporte no Discord</a>` + later + skip;
     } else if (mode === 'checking') {
       status = `<div class="upd-progress"><div class="bar"><span></span></div></div>`;
       actions = close;
     } else if (mode === 'check_failed') {
-      status = `<p class="upd-why">Vamp couldn’t reach GitHub. It keeps working on the version you have.</p>`;
+      status = `<p class="upd-why">Vamp couldn’t check for updates. It keeps working on the version you have.</p>`;
       actions = `<button class="btn primary" type="button" data-act="update-check">Try again</button>` + close;
     } else {
       actions = `<button class="btn" type="button" data-act="update-check">${ic('refresh')}Check again</button>` + close;
