@@ -1,0 +1,189 @@
+/* Shop theme — a identidade visual do site (Vamp Shop) aplicada no app.
+   Carregado DEPOIS de todos os outros estilos. Só aparência: nenhuma regra aqui muda
+   comportamento, layout ou o que cada tela faz.
+
+   A ideia em uma linha: preto absoluto, títulos condensados em caixa alta, texto limpo,
+   botões brancos em pílula e vidro com quase nenhum desfoque. Os cartões são uma película
+   branca de 6% sobre o preto com um fio de 12% em volta, não um degradê. */
+
+:root {
+  --shop-black: #000;
+  --shop-film: rgb(255 255 255 / .06);
+  --shop-film-2: rgb(255 255 255 / .10);
+  --shop-ring: rgb(255 255 255 / .12);
+  --shop-ring-hi: rgb(255 255 255 / .24);
+  --shop-ink-2: rgb(255 255 255 / .60);
+  --shop-ink-3: rgb(255 255 255 / .38);
+  --shop-label: .18em;
+  --shop-blur: blur(2.5px) saturate(170%);
+  --shop-shadow: 0 26px 70px rgb(0 0 0 / .72);
+  --shop-radius: 20px;
+  --shop-pill: 999px;
+}
+
+/* ---------------------------------------------------------------- base: preto absoluto */
+html, body { background: var(--shop-black); }
+body::before {
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .30) 0%, rgb(0 0 0 / .55) 34%, rgb(0 0 0 / .74) 68%, rgb(0 0 0 / .88) 100%),
+    url("art/vamp-bg.webp") center top / cover no-repeat;
+}
+
+/* ---------------------------------------------------------------- tipografia */
+:root {
+  --sg-font-display: "Archivo SG", "Arial Narrow", system-ui, sans-serif;
+  --sg-font-text: "Onest SG", "Segoe UI", system-ui, sans-serif;
+}
+body { font-family: var(--sg-font-text); letter-spacing: -.005em; }
+
+h1, h2, h3, .btn, .step, .mast-pill {
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+h1 { letter-spacing: -.005em; line-height: .94; }
+h2, h3 { line-height: .98; }
+.brand-sub, .step, .mast-pill-label, .panel > h2 + p, .lead {
+  letter-spacing: var(--shop-label);
+}
+
+/* ---------------------------------------------------------------- vidro: pouca coisa embora */
+.mast-pill, .lang, .steps, .foot, .panel, details.fold, .modal, dialog, .menu,
+[role="dialog"], [role="menu"] {
+  -webkit-backdrop-filter: var(--shop-blur);
+  backdrop-filter: var(--shop-blur);
+}
+
+/* ---------------------------------------------------------------- cabeçalho */
+.mast { background: transparent; }
+.mast-pill, .lang {
+  background: var(--shop-film);
+  border: 1px solid var(--shop-ring);
+  color: #fff;
+  box-shadow: none;
+  border-radius: var(--shop-pill);
+}
+.mast-pill:hover, .lang:hover { background: var(--shop-film-2); border-color: var(--shop-ring-hi); }
+.mast-pill[aria-current="page"] { background: #fff; border-color: #fff; }
+.mast-pill[aria-current="page"] .icon { color: #000 !important; }
+.brand-sub { color: var(--shop-ink-2); font-size: .68rem; }
+
+/* os quatro ícones do topo: quadrados arredondados, película e fio, sem relevo */
+#cv-pill, #ap-pill, #find-pill, #help-pill, #disconnect-pill, #admin-pill, #logout-pill, .lang {
+  background: var(--shop-film);
+  border: 1px solid var(--shop-ring);
+  border-radius: 12px;
+  box-shadow: none;
+}
+#cv-pill:hover, #ap-pill:hover, #find-pill:hover, #help-pill:hover,
+#disconnect-pill:hover:not(:disabled), #admin-pill:hover, #logout-pill:hover, .lang:hover {
+  background: var(--shop-film-2);
+  border-color: var(--shop-ring-hi);
+  transform: none;
+}
+#disconnect-pill { border-color: rgb(255 120 120 / .35); }
+#cv-pill:active, #find-pill:active, #help-pill:active { transform: none; box-shadow: none; }
+
+/* ---------------------------------------------------------------- passos: uma barra em pílula */
+.steps {
+  border: 1px solid var(--shop-ring);
+  border-radius: var(--shop-pill);
+  background: rgb(0 0 0 / .45);
+  box-shadow: 0 16px 38px rgb(0 0 0 / .42);
+  padding: .25rem;
+}
+.step { border-radius: var(--shop-pill); padding: .6rem .5rem; color: var(--shop-ink-2); font-size: .72rem; }
+.step.current {
+  background: #fff;
+  color: #000;
+  box-shadow: none;
+  transform: none;
+}
+.step.current * { color: #000; }
+
+/* ---------------------------------------------------------------- botões: pílula branca */
+.btn {
+  border-radius: var(--shop-pill);
+  font-weight: 900;
+  font-stretch: 72%;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  margin-bottom: 0;
+  transform: none;
+  transition: filter .15s ease, background .15s ease, transform .1s ease;
+  box-shadow: none;
+}
+.btn.primary {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+  box-shadow: none;
+  margin-bottom: 0;
+}
+.btn.primary::before { background: #fff; }
+.btn.primary .icon { color: #000; }
+.btn:not(.primary):not(.quiet):not(.danger) {
+  background: var(--shop-film);
+  border: 1px solid var(--shop-ring);
+  color: #fff;
+  box-shadow: none;
+  margin-bottom: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { transform: none; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(.95); box-shadow: none; }
+  .btn:not(.primary):not(.quiet):not(.danger):hover:not(:disabled) {
+    background: var(--shop-film-2);
+    border-color: var(--shop-ring-hi);
+  }
+}
+.btn:active:not(:disabled) { transform: scale(.99); }
+.btn.primary:active:not(:disabled),
+.btn:not(.primary):not(.quiet):not(.danger):active:not(:disabled) { box-shadow: none; }
+
+/* ---------------------------------------------------------------- cartões */
+.panel {
+  border: 1px solid var(--shop-ring);
+  border-radius: var(--shop-radius);
+  background: var(--shop-film);
+  box-shadow: var(--shop-shadow);
+}
+#main h1 { transform: none; text-shadow: none; }
+#main > .stack > p, #main .lead { text-shadow: none; color: var(--shop-ink-2); }
+.foot { background: rgb(0 0 0 / .55); border-top: 1px solid var(--shop-ring); }
+.modal, dialog, [role="dialog"], .menu, [role="menu"], details.fold {
+  background: #0a0a0c;
+  border: 1px solid var(--shop-ring);
+  border-radius: var(--shop-radius);
+  box-shadow: var(--shop-shadow);
+}
+
+/* ---------------------------------------------------------------- campos */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  background: var(--shop-film);
+  border: 1px solid var(--shop-ring);
+  border-radius: 12px;
+  color: #fff;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--shop-ring-hi);
+  box-shadow: 0 0 0 1px var(--shop-ring-hi);
+}
+::placeholder { color: var(--shop-ink-3); }
+
+/* rótulos pequenos, como as etiquetas em caixa alta do site */
+label, .field > span, .field-label {
+  font-size: .62rem;
+  text-transform: uppercase;
+  letter-spacing: var(--shop-label);
+  color: var(--shop-ink-2);
+}
+
+/* ---------------------------------------------------------------- movimento */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .panel, .mast-pill, body::before { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
