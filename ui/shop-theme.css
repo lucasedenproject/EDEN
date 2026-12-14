@@ -187,3 +187,102 @@ label, .field > span, .field-label {
   .btn, .panel, .mast-pill, body::before { transition: none; }
   .btn:active:not(:disabled) { transform: none; }
 }
+
+/* ================================================================ telas de entrada
+   O login (login.html) e o painel do administrador (admin.html) têm estilo próprio dentro
+   da página; este bloco chega depois e traz as duas para o mesmo desenho do site:
+   superfície preta com fio branco, título condensado em caixa alta e botão branco em pílula. */
+
+/* ---- login */
+.login-card {
+  border-radius: var(--shop-radius);
+  border: 1px solid var(--shop-ring);
+  background: #0a0a0c;
+  box-shadow: var(--shop-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.login-card h1 {
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 2.1rem;
+  line-height: 1;
+}
+.login-card p.sub { color: var(--shop-ink-2); font-size: .82rem; }
+.login-card label {
+  font-size: .62rem;
+  text-transform: uppercase;
+  letter-spacing: var(--shop-label);
+  color: var(--shop-ink-2);
+}
+.login-card input {
+  border-radius: 12px;
+  border: 1px solid var(--shop-ring);
+  background: var(--shop-film);
+  color: #fff;
+}
+.login-card input:focus { outline: none; border-color: var(--shop-ring-hi); box-shadow: 0 0 0 1px var(--shop-ring-hi); }
+.login-card button {
+  border-radius: var(--shop-pill);
+  background: #fff;
+  color: #000;
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-size: .95rem;
+  box-shadow: none;
+  transition: filter .15s ease, transform .1s ease;
+}
+.login-card button:hover:not(:disabled) { filter: brightness(.95); }
+.login-card button:active { transform: scale(.99); box-shadow: none; }
+.login-card .err { border-radius: 12px; }
+
+/* ---- painel do administrador (body.page-admin) */
+.page-admin h1 { text-transform: uppercase; font-stretch: 72%; letter-spacing: .03em; }
+.page-admin h2 {
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: var(--shop-label);
+  font-size: .74rem;
+  color: var(--shop-ink-2);
+}
+.page-admin .panel {
+  border-radius: var(--shop-radius);
+  border: 1px solid var(--shop-ring);
+  background: var(--shop-film);
+  box-shadow: var(--shop-shadow);
+}
+.page-admin .row { border-bottom: 1px solid rgb(255 255 255 / .08); }
+.page-admin .row .role { font-size: .62rem; letter-spacing: var(--shop-label); }
+.page-admin .btn {
+  border-radius: var(--shop-pill);
+  border: 1px solid var(--shop-ring);
+  background: var(--shop-film);
+  color: #fff;
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-size: .76rem;
+  padding: .5rem .95rem;
+}
+.page-admin .btn:hover:not(:disabled) { background: var(--shop-film-2); border-color: var(--shop-ring-hi); }
+.page-admin .btn.primary { background: #fff; border-color: #fff; color: #000; }
+.page-admin .btn.danger { background: var(--shop-film); border-color: rgb(255 120 120 / .45); color: #ffb3b3; }
+.page-admin input, .page-admin select {
+  border-radius: 12px;
+  border: 1px solid var(--shop-ring);
+  background: var(--shop-film);
+  color: #fff;
+}
+.page-admin input:focus, .page-admin select:focus { outline: none; border-color: var(--shop-ring-hi); }
+.page-admin .note, .page-admin a.back { color: var(--shop-ink-2); }
+.page-admin .msg { border-radius: 12px; }
