@@ -44,9 +44,10 @@
 
   const STEPS = [['connect', 'Connect'], ['signin', 'Sign in'], ['pair', 'Pair'], ['download', 'Download'], ['edit', 'Edit'], ['send', 'Send back']];
   // the masthead's art goes from day to night through the steps: [file, crop, a daytime shot dimmed behind the night UI]
-  const MAST_ART = {connect: ['place-leonida-keys-1600.webp', '50% 60%', 1], signin: ['place-mount-kalaga-1600.webp', '50% 50%', 1],
-    pair: ['texture-sunset-palms-1600.webp', '50% 50%'], download: ['extra-vice-city-sign-1600.webp', '40% 70%'],
-    edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
+  // a mesma foto de fundo em todos os passos (14 Dec 2026: a de antes estava sem qualidade)
+  const MAST_ART = {connect: ['mast-lake-bonner.jpg', '50% 55%'], signin: ['mast-lake-bonner.jpg', '50% 55%'],
+    pair: ['mast-lake-bonner.jpg', '50% 55%'], download: ['mast-lake-bonner.jpg', '50% 55%'],
+    edit: ['mast-lake-bonner.jpg', '50% 55%'], send: ['mast-lake-bonner.jpg', '50% 55%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
   const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
     ['completion', 'Completion', 'checklist'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
