@@ -36,8 +36,9 @@ INSTALAR E ATUALIZAR O VAMP
    no seu computador (atalho no Menu Iniciar e, se quiser, na area de trabalho).
 2. O Vamp abre na sua propria janela (Edge/Chrome em modo aplicativo).
 3. Cada vez que voce envia uma alteracao para a branch main, o GitHub Actions gera uma
-   nova versao e publica uma Release. O Vamp instalado avisa "Update to X"; clique e
-   depois em "Restart now" e a atualizacao e instalada sozinha.
+   nova versao e publica uma Release. O Vamp instalado procura sozinho (ao abrir e a cada 6
+   horas) e JA BAIXA a versao nova; um aviso aparece por cima do app: "Vamp X is ready.
+   Restart to install it." Clique em "Restart now" e a atualizacao e instalada sozinha.
    (Para o app instalado enxergar as Releases, o repositorio precisa ser publico.)
 
 
