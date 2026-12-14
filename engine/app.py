@@ -10788,17 +10788,11 @@ class H(BaseHTTPRequestHandler):
         elif role == 'admin' and mine['role'] != 'admin':
             ACCOUNTS.create_user(email, secrets.token_urlsafe(18), 'admin')     # admin no site e admin no app
         token = ACCOUNTS.start_session(email, role, who)
-        # ENTRA DE VEZ: o cookie vai nesta resposta e a janela ja cai no editor. A sessao tambem
-        # fica guardada para o caso de o login ter terminado em outra janela (o app busca em
-        # /api/auth/handoff).
+        # O login terminou no navegador de fora: a sessao fica guardada e a janela do app busca
+        # em /api/auth/handoff. Esta pagina so avisa que ja pode voltar — o site nunca abre dentro
+        # da janela do editor.
         type(self).PENDING = (token, time.time())
-        self.send_response(302)
-        self.send_header('Location', '/')
-        self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d'
-                         % (accounts.COOKIE, token, accounts.SESSION_TTL))
-        self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Length', '0')
-        self.end_headers()
+        return self._send(200, raw=self.HANDOFF_DONE, ctype='text/html; charset=utf-8')
 
     def _auth_handoff(self):
         """A janela do app busca aqui a sessao que nasceu no navegador (login pelo Google)."""
