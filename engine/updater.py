@@ -791,7 +791,7 @@ def check_package(top, flavour, version, files, skipped):
 
 def asset_name(layout, version):
     """The release file this install downloads for `version`."""
-    return SETUP_ASSET if layout.flavour == SETUP_FLAVOUR else ASSETS[layout.flavour].format(v=version)
+    return SETUP_ASSET if uses_installer(layout) else ASSETS[layout.flavour].format(v=version)
 
 
 def setup_install(executable=None, frozen=None, platform=None):
@@ -800,6 +800,23 @@ def setup_install(executable=None, frozen=None, platform=None):
     if (platform or PLATFORM) != 'windows' or not (FROZEN if frozen is None else frozen):
         return False
     return (Path(executable or EXECUTABLE).resolve().parent / 'unins000.exe').is_file()
+
+
+def portable_install(executable=None, frozen=None, platform=None):
+    """Whether this process is a Windows copy unpacked from the release zip: the program next to its _internal folder
+    and no installer. It updates with Vamp-Setup.exe too, told to install into this very folder, so a portable copy is
+    replaced in place instead of the user having to download a whole new one (14 Dec 2026: "atualiza e baixa outro em
+    vez de baixar em cima do que ja tem")."""
+    if (platform or PLATFORM) != 'windows' or not (FROZEN if frozen is None else frozen):
+        return False
+    exe = Path(executable or EXECUTABLE).resolve()
+    return not (exe.parent / 'unins000.exe').is_file() and (exe.parent / '_internal').is_dir()
+
+
+def uses_installer(layout):
+    """Whether this copy updates by running Vamp-Setup.exe: a setup install, or a portable Windows copy, which the
+    installer turns into a proper install in that same folder (run_staged_setup passes /DIR)."""
+    return layout.flavour == SETUP_FLAVOUR or (PLATFORM == 'windows' and portable_install())
 
 
 def setup_layout(root, version, desktop, executable=None):
@@ -848,7 +865,7 @@ def staged_check(update_dir, layout):
 
 def staged_info(update_dir, layout):
     """The staged update (its staged.json) when it is newer than this install, complete and unchanged; else None."""
-    if layout.flavour == SETUP_FLAVOUR:
+    if uses_installer(layout):
         return setup_staged_info(update_dir, layout)
     st, why = staged_check(update_dir, layout)
     return st if st and why is None else None
@@ -866,7 +883,7 @@ def stage(fetch, source, layout, rel, update_dir, progress=None, key=None, stop=
     """Download, check and unpack release `rel` (from latest_release) into <update_dir>/staged.
     Returns 'ready', or 'manual' when it needs a new Python runtime and has to be downloaded by hand. phase('verify') is
     called once the download is in, before its checksum and contents are checked."""
-    if layout.flavour == SETUP_FLAVOUR:
+    if uses_installer(layout):
         return stage_setup(fetch, source, rel, update_dir, progress, stop, phase)
     v, flavour = rel['version'], layout.flavour
     name = ASSETS[flavour].format(v=v)
@@ -1314,9 +1331,12 @@ def run_staged_setup(update_dir, layout, popen=None):
     if os.name == 'nt':
         # the pause before starting Vamp lets the installer's own [Run] bring it up first: this second start then finds
         # the address taken and leaves at once, without touching anything (ping is a sleep in a window-less command)
+        # /DIR: a versao nova entra POR CIMA desta pasta, seja ela a do instalador ou a pasta extraida do zip. Sem
+        # isso o instalador usava o lugar padrao e o computador ficava com duas copias (14 Dec 2026).
         cmd = ('cmd.exe /c ping -n 4 127.0.0.1 >nul'
-                   ' & start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /LOG="%s"'
-                   ' & ping -n 9 127.0.0.1 >nul & start "" "%s" --no-browser' % (exe, log_path, Path(EXECUTABLE).resolve()))
+                   ' & start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /DIR="%s" /LOG="%s"'
+                   ' & ping -n 9 127.0.0.1 >nul & start "" "%s" --no-browser'
+                   % (exe, Path(layout.install).resolve(), log_path, Path(EXECUTABLE).resolve()))
     else:
         cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(log_path)]
     try:
