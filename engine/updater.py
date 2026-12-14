@@ -1327,16 +1327,32 @@ def run_staged_setup(update_dir, layout, popen=None):
         raise UpdateError('bad_checksum')
     upd = Path(update_dir)
     log_path = upd / 'setup.log'
-    flags = (0x00000008 | 0x00000200) if os.name == 'nt' else 0      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    # CREATE_NO_WINDOW: nada de janela preta no computador da pessoa. Antes tudo ia por um cmd.exe visivel e o "ping",
+    # que so servia de pausa, aparecia na tela com os numeros — era essa janela que surgia no meio da atualizacao.
+    flags = (0x00000008 | 0x00000200 | 0x08000000) if os.name == 'nt' else 0   # DETACHED | NEW_PROCESS_GROUP | NO_WINDOW
     if os.name == 'nt':
-        # the pause before starting Vamp lets the installer's own [Run] bring it up first: this second start then finds
-        # the address taken and leaves at once, without touching anything (ping is a sleep in a window-less command)
-        # /DIR: a versao nova entra POR CIMA desta pasta, seja ela a do instalador ou a pasta extraida do zip. Sem
-        # isso o instalador usava o lugar padrao e o computador ficava com duas copias (14 Dec 2026).
-        cmd = ('cmd.exe /c ping -n 4 127.0.0.1 >nul'
-                   ' & start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /DIR="%s" /LOG="%s"'
-                   ' & ping -n 9 127.0.0.1 >nul & start "" "%s" --no-browser'
-                   % (exe, Path(layout.install).resolve(), log_path, Path(EXECUTABLE).resolve()))
+        # O roteiro roda FORA do Vamp (processo proprio, sem janela) e faz a atualizacao em tres passos:
+        #   1. FECHA o Vamp de verdade (taskkill). O instalador so troca o Vamp.exe com o app fechado, e o
+        #      /CLOSEAPPLICATIONS do Inno nao fecha este app: era por isso que a versao nova nunca entrava e a
+        #      pessoa continuava abrindo o app antigo (14 Dec 2026).
+        #   2. Instala por cima DESTA pasta (/DIR), calado e sem perguntas.
+        #   3. Abre o Vamp novo.
+        # No fim o roteiro se apaga. Nada disso aparece na tela.
+        script = upd / 'apply-update.cmd'
+        script.write_text('\r\n'.join([
+            '@echo off',
+            'ping -n 3 127.0.0.1 >nul',
+            'taskkill /F /IM "%s" >nul 2>&1' % Path(EXECUTABLE).name,
+            'ping -n 3 127.0.0.1 >nul',
+            '"%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /DIR="%s" /LOG="%s"'
+            % (exe, Path(layout.install).resolve(), log_path),
+            'ping -n 2 127.0.0.1 >nul',
+            'start "" "%s" --no-browser' % Path(EXECUTABLE).resolve(),
+            'del "%~f0" >nul 2>&1',
+            'exit /b 0',
+            '',
+        ]), encoding='utf-8', errors='replace')
+        cmd = ['cmd.exe', '/c', str(script)]
     else:
         cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(log_path)]
     try:
