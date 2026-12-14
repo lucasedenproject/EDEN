@@ -10755,12 +10755,14 @@ class H(BaseHTTPRequestHandler):
     # ---- the Vamp login (engine/accounts.py): who may open this app on this computer -----------------------------
     LOGIN_ASSETS = ('/vamp-theme.css', '/shop-theme.css', '/login.js', '/vamp-fx.js')
     LOGIN_PREFIXES = ('/fonts/', '/art/')
-    # Voltando do login do site com um codigo que nao serviu: uma pagina simples, com saida.
     # Login feito no navegador de fora: a janela do app avisa que ja pode voltar.
+    # Voltando do login do site com um codigo que nao serviu: uma pagina simples, com saida.
     HANDOFF_DONE = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
                     '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'
                     'height:100vh;margin:0;text-align:center"><div><p style="font-weight:700">Pronto, voce entrou.</p>'
-                    '<p style="opacity:.6">Volte para a janela do Vamp: ela entra sozinha.</p></div>')
+                    '<p style="opacity:.6">Volte para a janela do Vamp: ela entra sozinha.</p></div>'
+                    '<script>try{window.close()}catch(e){}'
+                    'setTimeout(function(){if(!window.closed)location.href="/"},600)</script>')
     PENDING = None          # a sessao que nasceu no navegador e espera a janela do app buscar
     HANDOFF_FAIL = ('<!doctype html><meta charset="utf-8"><title>Vamp</title>'
                     '<body style="background:#000;color:#fff;font:16px system-ui;display:grid;place-items:center;'

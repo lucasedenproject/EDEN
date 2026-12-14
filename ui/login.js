@@ -71,6 +71,17 @@
   // GOOGLE — SEGUNDA OPCAO: o site abre numa JANELA separada e a janela do app NAO sai do
   // lugar. Quando o login termina la, o app busca a sessao pronta (/api/auth/handoff) e entra
   // sozinho. Quem quer so e-mail e senha nem precisa passar pelo site.
+  // A sessao que nasceu no navegador de fora (Google) espera em /api/auth/handoff.
+  async function takeHandoff() {
+    try {
+      const r = await fetch('/api/auth/handoff', { cache: 'no-store' });
+      const d = await r.json().catch(() => null);
+      if (d && d.ok) { location.href = '/'; return true; }
+    } catch (e) {}
+    return false;
+  }
+  takeHandoff();          // voltando do site: entra direto, sem tocar em nada
+
   $('google').addEventListener('click', () => {
     const url = SITE + '/login?app=' + encodeURIComponent(location.origin);
     const win = window.open(url, '_blank');
@@ -79,11 +90,7 @@
     let tries = 0;
     const timer = setInterval(async () => {
       if (++tries > 150) { clearInterval(timer); return; }          // 5 minutos
-      try {
-        const r = await fetch('/api/auth/handoff', { cache: 'no-store' });
-        const d = await r.json().catch(() => null);
-        if (d && d.ok) { clearInterval(timer); location.href = '/'; }
-      } catch (e) {}
+      await takeHandoff();
     }, 2000);
   });
   $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
