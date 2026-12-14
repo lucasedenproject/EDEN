@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The page's start check, loaded before every other script (index.html). Two parts:
 // 1. Stand-ins for the few newer browser features the page's scripts use that Safari, and the macOS app's window
 //    (WebKit), lack before 15.4 and 16 (macOS 11 and 12 without the Safari updates): Array and String .at(),
@@ -174,7 +174,7 @@
   }
   // where to get the latest release (the steps in the card)
   var SITE = {href: 'https://savegarage.dev', text: 'savegarage.dev'};
-  var RELEASES = {href: 'https://github.com/NotHGM/save-garage/releases', text: 'github.com/NotHGM/save-garage/releases'};
+  var RELEASES = {href: 'https://discord.gg/3FK99QMQMj', text: 'Discord do Vamp'};
   // inline styles for the card when the stylesheets didn't load (the page's policy allows style attributes)
   var BARE = {
     cover: 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;overflow:auto;margin:0;padding:24px 16px;' +
@@ -227,8 +227,8 @@
       box = look(el('div'), S.box);
       c.appendChild(box);
     }
-    var h = look(el('h2', '', kind === 'slow' ? 'Save Garage is taking longer than usual to start'
-      : bare ? 'Save Garage’s page didn’t load completely' : 'Save Garage’s page didn’t start'), S.h2);
+    var h = look(el('h2', '', kind === 'slow' ? 'Vamp is taking longer than usual to start'
+      : bare ? 'Vamp’s page didn’t load completely' : 'Vamp’s page didn’t start'), S.h2);
     if (bare) h.id = 'boot-card-title';
     box.appendChild(h);
     box.appendChild(look(el('p', '', kind === 'slow'
@@ -238,8 +238,8 @@
         : 'The window opened, but the editor stopped before it could show anything. Nothing on your PS5 or in your saves was changed.'), S.p));
     if (oldWebKit()) {
       box.appendChild(look(el('p', '', mac
-        ? 'This Mac’s web engine (Safari) is older than Save Garage needs. Install the macOS and Safari updates in Software Update. Until then, make Chrome or Firefox your default browser and use Open in browser.'
-        : 'This browser is older than Save Garage needs. Update it, or open Save Garage in Chrome, Firefox or Edge.'), S.p));
+        ? 'This Mac’s web engine (Safari) is older than Vamp needs. Install the macOS and Safari updates in Software Update. Until then, make Chrome or Firefox your default browser and use Open in browser.'
+        : 'This browser is older than Vamp needs. Update it, or open Vamp in Chrome, Firefox or Edge.'), S.p));
     }
     if (why || bare) {
       var p = look(el('p', 'boot-why'), S.p);
@@ -253,7 +253,7 @@
     if (kind !== 'slow') {                          // what to do about it, in order
       box.appendChild(look(el('p', 'boot-steps-title', 'To fix it:'), S.p));
       var ol = look(el('ol', 'boot-steps'), STEPS.ol);
-      ol.appendChild(look(el('li', '', 'Close Save Garage completely and start it again.'), STEPS.li));
+      ol.appendChild(look(el('li', '', 'Close Vamp completely and start it again.'), STEPS.li));
       var get = look(el('li', '', ''), STEPS.li);
       get.appendChild(el('span', '', 'If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.'));
       var where = look(el('span', ''), STEPS.links);
@@ -262,7 +262,7 @@
       where.appendChild(link(RELEASES, S.a));
       get.appendChild(where);
       ol.appendChild(get);
-      ol.appendChild(look(el('li', '', 'Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.'), STEPS.li));
+      ol.appendChild(look(el('li', '', 'Check that your antivirus didn’t quarantine or block files in the Vamp folder. If it did, restore them or allow Vamp, then install it again.'), STEPS.li));
       box.appendChild(ol);
     }
     var row = look(el('div', 'boot-actions'), S.row);
@@ -279,8 +279,8 @@
     box.appendChild(look(el('p', 'boot-hint', mac
       ? 'You can also choose View, then Open in Browser (Shift-Command-O). Keep this window open while you use it.'
       : win
-        ? 'You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.'
-        : 'If it stays like this, open Save Garage in another browser, such as Chrome, Firefox or Edge.'), S.p));
+        ? 'You can also right-click the Vamp icon by the clock and choose Open in your browser. Keep this window open while you use it.'
+        : 'If it stays like this, open Vamp in another browser, such as Chrome, Firefox or Edge.'), S.p));
     if (bare) {                                     // in case the check is wrong: the page as it is, underneath
       var hide = look(el('button', '', 'Hide this message'), S.link);
       hide.type = 'button';
