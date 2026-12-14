@@ -10775,20 +10775,31 @@ def main():
     account_check()                             # the signed-in account's name and Priority (1.59.0), in the background
     srv.serve_forever()
     if RESTART.is_set():                           # Restart now: free the port, then start again (installs the update)
-        srv.server_close()
-        kill_proc()
-        cleanup_session_pairings()
-        print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
+        # NOTHING HERE MAY STOP THE RESTART: one step that throws (a socket already gone, a pairing that can't be
+        # cleaned up) ended main() and left the user with no Vamp at all.
+        for step in (srv.server_close, kill_proc, cleanup_session_pairings):
+            try:
+                step()
+            except Exception as e:
+                updater.log(UPDATER.dir, 'before restarting: %r' % (e,))
+        try:
+            print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
+        except Exception:
+            pass
         if UPDATER.layout.flavour == updater.SETUP_FLAVOUR:
-            try:                                    # the installer closes this Vamp, replaces the files and starts it again
+            try:                                    # Vamp-Setup.exe replaces the files and starts Vamp again
                 v = updater.run_staged_setup(UPDATER.dir, UPDATER.layout)
-                print('Vamp is installing %s' % v, flush=True)
-                updater.release_run_lock()
-                time.sleep(2)
-                os._exit(0)
             except updater.UpdateError as e:        # it can't start: stay on this version, the page offers the update again
                 updater.log(UPDATER.dir, 'the installer did not start: %s' % e)
-                updater.restart_process()
+            else:
+                # AT ONCE, and without waiting for the installer to close us: it can only replace Vamp.exe with no
+                # Vamp running. It waits for the files, replaces them and starts Vamp again by itself.
+                updater.log(UPDATER.dir, 'Vamp is installing %s' % v)
+                try:
+                    updater.release_run_lock()
+                except Exception:
+                    pass
+                os._exit(0)
         updater.restart_process(chosen=UPDATER.chosen)
 
 
