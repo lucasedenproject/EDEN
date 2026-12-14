@@ -1,5 +1,8 @@
 ; Instalador do Vamp (Inno Setup). Usado pelo workflow .github/workflows/build-vamp-exe.yml.
 ; Instala so para o seu usuario do Windows (sem precisar de administrador).
+;
+; A CARA E DO VAMP: fundo preto com o V cromado nas duas imagens do assistente (assets/wizard-image.bmp
+; e assets/wizard-small.bmp), o icone da marca no executavel, tudo em portugues e sem marca de terceiros.
 #ifndef AppVersion
   #define AppVersion "1.0.0"
 #endif
@@ -9,7 +12,12 @@
 AppId={{B8F1A2C4-5D6E-4F70-9A1B-3C2D4E5F6A7B}
 AppName=Vamp
 AppVersion={#AppVersion}
+AppVerName=Vamp {#AppVersion}
 AppPublisher=Vamp
+AppPublisherURL=https://discord.gg/3FK99QMQMj
+AppSupportURL=https://discord.gg/3FK99QMQMj
+AppUpdatesURL=https://github.com/lucasedenproject/EDEN/releases
+AppComments=O editor do seu save, no seu computador.
 DefaultDirName={localappdata}\Vamp
 DefaultGroupName=Vamp
 DisableProgramGroupPage=yes
@@ -18,12 +26,30 @@ OutputDir=..\build_out\installer
 OutputBaseFilename=Vamp-Setup
 SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\Vamp.exe
+UninstallDisplayName=Vamp
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
-CloseApplications=yes
+; O assistente com a marca: a lateral preta com a logo e a logo pequena no alto.
+WizardImageFile=..\assets\wizard-image.bmp
+WizardSmallImageFile=..\assets\wizard-small.bmp
+WizardImageStretch=no
+; FECHA O VAMP SOZINHO. Sem isso o instalador nao consegue trocar o Vamp.exe com o app aberto e a
+; versao nova nunca entrava (14 Dec 2026). A atualizacao feita de dentro do app tambem fecha o
+; processo antes, em engine/updater.py.
+CloseApplications=force
+CloseApplicationsFilter=Vamp.exe
 RestartApplications=no
+SetupLogging=yes
+VersionInfoVersion={#AppVersion}
+VersionInfoCompany=Vamp
+VersionInfoDescription=Instalador do Vamp
+VersionInfoProductName=Vamp
+VersionInfoCopyright=Vamp
+
+[Languages]
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Criar um atalho na Area de Trabalho"; Flags: checkedonce
