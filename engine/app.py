@@ -860,18 +860,9 @@ def private_data_folder(folder=None):
 
 def seed_admin_account():
     """The one admin account this computer starts with (Admin panel > Accounts), so the app is never locked out of
-    itself. The password is the built-in one above (or VAMP_ADMIN_PASSWORD), and it keeps working until it is changed
-    in the Admin panel; the same login is also left in a local, private file (never sent anywhere)."""
-    state = ACCOUNTS.ensure_admin_account(VAMP_ADMIN_EMAIL, VAMP_ADMIN_PASSWORD)
-    if state == 'kept':
-        return
-    try:
-        write_private(DATA / 'first-admin-password.txt',
-                      'Vamp admin login\n%s\n%s\n\nThis file stays only on this computer and is never sent anywhere. '
-                      'Sign in with it, then set your own password in the Admin panel and delete this file.\n'
-                      % (VAMP_ADMIN_EMAIL, VAMP_ADMIN_PASSWORD))
-    except OSError:
-        pass
+    itself. The password is the built-in one above (or VAMP_ADMIN_PASSWORD) and it keeps working until it is changed in
+    the Admin panel; everyone else creates their own account on the login screen."""
+    ACCOUNTS.ensure_admin_account(VAMP_ADMIN_EMAIL, VAMP_ADMIN_PASSWORD)
 
 
 def _shared_garlic_public():
