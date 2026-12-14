@@ -10911,7 +10911,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(400, {'error': e.code})
         if path == '/api/auth/app':             # @ do site + senha do app (criada na conta do site)
             try:
-                who, why = siteaccount.app_login(body.get('username') or '', body.get('password') or '')
+                who, why = siteaccount.app_login(body.get('code') or '')
             except siteaccount.SiteDown:
                 return self._send(502, {'error': 'site_down'})
             if not who:
