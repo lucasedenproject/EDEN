@@ -121,8 +121,8 @@
   // ---- CONTA DO SITE: o mesmo e-mail e a mesma senha do site ---------------
   // O login e o da plataforma do site (a mesma conta que a pessoa ja usa la); com o token,
   // a funcao appSession devolve o nome, o @ e a foto de perfil que ela tem no site.
-  var LOGIN = 'https://base44.app/api/apps/6a65b5cee2bb91738348e4ee/auth/login';
-  var SESSION = 'https://vampshop.base44.app/functions/appSession';
+  // Uma chamada so, na funcao do site: ela entra na conta e ja devolve a ficha (nome, foto, cla, selo).
+  var LOGIN = 'https://vampshop.base44.app/functions/appAuth';
   var AKEY = 'vamp:account:v1';
 
   function account() { try { return JSON.parse(window.localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
@@ -179,20 +179,14 @@
     window.fetch(LOGIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pass }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); })
       .then(function (res) {
-        if (!res.ok || !res.j.access_token) throw new Error(res.j.message || 'E-mail ou senha incorretos.');
-        var token = res.j.access_token, u = res.j.user || {};
-        var acc = { email: u.email || email, name: u.full_name || '', photo: '', username: '', token: token };
-        return window.fetch(SESSION, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) {
-            if (d && d.user) {
-              acc.name = d.user.name || acc.name;
-              acc.username = d.user.username || '';
-              acc.photo = d.user.photo || '';
-            }
-            acc.owns = !!(d && d.owns);
-            setAccount(acc); paintAccount(); hideLogin();
-          });
+        if (!res.ok || !res.j.ok) throw new Error(res.j.error === 'unverified' ? 'Confirme seu e-mail no site antes de entrar.' : 'E-mail ou senha incorretos.');
+        var u = res.j.user || {};
+        setAccount({
+          email: u.email || email, name: u.name || '', photo: u.photo || '',
+          username: u.username || '', clan: u.clan || '',
+          owns: !!res.j.owns, role: res.j.role || 'user'
+        });
+        paintAccount(); hideLogin();
       })
       .catch(function (e) {
         if (msg) { msg.textContent = (e && e.message) || 'Nao deu para entrar agora.'; msg.className = 'vamp-login-msg is-bad'; }
