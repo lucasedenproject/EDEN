@@ -9912,7 +9912,7 @@ class H(BaseHTTPRequestHandler):
         self._send(200, raw=data, ctype=ctype + ('; charset=utf-8' if f.suffix in ('.html', '.js', '.mjs', '.css') else ''), headers=headers)
 
     # ---- the Vamp login (engine/accounts.py): who may open this app on this computer -----------------------------
-    LOGIN_ASSETS = ('/vamp-theme.css', '/login.js', '/vamp-fx.js')
+    LOGIN_ASSETS = ('/vamp-theme.css', '/shop-theme.css', '/login.js', '/vamp-fx.js')
     LOGIN_PREFIXES = ('/fonts/', '/art/')
 
     def _vamp_session(self):
