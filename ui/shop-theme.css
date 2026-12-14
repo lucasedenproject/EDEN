@@ -21,6 +21,11 @@
   --shop-pill: 999px;
 }
 
+/* As fontes do site declaradas aqui também: a tela de login não carrega o tokens.css, e sem
+   isto ela cairia na fonte do sistema. Os arquivos já estão no app (ui/fonts). */
+@font-face { font-family: "Archivo SG"; src: url("fonts/archivo-display.woff2") format("woff2"); font-weight: 500 900; font-stretch: 62% 100%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Onest SG"; src: url("fonts/onest-text.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
 /* ---------------------------------------------------------------- base: preto absoluto */
 html, body { background: var(--shop-black); }
 body::before {
