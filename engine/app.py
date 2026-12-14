@@ -10793,7 +10793,7 @@ class H(BaseHTTPRequestHandler):
         # fica guardada para a janela do app buscar em /api/auth/handoff.
         type(self).PENDING = (token, time.time())
         self.send_response(302)
-        self.send_header('Location', '/start.html')
+        self.send_header('Location', '/')
         self.send_header('Set-Cookie', '%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d'
                          % (accounts.COOKIE, token, accounts.SESSION_TTL))
         self.send_header('Cache-Control', 'no-store')
