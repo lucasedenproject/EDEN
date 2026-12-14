@@ -300,3 +300,11 @@ label, .field > span, .field-label {
   text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
 }
 .login-card .switch button:hover:not(:disabled) { filter: none; opacity: .8; }
+
+.login-card .recover { margin: .55rem 0 0; text-align: center; }
+.login-card .recover button {
+  width: auto; margin: 0; padding: 0; border: none; background: none; box-shadow: none;
+  color: var(--shop-ink-2); font-family: var(--sg-font-text); font-size: .74rem; font-weight: 600;
+  text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.login-card .recover button:hover:not(:disabled) { filter: none; color: #fff; }
