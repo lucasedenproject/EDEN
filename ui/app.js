@@ -49,7 +49,7 @@
     pair: ['mast-lake-bonner.jpg', '50% 55%'], download: ['mast-lake-bonner.jpg', '50% 55%'],
     edit: ['mast-lake-bonner.jpg', '50% 55%'], send: ['mast-lake-bonner.jpg', '50% 55%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
-  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
+  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['body', 'Body', 'sliders'], ['npcswap', 'NPC swap', 'user'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
     ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
@@ -59,6 +59,7 @@
   const TASKS = [
     ['money', 'Money', 'Bank, Family Savings, cash, the bed stash and BuckMe deposits.', 'cash', 'money', '', ['money']],
     ['clothes', 'Clothes and outfits', 'Unlock clothing, saved and story outfits, the outfit editor, hair and tattoos.', 'shirt', 'wardrobe', 'clothing', ['wardrobe']],
+    ['body', 'Body', 'Weight, muscle and body shape for Lucia and Jason, part by part.', 'sliders', 'body', '', []],
     ['guns', 'Guns and ammo', 'Fill ammo, add guns, standout weapons, finishes and parts.', 'gun', 'ammo', '', ['ammo']],
     ['cars', 'Cars and garages', 'Add, remove and customise cars, plates, police cars and garages.', 'car', 'garage', '', ['garage']],
     ['complete', '100% and trophies', 'The 100% checklist, collectibles, medals, missed events and trophies.', 'checklist', 'completion', '', ['completion', 'trophies']],
@@ -4920,6 +4921,7 @@
     if (S.tab === 'missions') return S.missions[s.file]?.failed ? failed(S.missions[s.file].failed) : S.missions[s.file] ? panelMissions(s) : loading('Reading this save…');
     if (S.tab === 'money') return panelMoney(s);
     if (S.tab === 'wardrobe') return S.catalog?.failed ? failed(S.catalog.failed) : S.items[s.file]?.failed ? failed(S.items[s.file].failed) : panelWardrobe(s);
+    if (S.tab === 'body') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelBody(s) : loading('Reading this save…');
     if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');
     if (S.tab === 'garage') return S.garage[s.file]?.failed ? failed(S.garage[s.file].failed) : S.garage[s.file] ? panelGarage(s) : loading('Reading this save…');
     if (S.tab === 'teleport') return S.world[s.file]?.failed ? failed(S.world[s.file].failed) : S.world[s.file] ? panelTeleport(s) : loading('Reading this save…');
@@ -8802,6 +8804,20 @@
   // outfit slots, size) come last, under "Space in this save"; the counts' own warnings (too big for the Autosave, too
   // many slots) show at the top while they apply. 1.53.1: the Experimental options switch is a bar at the top, under the
   // title, as in the Garage and Guns (it was at the end of the section before)
+  // CORPO (body sliders): os controles de corpo do jogo, para Lucia e Jason, na tela de Editar.
+  function panelBody(s) {
+    const R = S.items[s.file]?.charLooks;
+    const head = `<div class="section-head"><h2>Body</h2><p class="wd3-lead">The game’s own body controls, part by part: weight from −1.0 to +1.0 and muscle from 0 to 1.0. They add to the body the character has, and nothing changes in the save until you save your edits.</p></div>`;
+    if (!R?.characters) return head + `<div class="callout danger">${esc('The body controls can’t read this save.')}</div>`;
+    const expNote = wdExp() ? '' : `<div class="callout info"><strong>${esc('Experimental options are off.')}</strong> <span>${esc('Turn on Experimental options in Wardrobe and gear to change the body.')}</span></div>`;
+    const cards = ['lucia', 'jason'].map(who => {
+      const c = R.characters[who] || {};
+      const pick = clEdit(draftOf(s.file).charLooks)[who], on = wdExp() || !!pick;
+      const html = clSliders(s, who, R, c, pick, on, true);
+      return html ? `<div class="group wd-stage-card cl-body-card"><h3 class="wd3-step-h">${esc(who === 'jason' ? 'Jason' : 'Lucia')}</h3>${html}</div>` : '';
+    }).join('');
+    return head + expNote + (cards || `<div class="callout">${esc('This save has no body controls to show.')}</div>`);
+  }
   function panelWardrobe(s) {
     const X = wdIndex(), R = S.items[s.file], W = S.wd;
     if (!X || !R) return loading('Reading this save…');
@@ -27569,6 +27585,11 @@
           if (!S.items[file].failed) ofPrune(file); }
         S.mainKey = ''; renderMain(); return;
       }
+    }
+    if (S.tab === 'body' && !S.items[file]) {          // the body controls come with GET /api/items (charlooks)
+      try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
+      if (S.slot === file && S.tab === 'body') { S.mainKey = ''; renderMain(); }
+      return;
     }
     if (S.tab === 'npcswap' && !S.items[file]) {                   // the looks, as the Wardrobe reads them (GET /api/items, itemsGet)
       try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
