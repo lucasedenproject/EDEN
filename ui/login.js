@@ -1,59 +1,107 @@
 (() => {
   'use strict';
-  const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
-  const sw = document.getElementById('switch'), swText = document.getElementById('switch-text');
-  const rec = document.getElementById('recover');
+  // A MESMA TELA DE LOGIN DO SITE.
+  //
+  // Os textos, o logo e a foto vem do site (/api/auth/site-screen, que le o painel do site), e
+  // a senha vai para o site (/api/auth/site) — a mesma conta do navegador. O app nao guarda
+  // senha: quem entra ganha a sessao local normal, com nome, foto e selo vindos de la.
+  const $ = (id) => document.getElementById(id);
+  const SITE = 'https://vampshop.base44.app';
+  const DEFAULTS = {
+    brand: 'VAMP', suffix: '', logo: '', background: '',
+    title: 'Bem-vindo de volta', subtitle: 'Acesse sua conta',
+    email_label: 'E-mail', password_label: 'Senha',
+    button: 'Entrar', google: 'Continuar com Google', show_google: true,
+    forgot: 'Esqueci minha senha', footer: 'Ainda nao tem conta?', register: 'Criar conta',
+    benefits: 'Pagamento seguro · Acesso imediato · Suporte no Discord',
+  };
   const MSG = {
     bad_login: 'E-mail ou senha incorretos.',
+    unverified: 'Confirme seu e-mail no site antes de entrar.',
+    site_down: 'Nao conseguimos falar com o site agora. Tente de novo.',
     bad_request: 'Preencha e-mail e senha.',
-    bad_email: 'Esse e-mail não parece válido.',
+    email_taken: 'Ja existe uma conta com esse e-mail: use "Entrar".',
     weak_password: 'A senha precisa ter pelo menos 8 caracteres.',
-    email_taken: 'Já existe uma conta com esse e-mail: use "Entrar".',
   };
-  const LABEL = {login: 'Entrar', signup: 'Criar conta'};
-  let mode = 'login';
 
-  function clear() { err.classList.remove('show'); }
-  function show(text) { err.textContent = text; err.classList.add('show'); }
+  const f = $('f'), err = $('err'), go = $('go');
+  let screen = Object.assign({}, DEFAULTS);
+  let mode = 'site';
 
-  sw.addEventListener('click', () => {
-    mode = mode === 'login' ? 'signup' : 'login';
+  function paint() {
+    $('brand').firstChild.nodeValue = screen.brand || 'VAMP';
+    $('suffix').textContent = screen.suffix || '';
+    $('title').textContent = screen.title;
+    $('subtitle').textContent = screen.subtitle;
+    $('emailLabel').textContent = screen.email_label;
+    $('passwordLabel').textContent = screen.password_label;
+    $('go').textContent = screen.button;
+    $('googleText').textContent = screen.google;
+    $('forgot').textContent = screen.forgot;
+    $('footText').textContent = screen.footer;
+    $('register').textContent = screen.register;
+    const list = String(screen.benefits || '').split('·').map((t) => t.trim()).filter(Boolean);
+    $('mobileBenefits').textContent = list.join(' · ');
+    const ul = $('benefits');
+    ul.textContent = '';
+    list.forEach((b) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><polyline points="20 6 9 17 4 12"/></svg>';
+      li.appendChild(document.createTextNode(b));
+      ul.appendChild(li);
+    });
+    const logo = $('logo');
+    if (screen.logo) { logo.src = screen.logo; logo.hidden = false; }
+    const bg = $('bg');
+    if (screen.background) { bg.src = screen.background; bg.hidden = false; $('veil').hidden = false; }
+    const showGoogle = screen.show_google !== false;
+    $('google').hidden = !showGoogle;
+    $('or').hidden = !showGoogle;
+  }
+
+  function clear() { err.classList.remove('show', 'info'); err.textContent = ''; }
+  function show(text, info) { err.textContent = text; err.classList.add('show'); if (info) err.classList.add('info'); }
+
+  function openSite(path) {
+    const url = SITE + path;
+    try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+    show('No site: ' + url.replace('https://', ''), true);
+  }
+
+  $('google').addEventListener('click', () => openSite('/login'));
+  $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/forgot-password'); });
+  $('register').addEventListener('click', (e) => { e.preventDefault(); openSite('/register'); });
+
+  $('localToggle').addEventListener('click', () => {
+    mode = mode === 'site' ? 'local' : 'site';
     clear();
-    go.textContent = LABEL[mode];
-    swText.textContent = mode === 'login' ? 'Primeira vez aqui?' : 'Já tem conta?';
-    sw.textContent = mode === 'login' ? 'Criar uma conta' : 'Entrar';
-    f.password.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
-  });
-
-  rec.addEventListener('click', async () => {
-    if (!confirm('Isto volta a senha da conta admin deste computador para a senha padrão e entra nela. Continuar?')) return;
-    clear(); rec.disabled = true;
-    try {
-      const r = await fetch('/api/auth/recover', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
-      if (r.ok) { location.href = '/'; return; }
-      show('Não foi possível recuperar o acesso agora.');
-    } catch {
-      show('Não foi possível falar com o Vamp. Tente de novo.');
-    } finally {
-      rec.disabled = false;
-    }
+    $('localToggle').textContent = mode === 'site' ? 'Entrar com a conta deste computador' : 'Voltar para a conta do site';
+    if (mode === 'local') show('Conta deste computador: so quem usa este PC.', true);
   });
 
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    clear(); go.disabled = true; go.textContent = 'Aguarde…';
+    clear();
+    const label = go.textContent;
+    go.disabled = true; go.textContent = 'Aguarde…';
     try {
-      const r = await fetch('/api/auth/' + (mode === 'login' ? 'login' : 'signup'), {
+      const r = await fetch(mode === 'site' ? '/api/auth/site' : '/api/auth/login', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({email: f.email.value.trim(), password: f.password.value}),
+        body: JSON.stringify({ email: f.email.value.trim(), password: f.password.value }),
       });
       if (r.ok) { location.href = '/'; return; }
       const d = await r.json().catch(() => ({}));
-      show(MSG[d.error] || 'Não foi possível agora. Tente de novo.');
-    } catch {
-      show('Não foi possível falar com o Vamp. Tente de novo.');
+      show(MSG[d.error] || 'Nao foi possivel agora. Tente de novo.');
+    } catch (e2) {
+      show('Nao conseguimos falar com o site. Tente de novo.');
     } finally {
-      go.disabled = false; go.textContent = LABEL[mode];
+      go.disabled = false; go.textContent = label;
     }
   });
+
+  paint();
+  fetch('/api/auth/site-screen', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { if (d && typeof d === 'object') { screen = Object.assign({}, DEFAULTS, d); paint(); } })
+    .catch(() => {});
 })();

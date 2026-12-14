@@ -23,10 +23,12 @@ class SiteDown(Exception):
     """O site nao respondeu (sem internet, fora do ar, ou demorou demais)."""
 
 
-def _call(path, payload=None):
+def _call(path, payload=None, token=None):
     data = None if payload is None else json.dumps(payload).encode('utf-8')
-    req = urllib.request.Request(SITE + path, data=data, method='POST' if data else 'GET',
-                                 headers={'Content-Type': 'application/json', 'Accept': 'application/json'})
+    headers = {'Content-Type': 'application/json', 'Accept': 'application/json'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    req = urllib.request.Request(SITE + path, data=data, method='POST' if data else 'GET', headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             return r.getcode(), json.loads(r.read().decode('utf-8') or '{}')
@@ -37,6 +39,20 @@ def _call(path, payload=None):
             return e.code, {}
     except Exception as exc:
         raise SiteDown(str(exc))
+
+
+def _ficha(d):
+    """A ficha de quem entrou: nome, @, foto, cla, cargo e o selo."""
+    who = d.get('user') or {}
+    return {
+        'email': who.get('email') or '',
+        'role': d.get('role') or 'user',
+        'name': who.get('name') or '',
+        'username': who.get('username') or '',
+        'photo': who.get('photo') or '',
+        'clan': who.get('clan') or '',
+        'owns': bool(d.get('owns')),
+    }
 
 
 def screen():
@@ -51,18 +67,19 @@ def screen():
 
 def login(email, password):
     """Entra na conta do site. Devolve a ficha ou None quando o site recusa a senha."""
-    code, d = _call('/functions/appAuth', {'email': (email or '').strip().lower(), 'password': password or ''})
+    email = (email or '').strip().lower()
+    code, d = _call('/functions/appAuth', {'email': email, 'password': password or ''})
     if code == 200 and isinstance(d, dict) and d.get('ok') and d.get('token'):
-        who = d.get('user') or {}
-        return {
-            'email': who.get('email') or (email or '').strip().lower(),
-            'role': d.get('role') or 'user',
-            'name': who.get('name') or '',
-            'username': who.get('username') or '',
-            'photo': who.get('photo') or '',
-            'clan': who.get('clan') or '',
-            'owns': bool(d.get('owns')),
-        }
+        ficha = _ficha(d)
+        if not ficha['email']:                 # o login nao devolveu a ficha: o mesmo token a le
+            try:
+                _, me = _call('/functions/appSession', token=d['token'])
+                if isinstance(me, dict) and me.get('ok'):
+                    ficha = _ficha(me)
+            except SiteDown:
+                pass
+        ficha['email'] = ficha['email'] or email
+        return ficha
     if code in (401, 403):
         return None
     raise SiteDown(str((d or {}).get('error') or code))
