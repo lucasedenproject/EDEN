@@ -64,6 +64,9 @@ html[data-contrast="less"] {
   /* ---- o veu do topo, preto (era roxo) ---- */
   --sg-scrim-mast: radial-gradient(52% 150% at var(--sg-start-x, 50%) 0%, rgb(0 0 0 / .92) 0%, rgb(0 0 0 / .82) 42%, rgb(0 0 0 / 0) 100%);
 
+  /* ---- o brilho rosa que vinha junto do degrado vira um halo branco ---- */
+  --sg-glow-sunset: 0 0 0 1px rgb(255 255 255 / .10), 0 0 14px -2px rgb(255 255 255 / .35);
+
   /* ---- as superficies de vidro do app ---- */
   --vamp-ink: #000;
   --vamp-glass: rgb(10 10 10 / .72);
@@ -79,3 +82,7 @@ html { background: #000; }
 .panel, .group, .card, details.fold, .modal, dialog, .menu, [role="dialog"], [role="menu"] {
   border-color: rgb(255 255 255 / .16);
 }
+
+/* O texto que era branco em cima do degrado: agora o fundo e branco, entao o texto e preto
+   (senao o numero ficava invisivel). */
+.tp-level input:checked + span { color: #000; }
