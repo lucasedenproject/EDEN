@@ -1,143 +1,277 @@
 /* ================================================================ o topo
-   O formato do site - o cartao de cantos redondos e as rodas de acao - com o conteudo
-   deste app: a marca Vamp, o status da conexao, o comando e o Pix. As cores saem das
-   variaveis do app, entao o tema claro, o escuro e os conjuntos de cores continuam
-   valendo. */
+   O MESMO CARD DO SITE (CommunityHeader.jsx). Um retangulo de vidro preto, cantos de 16,
+   aro de 1px e sombra funda. Dentro, na ordem do site: a marca e as acoes em cima, a aba
+   Comunidade com as fotos dos servidores, e o painel que abre por baixo com o cartao do
+   comando. As medidas sao as do site: 32 da marca, 28 dos botoes, 16 do card. */
 
-.mast-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px 12px;
-}
-
-.mast-top .brand { min-width: 0; }
-
-.mast-side {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  min-width: 0;
-}
-
-/* as rodas de acao: o mesmo circulo do site */
-.mast-side .mast-pill {
+.mast-row.mast-card {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--sg-surface-2);
-  box-shadow: inset 0 0 0 1px var(--sg-line-2);
-  color: var(--sg-text-2);
-  text-decoration: none;
-  transition: background-color .16s ease, color .16s ease;
-}
-.mast-side .mast-pill .icon { width: 16px; height: 16px; color: inherit; }
-.mast-side .mast-pill .mast-pill-label,
-.mast-side .mast-pill .find-kbd { display: none; }
-
-@media (hover: hover) and (pointer: fine) {
-  .mast-side .mast-pill:hover { background: var(--sg-surface-3); color: var(--sg-text-1); }
-}
-.mast-side .mast-pill.is-new { background: var(--sg-accent-solid); color: var(--sg-text-on-accent); }
-
-.mast-side .upd-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sg-ok);
-  box-shadow: 0 0 0 2px var(--sg-surface-2);
+  border-radius: 16px;
+  background: rgb(0 0 0 / .75);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10), 0 16px 40px rgb(0 0 0 / .55);
+  overflow: hidden;
 }
 
-/* o selo de conexao: pastilha curta */
-.mast-side .status { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.mast-side .status:empty { display: none; }
-.mast-side .status .pill {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  max-width: 15rem;
-  padding: .34rem .7rem;
-  border-radius: 999px;
-  background: var(--sg-surface-2);
-  color: var(--sg-text-2);
-  font-size: .68rem;
-  font-weight: 600;
+/* ---- linha de cima: a marca, o nome e as acoes ---- */
+.mast-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; }
+
+.mast-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(255 255 255 / .07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
+}
+.mast-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.mast-titles { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.mast-eyebrow {
+  margin: 0;
+  font-size: 7.5px;
+  font-weight: 900;
   line-height: 1;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / .40);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.mast-side .status .pill b { color: var(--sg-text-1); font-weight: 700; }
-
-/* ---- o card do comando: o mesmo do site, girando devagar em perspectiva ---- */
-.mast-crew {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  flex-wrap: wrap;
-  min-width: 0;
-  padding: 0 12px 12px;
+.mast-title {
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.crew3d {
-  display: flex;
+.mast-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
+.mast-actions .status { gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
+.mast-actions .pill,
+.mast-actions .mast-pill { min-height: 28px; padding: 0 10px; font-size: 10px; }
+.mast-actions .mast-pill .icon { width: 13px; height: 13px; }
+
+/* ---- a aba Comunidade e as fotos dos servidores ---- */
+.mast-tabs { display: flex; align-items: center; gap: 6px; padding: 0 8px 8px; }
+
+.mast-tab {
+  display: inline-flex;
   align-items: center;
-  gap: .6rem;
-  min-width: 0;
-  flex: 1 1 20rem;
-  padding: .45rem .55rem;
-  border-radius: 14px;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
   border: 0;
-  background: var(--sg-surface-2);
-  color: var(--sg-text-1);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
+  color: rgb(255 255 255 / .55);
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.mast-tab:hover { color: #fff; }
+.mast-tab.is-open { background: #fff; color: #000; box-shadow: none; }
+.mast-chev { width: 12px; height: 12px; transition: transform .26s ease; }
+.mast-tab.is-open .mast-chev { transform: rotate(180deg); }
+
+.mast-srv {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(255 255 255 / .08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15);
+  color: rgb(255 255 255 / .70);
+}
+.mast-srv:hover { filter: brightness(1.25); }
+.mast-srv .icon { width: 14px; height: 14px; }
+
+/* ---- o painel que abre por baixo ---- */
+.mast-panel {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid rgb(255 255 255 / .10);
+}
+.mast-panel[hidden] { display: none; }
+.mast-lead { margin: 0; font-size: 11.5px; font-weight: 500; line-height: 1.4; color: rgb(255 255 255 / .60); }
+.mast-lead b { color: #fff; font-weight: 600; }
+
+.srv-grid { display: grid; gap: 6px; }
+@media (min-width: 640px) { .srv-grid { grid-template-columns: 1fr 1fr; } }
+
+.srv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / .06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
+  color: #fff;
   text-decoration: none;
-  transform-style: preserve-3d;
-  animation: crew-3d-float 9s ease-in-out infinite alternate;
 }
-.crew3d:hover { background: var(--sg-surface-3); }
+.srv-row:hover { background: rgb(255 255 255 / .10); }
+.srv-ico {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  background: rgb(255 255 255 / .10);
+  color: rgb(255 255 255 / .80);
+}
+.srv-ico .icon { width: 15px; height: 15px; }
+.srv-txt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.srv-name { font-size: 11px; font-weight: 800; line-height: 1.1; }
+.srv-desc { font-size: 9.5px; font-weight: 500; line-height: 1.2; color: rgb(255 255 255 / .50); }
+.srv-chev { width: 13px; height: 13px; flex: none; color: rgb(255 255 255 / .40); }
 
-@keyframes crew-3d-float {
-  from { transform: perspective(1200px) rotateY(-4deg) rotateX(1.6deg) translate3d(0, 0, 0); }
-  to { transform: perspective(1200px) rotateY(4deg) rotateX(-1.6deg) translate3d(0, -4px, 0); }
+/* ---- o cartao do comando, igual ao do site ---- */
+.crew-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / .06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
+}
+.crew-top { display: flex; align-items: center; gap: 10px; }
+.crew-logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: cover;
+  background: rgb(255 255 255 / .08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15);
+}
+.crew-txt { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.crew-kicker {
+  margin: 0;
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / .40);
+}
+.crew-name {
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-stretch: 72%;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.crew-motto {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: rgb(255 255 255 / .45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crew-free {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgb(52 211 153 / .15);
+  color: #34d399;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
 
-.crew3d-logo { width: 40px; height: 40px; flex: none; border-radius: 12px; object-fit: cover; display: block; }
-.crew3d-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.crew3d-kicker { font-size: .58rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--sg-text-3); line-height: 1; }
-.crew3d-name { font-size: .95rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crew3d-motto { font-size: .68rem; font-weight: 600; color: var(--sg-text-2); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crew3d-free { margin-inline-start: auto; flex: none; padding: .22rem .5rem; border-radius: 999px; background: rgb(52 211 153 / .16); color: rgb(52 211 153); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-
-/* ---- o Pix, na mesma linha do crew ---- */
-.mast-pay { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
-.pay-pix,
-.pay-link {
-  display: inline-flex; align-items: center; gap: .35rem;
-  padding: .42rem .8rem; border-radius: 999px; border: 0;
-  font-size: .68rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+.crew-btns { display: flex; align-items: center; gap: 6px; }
+.crew-join,
+.crew-hier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-decoration: none;
 }
-.pay-pix { background: var(--sg-text-1); color: var(--sg-bg); }
-.pay-pix b { font-weight: 900; }
-.pay-link { background: var(--sg-surface-2); color: var(--sg-text-2); }
-.pay-link:hover { background: var(--sg-surface-3); color: var(--sg-text-1); }
+.crew-join { flex: 1; background: #fff; color: #000; }
+.crew-join:hover { filter: brightness(.95); }
+.crew-join .icon,
+.crew-hier .icon { width: 13px; height: 13px; }
+.crew-hier { background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10); color: rgb(255 255 255 / .65); }
+.crew-hier:hover { color: #fff; }
+
+/* ---- conta e app: os botoes do app, guardados dentro do painel ---- */
+.mast-gh {
+  margin: 2px 0 0;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / .35);
+}
+.mast-tools { display: flex; align-items: center; gap: 6px; }
+.mast-tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .10);
+  color: rgb(255 255 255 / .70);
+  cursor: pointer;
+}
+.mast-tool:hover { background: rgb(255 255 255 / .16); color: #fff; }
+.mast-tool .icon { width: 15px; height: 15px; }
+.mast-tool[hidden] { display: none; }
 
 @media (max-width: 640px) {
-  .mast-top { flex-wrap: wrap; }
-  .brand-sub { display: none; }
-  .crew3d-motto { display: none; }
+  .mast-titles { display: none; }
+  .mast-row.mast-card { border-radius: 14px; }
 }
 
 /* ================================================================ footer: Vamp and the site */
@@ -165,21 +299,7 @@
   .mast-side::-webkit-scrollbar { display: none; }
 }
 
-/* ================================================================ o cartao do topo
-   O mesmo cartao do site: cantos redondos de 16, aro fino e sombra funda. As cores vem
-   das variaveis do app, entao ele acompanha o tema claro e o escuro. */
-
-.mast-row.mast-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 16px;
-  background: var(--sg-surface-1);
-  box-shadow: inset 0 0 0 1px var(--sg-line-2), 0 16px 40px rgb(0 0 0 / .45);
-}
+/* ================================================================ a janela de Ajustes */
 
 /* ---- a janela de Ajustes, aberta pela engrenagem do topo ---- */
 #settings-dlg .dialog-box { max-width: 26rem; }
@@ -244,6 +364,3 @@
   font-weight: 700;
 }
 
-@media (max-width: 640px) {
-  .mast-row.mast-card { border-radius: 14px; }
-}
