@@ -117,3 +117,92 @@
   .mast-side .mast-pill { position: static; top: auto; inset-inline-end: auto; }
   .mast-side .mast-pill .mast-pill-label { display: block; }
 }
+
+
+/* ================================================================ o cartao do topo
+   O cabecalho virou UM cartao, o mesmo desenho do topo da home do site
+   (vampshop.base44.app): fundo preto translucido, cantos redondos, sombra — e nenhuma
+   borda, porque ela nao gosta de bordas. Dentro dele ficam a marca, as pastilhas de
+   acao e, embaixo, o card do crew em 3D com o Pix ao lado. */
+
+.mast-row.mast-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space-3) var(--sg-space-4);
+  padding: .55rem .6rem .6rem;
+  border-radius: 18px;
+  border: 0;
+  background: rgb(10 10 12 / .78);
+  box-shadow: 0 16px 40px rgb(0 0 0 / .55);
+}
+
+/* as pastilhas ficam soltas dentro do cartao: sem a moldura de vidro e sem fio em volta */
+.mast-row.mast-card .mast-side {
+  padding: 0;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.mast-row.mast-card .mast-pill[aria-current="page"] { border-color: transparent; }
+
+/* ---- o card do crew: o mesmo do site, girando devagar em perspectiva ---- */
+.mast-crew {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.crew3d {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-width: 0;
+  flex: 1 1 20rem;
+  padding: .45rem .55rem;
+  border-radius: 14px;
+  border: 0;
+  background: rgb(255 255 255 / .06);
+  color: #fff;
+  text-decoration: none;
+  transform-style: preserve-3d;
+  animation: crew-3d-float 9s ease-in-out infinite alternate;
+}
+.crew3d:hover { background: rgb(255 255 255 / .1); }
+
+@keyframes crew-3d-float {
+  from { transform: perspective(1200px) rotateY(-4deg) rotateX(1.6deg) translate3d(0, 0, 0); }
+  to { transform: perspective(1200px) rotateY(4deg) rotateX(-1.6deg) translate3d(0, -4px, 0); }
+}
+
+.crew3d-logo { width: 40px; height: 40px; flex: none; border-radius: 12px; object-fit: cover; display: block; }
+.crew3d-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.crew3d-kicker { font-size: .58rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: rgb(255 255 255 / .42); line-height: 1; }
+.crew3d-name { font-size: .95rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew3d-motto { font-size: .68rem; font-weight: 600; color: rgb(255 255 255 / .5); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew3d-free { margin-inline-start: auto; flex: none; padding: .22rem .5rem; border-radius: 999px; background: rgb(52 211 153 / .16); color: rgb(52 211 153); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ---- o Pix, na mesma linha do crew ---- */
+.mast-pay { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.pay-pix,
+.pay-link {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .42rem .8rem; border-radius: 999px; border: 0;
+  font-size: .68rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.pay-pix { background: #fff; color: #000; }
+.pay-pix b { font-weight: 900; }
+.pay-link { background: rgb(255 255 255 / .08); color: rgb(255 255 255 / .78); }
+.pay-link:hover { background: rgb(255 255 255 / .16); color: #fff; }
+
+@media (max-width: 640px) {
+  .mast-row.mast-card { flex-direction: column; align-items: stretch; }
+  .crew3d-motto { display: none; }
+}
