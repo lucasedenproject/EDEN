@@ -8809,14 +8809,13 @@
     const R = S.items[s.file]?.charLooks;
     const head = `<div class="section-head"><h2>Body</h2><p class="wd3-lead">The game’s own body controls, part by part: weight from −1.0 to +1.0 and muscle from 0 to 1.0. They add to the body the character has, and nothing changes in the save until you save your edits.</p></div>`;
     if (!R?.characters) return head + `<div class="callout danger">${esc('The body controls can’t read this save.')}</div>`;
-    const expNote = wdExp() ? '' : `<div class="callout info"><strong>${esc('Experimental options are off.')}</strong> <span>${esc('Turn on Experimental options in Wardrobe and gear to change the body.')}</span></div>`;
     const cards = ['lucia', 'jason'].map(who => {
       const c = R.characters[who] || {};
-      const pick = clEdit(draftOf(s.file).charLooks)[who], on = wdExp() || !!pick;
-      const html = clSliders(s, who, R, c, pick, on, true);
+      const pick = clEdit(draftOf(s.file).charLooks)[who];
+      const html = clSliders(s, who, R, c, pick, true, true);   // nesta tela os controles ficam sempre ligados
       return html ? `<div class="group wd-stage-card cl-body-card"><h3 class="wd3-step-h">${esc(who === 'jason' ? 'Jason' : 'Lucia')}</h3>${html}</div>` : '';
     }).join('');
-    return head + expNote + (cards || `<div class="callout">${esc('This save has no body controls to show.')}</div>`);
+    return head + (cards || `<div class="callout">${esc('This save has no body controls to show.')}</div>`);
   }
   function panelWardrobe(s) {
     const X = wdIndex(), R = S.items[s.file], W = S.wd;
