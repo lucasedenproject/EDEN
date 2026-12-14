@@ -1291,19 +1291,31 @@ def restart_command():
 
 
 def run_staged_setup(update_dir, layout, popen=None):
-    """Start the staged Vamp-Setup.exe, silently, detached from this process. It closes this Vamp, replaces the files and
-    starts Vamp again (scripts/vamp-setup.iss), with no new window, so the page that is open reconnects. Raises
-    UpdateError when there is nothing usable staged. Returns the version it is installing."""
+    """Start the staged Vamp-Setup.exe, silently, detached from this process. It replaces the files and starts Vamp
+    again (scripts/vamp-setup.iss), with no new window, so the page that is open reconnects. Raises UpdateError when
+    there is nothing usable staged. Returns the version it is installing.
+
+    On Windows the installer runs behind a command that WAITS for it and then starts Vamp itself: the process that
+    asks for the restart leaves the folder at once (Inno Setup can only replace Vamp.exe while no Vamp is running,
+    and in silent mode it gives up on a file in use instead of waiting for it to go), and a restart can't end with no
+    Vamp at all when the installer's own [Run] does not fire (14 Dec 2026: Restart now closed Vamp and nothing came
+    back). Starting a Vamp that is already up is harmless: it finds the port taken and leaves."""
     st = staged_info(update_dir, layout)
     if not st:
         raise UpdateError('no_update')
     exe = Path(update_dir) / 'staged' / SETUP_ASSET
     if hash_file(exe) != st['sha256']:
         raise UpdateError('bad_checksum')
-    cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(Path(update_dir) / 'setup.log')]
+    upd = Path(update_dir)
+    log_path = upd / 'setup.log'
     flags = (0x00000008 | 0x00000200) if os.name == 'nt' else 0      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    if os.name == 'nt':
+        cmd = ('cmd.exe /c start "" /wait "%s" /SILENT /CLOSEAPPLICATIONS /NORESTART /SUPPRESSMSGBOXES /LOG="%s"'
+               ' & start "" "%s" --no-browser' % (exe, log_path, Path(EXECUTABLE).resolve()))
+    else:
+        cmd = [str(exe), '/SILENT', '/CLOSEAPPLICATIONS', '/NORESTART', '/SUPPRESSMSGBOXES', '/LOG=' + str(log_path)]
     try:
-        write_json(Path(update_dir) / 'state.json', dict(read_json(Path(update_dir) / 'state.json') or {}, setupTo=st['version']))
+        write_json(upd / 'state.json', dict(read_json(upd / 'state.json') or {}, setupTo=st['version']))
         (popen or subprocess.Popen)(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                     close_fds=True, creationflags=flags)
     except OSError as e:
