@@ -184,3 +184,43 @@ html { background: #000; }
 .mast-tabs { gap: 8px; padding: 0 14px 12px; }
 .mast-tab { height: 32px; padding: 0 14px; font-size: 10px; }
 .mast-srv { width: 32px; height: 32px; border-radius: 10px; }
+
+/* ==========================================================================
+   OS BOTOES DO TOPO — REDONDOS, PRETOS E BRANCOS, SEM FIO DE BORDA
+   As regras antigas falam pelos IDS (#find-pill, #admin-pill, #logout-pill...), e um ID vence
+   a classe .mast-tool: por isso o botao continuava quadrado, com aro, o icone do admin amarelo
+   e o do desconectar vermelho. Aqui o seletor tambem e por ID, dentro do #mast, e este arquivo
+   carrega por ultimo — entao quem manda e esta regra. Vale para buscar, ajustes, painel
+   administrativo, sair da conta Vamp e desconectar do GarlicSaves.
+   ========================================================================== */
+#mast #cv-pill, #mast #ap-pill, #mast #find-pill, #mast #help-pill,
+#mast #disconnect-pill, #mast #admin-pill, #mast #logout-pill, #mast .lang {
+  width: 40px; height: 40px; min-height: 0; padding: 0;
+  border: 0; border-radius: 999px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22);
+  color: #fff; transform: none;
+}
+#mast #cv-pill .icon, #mast #ap-pill .icon, #mast #find-pill .icon, #mast #help-pill .icon,
+#mast #disconnect-pill .icon, #mast #admin-pill .icon, #mast #logout-pill .icon, #mast .lang .icon {
+  width: 18px; height: 18px; color: #fff; transform: none;
+}
+#mast #cv-pill:hover, #mast #ap-pill:hover, #mast #find-pill:hover, #mast #help-pill:hover,
+#mast #disconnect-pill:hover:not(:disabled), #mast #admin-pill:hover, #mast #logout-pill:hover, #mast .lang:hover {
+  background: #fff; color: #000; box-shadow: none; transform: none;
+}
+#mast #cv-pill:hover .icon, #mast #ap-pill:hover .icon, #mast #find-pill:hover .icon,
+#mast #help-pill:hover .icon, #mast #disconnect-pill:hover:not(:disabled) .icon,
+#mast #admin-pill:hover .icon, #mast #logout-pill:hover .icon, #mast .lang:hover .icon { color: #000; }
+#mast #disconnect-pill:disabled { opacity: .45; cursor: not-allowed; }
+#mast #cv-pill:active, #mast #find-pill:active, #mast #help-pill:active {
+  transform: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22);
+}
+
+/* ADMIN NO SITE E NO APP — a ficha que abre na foto da conta diz isso. */
+.vamp-login-admin {
+  margin: 0; padding: 5px 12px; border-radius: 999px;
+  background: #fff; color: #000;
+  font-size: 10px; font-weight: 800; letter-spacing: .10em; text-transform: uppercase;
+}
+.vamp-login-admin[hidden] { display: none; }

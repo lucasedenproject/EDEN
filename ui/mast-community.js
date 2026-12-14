@@ -167,6 +167,9 @@
       byId('vamp-login-mail').textContent = a.email || '';
       var ph = byId('vamp-login-photo');
       if (a.photo) { ph.src = a.photo; ph.hidden = false; } else { ph.hidden = true; }
+      // ADMIN NO SITE E NO APP: a mesma conta manda nos dois lugares, e a ficha diz isso aqui.
+      var ad = byId('vamp-login-admin');
+      if (ad) ad.hidden = a.role !== 'admin';
       var sl = byId('vamp-login-seal');
       if (sl) {
         sl.hidden = false;
@@ -174,6 +177,7 @@
         sl.className = 'vamp-login-seal' + (a.owns ? ' is-on' : ' is-off');
       }
     } else {
+      var ad = byId('vamp-login-admin'); if (ad) ad.hidden = true;
       var msg = byId('vamp-login-msg'); if (msg) { msg.textContent = ''; msg.className = 'vamp-login-msg'; }
       var f = byId('vamp-login-email'); if (f) f.focus();
     }
@@ -251,7 +255,7 @@
           owns: s.owns != null ? !!s.owns : !!a.owns,
           role: s.role || a.role || 'user'
         };
-        if (a.email === next.email && a.name === next.name && a.photo === next.photo && a.owns === next.owns) return;
+        if (a.email === next.email && a.name === next.name && a.photo === next.photo && a.owns === next.owns && a.role === next.role) return;
         setAccount(next);
         paintAccount();
       })
