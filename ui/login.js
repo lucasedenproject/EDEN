@@ -8,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const SITE = 'https://vampshop.base44.app';
   const DEFAULTS = {
-    brand: 'VAMP', suffix: '', logo: '', background: '',
+    brand: 'VAMP', suffix: '', logo: 'https://media.base44.com/images/public/6a65b5cee2bb91738348e4ee/13e6ca742_10984E34-E251-4092-851E-25A7924675DD.png', background: '',
     title: 'Bem-vindo de volta', button: 'Entrar',
     footer: 'Ainda nao tem conta?', register: 'Criar conta',
     benefits: 'Pagamento seguro \u00b7 Acesso imediato \u00b7 Suporte no Discord',
