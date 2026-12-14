@@ -31,10 +31,7 @@
     $('title').textContent = screen.title;
     $('subtitle').textContent = SUBTITLE;
     $('go').textContent = screen.button;
-    $('forgot').textContent = 'Ver no site';
     $('hint').textContent = HINT;
-    $('footText').textContent = screen.footer;
-    $('register').textContent = screen.register;
     const list = String(screen.benefits || '').split('\u00b7').map((t) => t.trim()).filter(Boolean);
     $('mobileBenefits').textContent = list.join(' \u00b7 ');
     const ul = $('benefits');
@@ -60,8 +57,7 @@
     show('No site: ' + url.replace('https://', ''), true);
   }
 
-  $('forgot').addEventListener('click', (e) => { e.preventDefault(); openSite('/minha-conta/seguranca'); });
-  $('register').addEventListener('click', (e) => { e.preventDefault(); openSite('/register'); });
+  $('buy').addEventListener('click', () => openSite('/courses'));
 
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
