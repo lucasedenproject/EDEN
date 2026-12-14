@@ -3197,6 +3197,16 @@ def own_state():
             'use': localworker.use_of(last) if last else 'first', 'crypto': None, 'alone': False, 'last': None}
 
 
+def app_allowed(sess):
+    """Whether this session may run the save jobs: a site account needs the app access it bought there
+    (or admin); a local account of this computer, and any session from before this check, always may."""
+    if not sess:
+        return True
+    if sess.get('role') == 'admin':
+        return True
+    return bool(sess.get('app', True))
+
+
 def own_alone():
     """Whether the jobs that go through GarlicSaves can run without a sign-in: the user's own worker does the whole flow
     (its keys and its save crypto)."""
@@ -11308,6 +11318,10 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/pair/forget':
                 forget_pairing()
                 return self._send(200, public_state())
+            # ACESSO AO APP: a conta do site sem o acesso comprado nao baixa, nao edita e nao envia save —
+            # a tela mostra o convite para comprar. Admin no site entra em tudo.
+            if path in NEEDS_SIGNIN and not app_allowed(self._vamp_session()):
+                raise Fail('needs_access')
             if not STATE.get('localEdit') and path in NEEDS_SIGNIN and not G.key and not own_alone():
                 raise Fail('not_signed_in')
             if path == '/api/pair':

@@ -166,7 +166,7 @@ class Accounts:
         s = {'email': email.strip().lower(), 'role': role, 'until': time.time() + SESSION_TTL}
         # quem entrou pela conta do site: o app mostra o nome, a foto e o selo que vieram de la
         for k, v in (extra or {}).items():
-            if k in ('name', 'username', 'photo', 'clan', 'owns'):
+            if k in ('name', 'username', 'photo', 'clan', 'owns', 'app'):
                 s[k] = v
         self.sessions[token] = s
         return token

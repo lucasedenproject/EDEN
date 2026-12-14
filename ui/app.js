@@ -1728,6 +1728,7 @@
       const out = await api(path, body ?? {});
       if (after) after(out);
     } catch (e) {
+      if (e.code === 'needs_access') { paywall(); return; }
       S.localError = {code: e.code || 'request_failed', detail: e.detail || '', free: e.free, at: Date.now()};
       renderJob(); renderPending();             // on the Edit step the bar is where it shows (localErrLine)
     }
@@ -1933,6 +1934,10 @@
   // pairing, downloads, saving edits and sending go through GarlicSaves: without a sign-in the page asks for one first,
   // unless the player's own jailbroken PS5 does the whole flow (state.ownPs5.alone, 1.56.0)
   const mustSignIn = st => !!(!st?.localEdit && st?.garlic && !st.garlic.signedIn && !st.ownPs5?.alone);
+  // ACESSO AO APP: a conta do site sem o acesso comprado nao baixa nem edita save (o servidor recusa
+  // do mesmo jeito). Admin entra em tudo; a conta local deste computador nao passa por esta trava.
+  const appAllowed = () => !S.me || !S.me.email || S.me.role === 'admin' || S.me.app !== false;
+  const paywall = () => { if (window.vampPaywall) window.vampPaywall(); };
 
   // views outside the steps, opened from the masthead, the footer or a Help link; the steps stay as they are under them
   const SIDE = ['credits', 'help', 'usage'];
@@ -30592,6 +30597,7 @@
       return;
     }
     if (a === 'download') {
+      if (!appAllowed()) { paywall(); return; }        // sem o acesso ao app: a tela de comprar, na hora
       // 1.60.0 (nostory-160): edits saved and not sent: a player who deleted the PS5's save sends them, never downloads
       if (S.state?.hasSession && S.state.readyToUpload && !S.state.localEdit
         && !confirm(T('Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?'))) return;
@@ -32276,6 +32282,7 @@
   poll();
   openHash();
   fetch('/api/auth/me').then(r => r.json()).then(me => {
+    S.me = me || null;
     const ap = $('#admin-pill'); if (ap) ap.hidden = me.role !== 'admin';
   }).catch(() => {});
 })();

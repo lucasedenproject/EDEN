@@ -52,6 +52,7 @@ def _ficha(d):
         'photo': who.get('photo') or '',
         'clan': who.get('clan') or '',
         'owns': bool(d.get('owns')),
+        'app': bool(d.get('app_access')),      # o acesso ao Vamp Editor comprado no site
     }
 
 
