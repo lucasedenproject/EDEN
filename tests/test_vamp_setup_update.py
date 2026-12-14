@@ -89,9 +89,10 @@ class SetupUpdate(unittest.TestCase):
         v = updater.run_staged_setup(u.dir, u.layout, popen=lambda cmd, **kw: ran.append((cmd, kw)))
         self.assertEqual(v, NEW)
         cmd = ran[0][0]
-        self.assertEqual(cmd[0], str(staged))
-        self.assertIn('/SILENT', cmd)
-        self.assertIn('/CLOSEAPPLICATIONS', cmd)
+        line = cmd if isinstance(cmd, str) else ' '.join(cmd)     # Windows: cmd.exe runs the installer, then starts Vamp
+        self.assertIn(str(staged), line)
+        self.assertIn('/SILENT', line)
+        self.assertIn('/CLOSEAPPLICATIONS', line)
         self.assertEqual(json.loads((u.dir / 'state.json').read_text())['setupTo'], NEW)
 
     def test_changed_download_is_refused(self):
