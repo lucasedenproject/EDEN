@@ -274,6 +274,14 @@
   .mast-row.mast-card { border-radius: 14px; }
 }
 
+/* No celular o app escondia as pastilhas extras do status e jogava os botoes para o canto.
+   Dentro do card isso nao vale: o PS5 e o GarlicSaves ficam os dois a vista, na linha. */
+@media (max-width: 600px) {
+  .mast-row.mast-card .mast-actions .status { flex-wrap: wrap; }
+  .mast-row.mast-card .mast-actions .status .pill { display: inline-flex; }
+  .mast-row.mast-card .mast-actions .mast-pill { position: static; top: auto; inset-inline-end: auto; }
+}
+
 /* ================================================================ footer: Vamp and the site */
 .foot-brand { display: flex; align-items: center; gap: var(--sg-space-3); flex-wrap: wrap; }
 .foot-brand img { display: block; height: 22px; width: auto; }
