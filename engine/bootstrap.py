@@ -18,7 +18,8 @@ one is. Starts are serialised by <data>/update/install.lock.
 Before the first move a journal is written to <data>/update/journal.json (synced to disk). The new version is then
 started as a child of this process, which waits until its server answers /api/state with the new version
 (HEALTH_TIMEOUT). Then the old version is kept as the backup (Windows and macOS: SaveGarage/.update/previous; Linux:
-.<name>.previous next to the folder) and this process waits for the child and ends with it. If the child exits first or
+.<name>.previous next to the folder) and this process ends: on Windows at once (the open window reconnects to the new
+one), elsewhere waiting for the child and ending with it. If the child exits first or
 doesn't answer in time, everything is moved back and the old version starts in this process; that version is not tried
 again. A start that finds a journal (a power cut or a closed window during the install) puts the old version back the
 same way, unless another Save Garage still runs from the new files, and starts again; putting back is safe to repeat. An
@@ -645,6 +646,9 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
     when it exited because something else took the web UI's port meanwhile."""
     env = dict(os.environ)
     env[updater.TRIAL_ENV] = version
+    # A janela que ja esta aberta aponta para este mesmo endereco e volta sozinha quando o novo
+    # servidor responde: o novo NAO pode abrir outra (eram dois icones do Vamp na barra, 14 Dec 2026).
+    env.setdefault('SAVEGARAGE_NO_BROWSER', '1')
     host, port = address()
     # the new version keeps this start's stdin, stdout and stderr (its words in the same Terminal, a desktop app's
     # lifeline), each one checked first: a closed or dead one is os.devnull, never one it can't start with (macstdio-160)
@@ -680,6 +684,19 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
     except KeyboardInterrupt:
         stop(p)
         return None, 'interrupted'
+
+
+def hand_over(p):
+    """After an install: the new version serves and this one is only in the way. On Windows (the desktop app) this
+    process ends at once, so no update leaves another Vamp in the Task Manager: 14 Dec 2026, each update left the old
+    one waiting for the new one to end, and the copies piled up while the app opened again. A start that owns a
+    lifeline (the macOS app's pipe) still waits, because the child ends when that pipe closes."""
+    if os.name == 'nt' and os.environ.get('SAVEGARAGE_LIFELINE') != 'stdin':
+        time.sleep(1.5)                     # it answered /api/state already; this only catches a child that dies at once
+        rc = p.poll()
+        _flush()
+        os._exit(rc if rc and rc > 0 else 0)
+    wait_and_exit(p)
 
 
 def wait_and_exit(p):
@@ -783,7 +800,7 @@ def _install(layout, upd, st, lock):
         lock.release()
     except Exception:
         pass
-    wait_and_exit(child)
+    hand_over(child)
 
 
 def _recover(layout, upd):
