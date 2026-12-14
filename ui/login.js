@@ -57,8 +57,6 @@
     show('No site: ' + url.replace('https://', ''), true);
   }
 
-  $('buy').addEventListener('click', () => openSite('/courses'));
-
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     clear();
@@ -78,6 +76,9 @@
       go.disabled = false; go.textContent = label;
     }
   });
+
+  const buy = $('buy');
+  if (buy) buy.addEventListener('click', () => openSite('/courses'));
 
   paint();
   fetch('/api/auth/site-screen', { cache: 'no-store' })
