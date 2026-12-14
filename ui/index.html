@@ -47,6 +47,7 @@
   <script defer src="outfitshare.js"></script>
   <script defer src="quality3d.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="mast-community.js"></script>
 </head>
 <body>
   <!-- sprite:start (icons from icons.svg: Lucide, ISC, see icons-LICENSE.txt; gun, ammo, wardrobe/gear icons and the road signs drawn for Vamp; the D-pad presses are Lucide's arrows with a heavier stroke, never mirrored) -->
@@ -169,42 +170,35 @@
           <p class="mast-title">Comunidade</p>
         </div>
         <div class="mast-actions">
+          <div class="mast-socials" id="mast-socials" hidden></div>
           <div class="status" id="status" aria-live="polite"></div>
           <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
         </div>
       </div>
       <div class="mast-tabs">
         <button class="mast-tab" id="community-tab" type="button" aria-expanded="false" aria-controls="community-panel">Comunidade<svg class="icon mast-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
-        <a class="mast-srv" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener" title="GTA 6 no Discord" aria-label="Abrir o servidor GTA 6 no Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></a>
-        <a class="mast-srv" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener" title="Warzone no Discord" aria-label="Abrir o servidor Warzone no Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></a>
+        <a class="mast-srv" data-srv="gta6" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener" title="GTA 6 no Discord" aria-label="Abrir o servidor GTA 6 no Discord"><img class="srv-img" alt="" width="28" height="28" hidden decoding="async"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg><span class="srv-dot" hidden></span></a>
+        <a class="mast-srv" data-srv="warzone" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener" title="Warzone no Discord" aria-label="Abrir o servidor Warzone no Discord"><img class="srv-img" alt="" width="28" height="28" hidden decoding="async"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg><span class="srv-dot" hidden></span></a>
       </div>
       <div class="mast-panel" id="community-panel" hidden>
         <p class="mast-lead">Entra, faz amigos e joga em call com a galera. <b>É de graça.</b></p>
         <div class="srv-grid">
-          <a class="srv-row" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener">
-            <span class="srv-ico"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></span>
-            <span class="srv-txt"><span class="srv-name">GTA 6</span><span class="srv-desc">Servidor da comunidade</span></span>
-            <svg class="icon srv-chev" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-          </a>
-          <a class="srv-row" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener">
-            <span class="srv-ico"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></span>
-            <span class="srv-txt"><span class="srv-name">Warzone</span><span class="srv-desc">Servidor da comunidade</span></span>
-            <svg class="icon srv-chev" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-          </a>
+          <a class="srv-row" data-srv-row="gta6" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener"><span class="srv-ico"><img class="srv-ico-img" alt="" width="48" height="48" hidden decoding="async"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></span><span class="srv-txt"><span class="srv-name">GTA 6</span><span class="srv-num">Comunidade no Discord</span></span><svg class="icon srv-chev" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a class="srv-row" data-srv-row="warzone" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener"><span class="srv-ico"><img class="srv-ico-img" alt="" width="48" height="48" hidden decoding="async"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg></span><span class="srv-txt"><span class="srv-name">Warzone</span><span class="srv-num">Comunidade no Discord</span></span><svg class="icon srv-chev" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
         </div>
         <div class="crew-card">
           <div class="crew-top">
-            <img class="crew-logo" src="art/crew.jpg" alt="Emblema do comando DEVAXITION" width="80" height="80" decoding="async">
+            <img class="crew-logo" id="crew-logo" src="art/crew.jpg" alt="Emblema do comando DEVAXITION" width="80" height="80" decoding="async">
             <div class="crew-txt">
               <p class="crew-kicker">Comando oficial</p>
-              <p class="crew-name">DEVAXITION</p>
-              <p class="crew-motto">TODOS CAIRÃO PERANTE DEVA CREW</p>
+              <p class="crew-name" id="crew-name">DEVAXITION</p>
+              <p class="crew-motto" id="crew-motto">TODOS CAIRÃO PERANTE DEVA CREW</p>
             </div>
             <span class="crew-free">Grátis</span>
           </div>
           <div class="crew-btns">
-            <a class="crew-join" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>Entrar no comando</a>
-            <a class="crew-hier" href="https://socialclub.rockstargames.com/crew/devaxition/hierarchy" target="_blank" rel="noopener">Hierarquia<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            <a class="crew-join" id="crew-join" href="https://discord.gg/3FK99QMQMj" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>Entrar no comando</a>
+            <a class="crew-hier" id="crew-hier" href="https://socialclub.rockstargames.com/crew/devaxition/hierarchy" target="_blank" rel="noopener">Hierarquia<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           </div>
         </div>
         <p class="mast-gh">Conta e app</p>
