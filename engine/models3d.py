@@ -181,7 +181,7 @@ def page_csp(html, cfg):
     # e sem os numeros, mesmo com o site no ar.
     connect, img = (["'self'", 'blob:', 'https://discord.com', 'https://vampshop.base44.app', 'https://base44.app'],
                     ["'self'", 'data:', 'blob:', 'https://cdn.discordapp.com', 'https://www.google.com',
-                     'https://base44.app', 'https://*.base44.app'])
+                     'https://base44.app', 'https://*.base44.app', 'https://*.r2.dev'])
     o = origin_of(settings(cfg)['assetsBase'])
     if o:
         connect.append(o)
