@@ -176,6 +176,17 @@
           <div class="mast-socials" id="mast-socials" hidden></div>
           <div class="status" id="status" aria-live="polite"></div>
           <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
+          <button class="mast-account" id="vamp-account" type="button" aria-haspopup="dialog" title="Entrar com a conta do site" aria-label="Entrar com a conta do site">
+            <img class="mast-account-img" id="vamp-account-img" alt="" width="28" height="28" hidden decoding="async">
+            <span class="mast-account-ini" id="vamp-account-ini" aria-hidden="true">?</span>
+          </button>
+<div class="mast-tools">
+          <button class="mast-tool" id="find-pill" type="button" title="Buscar" aria-label="Buscar" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+          <button class="mast-tool" id="settings-pill" type="button" title="Ajustes" aria-label="Ajustes" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg></button>
+          <a class="mast-tool" id="admin-pill" href="/admin.html" title="Painel administrativo" aria-label="Painel administrativo" hidden><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></a>
+          <button class="mast-tool" id="logout-pill" type="button" data-act="vamp-logout" title="Sair da conta Vamp" aria-label="Sair da conta Vamp"><svg class="icon" aria-hidden="true"><use href="#i-log-out"/></svg></button>
+          <button class="mast-tool" id="disconnect-pill" type="button" data-act="signout" title="Desconectar esta conta do GarlicSaves" aria-label="Desconectar esta conta do GarlicSaves" hidden><svg class="icon" aria-hidden="true"><use href="#i-sign-in"/></svg></button>
+        </div>
         </div>
       </div>
       <div class="mast-tabs">
@@ -204,14 +215,7 @@
             <a class="crew-hier" id="crew-hier" href="https://socialclub.rockstargames.com/crew/devaxition/hierarchy" target="_blank" rel="noopener">Hierarquia<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           </div>
         </div>
-        <p class="mast-gh">Conta e app</p>
-        <div class="mast-tools">
-          <button class="mast-tool" id="find-pill" type="button" title="Buscar" aria-label="Buscar" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
-          <button class="mast-tool" id="settings-pill" type="button" title="Ajustes" aria-label="Ajustes" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-cog"/></svg></button>
-          <a class="mast-tool" id="admin-pill" href="/admin.html" title="Painel administrativo" aria-label="Painel administrativo" hidden><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></a>
-          <button class="mast-tool" id="logout-pill" type="button" data-act="vamp-logout" title="Sair da conta Vamp" aria-label="Sair da conta Vamp"><svg class="icon" aria-hidden="true"><use href="#i-log-out"/></svg></button>
-          <button class="mast-tool" id="disconnect-pill" type="button" data-act="signout" title="Desconectar esta conta do GarlicSaves" aria-label="Desconectar esta conta do GarlicSaves" hidden><svg class="icon" aria-hidden="true"><use href="#i-sign-in"/></svg></button>
-        </div>
+        
       </div>
     </div>
     <nav class="route" id="route" aria-label="Steps"><ol class="steps"></ol><span class="sun" aria-hidden="true"></span></nav>
@@ -263,6 +267,25 @@
       </button>
     </div>
     <div class="dialog-actions"><button class="btn" type="button" id="settings-close">Fechar</button></div>
+  </div>
+</dialog>
+<dialog class="dialog" id="vamp-login" aria-labelledby="vamp-login-title">
+  <div class="dialog-box">
+    <h2 id="vamp-login-title" tabindex="-1">Conta do site</h2>
+    <p class="cv-lead">Entre com o mesmo e-mail e a mesma senha do site. É por aqui que o app mostra a sua foto de perfil e sabe o que você já tem.</p>
+    <form class="vamp-login-form" id="vamp-login-form">
+      <label class="st-row"><span class="st-txt"><span class="st-name">E-mail</span><span class="st-desc">O mesmo do site</span></span>
+        <input type="email" id="vamp-login-email" autocomplete="username" spellcheck="false" required></label>
+      <label class="st-row"><span class="st-txt"><span class="st-name">Senha</span><span class="st-desc">A mesma do site</span></span>
+        <input type="password" id="vamp-login-pass" autocomplete="current-password" required></label>
+      <p class="vamp-login-msg" id="vamp-login-msg" role="status"></p>
+      <div class="dialog-actions"><button class="btn" type="button" id="vamp-login-cancel">Fechar</button><button class="btn primary" type="submit" id="vamp-login-go">Entrar</button></div>
+    </form>
+    <div class="vamp-login-who" id="vamp-login-who" hidden>
+      <img class="vamp-login-photo" id="vamp-login-photo" alt="" width="64" height="64" decoding="async">
+      <div class="vamp-login-id"><p class="vamp-login-name" id="vamp-login-name"></p><p class="vamp-login-mail" id="vamp-login-mail"></p></div>
+      <div class="dialog-actions"><button class="btn" type="button" id="vamp-login-out">Sair da conta do site</button><button class="btn primary" type="button" id="vamp-login-ok">Fechar</button></div>
+    </div>
   </div>
 </dialog>
 <script src="header-settings.js" defer></script>

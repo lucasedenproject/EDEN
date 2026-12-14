@@ -86,3 +86,41 @@ html { background: #000; }
 /* O texto que era branco em cima do degrado: agora o fundo e branco, entao o texto e preto
    (senao o numero ficava invisivel). */
 .tp-level input:checked + span { color: #000; }
+
+/* ==========================================================================
+   CONTA DO SITE NO TOPO + JANELA DE ENTRADA
+   As ferramentas (buscar, ajustes, sair) saem de dentro do painel da comunidade e
+   passam a morar na linha do topo, ao lado das redes, como no site.
+   ========================================================================== */
+.mast-actions .mast-tools { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; }
+.mast-actions .mast-gh { display: none; }
+
+.mast-account {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: none;
+  border-radius: 999px; overflow: hidden; cursor: pointer; line-height: 1;
+  border: 1px solid rgb(255 255 255 / .24); background: rgb(7 7 7 / .55); color: #fff;
+  font-size: 11px; font-weight: 700;
+}
+.mast-account:hover { border-color: #fff; }
+.mast-account.is-in { border-color: #fff; }
+.mast-account-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mast-account-img[hidden] { display: none; }
+.mast-account-ini { display: grid; place-items: center; width: 100%; height: 100%; }
+.mast-account-ini[hidden] { display: none; }
+
+.vamp-login-form { display: grid; gap: 8px; }
+.vamp-login-form .st-row { display: grid; grid-template-columns: 1fr minmax(140px, 220px); align-items: center; gap: 10px; }
+.vamp-login-form input {
+  width: 100%; padding: 8px 10px; font: inherit; color: #fff;
+  background: #0b0b0b; border: 1px solid rgb(255 255 255 / .22); border-radius: 10px;
+}
+.vamp-login-form input:focus { outline: none; border-color: #fff; }
+.vamp-login-msg { min-height: 1em; margin: 0; font-size: .8rem; color: rgb(255 255 255 / .70); }
+.vamp-login-msg.is-bad { color: #ffb4b4; }
+
+.vamp-login-who { display: grid; gap: 12px; justify-items: start; }
+.vamp-login-who[hidden] { display: none; }
+.vamp-login-photo { width: 64px; height: 64px; border-radius: 999px; object-fit: cover; border: 1px solid rgb(255 255 255 / .24); }
+.vamp-login-photo[hidden] { display: none; }
+.vamp-login-name { margin: 0; font-weight: 700; color: #fff; }
+.vamp-login-mail { margin: 2px 0 0; font-size: .82rem; color: rgb(255 255 255 / .60); }

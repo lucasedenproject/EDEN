@@ -179,7 +179,7 @@ def page_csp(html, cfg):
     # (connect) e mostra a foto de cada servidor do Discord, o emblema do comando e a LivePix, que ficam em
     # cdn.discordapp.com, base44.app e no favicon do Google (img). Sem estas linhas o topo ficava sem as fotos
     # e sem os numeros, mesmo com o site no ar.
-    connect, img = (["'self'", 'blob:', 'https://discord.com', 'https://vampshop.base44.app'],
+    connect, img = (["'self'", 'blob:', 'https://discord.com', 'https://vampshop.base44.app', 'https://base44.app'],
                     ["'self'", 'data:', 'blob:', 'https://cdn.discordapp.com', 'https://www.google.com',
                      'https://base44.app', 'https://*.base44.app'])
     o = origin_of(settings(cfg)['assetsBase'])

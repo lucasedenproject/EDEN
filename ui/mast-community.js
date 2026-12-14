@@ -41,8 +41,9 @@
     if (!list || !list.length) { box.hidden = true; return; }
     box.innerHTML = list.map(function (s) {
       var label = esc(s.name || 'Rede');
-      var face = s.icon
-        ? '<img src="' + esc(s.icon) + '" alt="" width="17" height="17" loading="lazy" decoding="async">'
+      var src = /livepix/i.test(label) ? 'art/livepix.png' : s.icon;   // a LivePix vem junto do app: o PNG nunca falta
+      var face = src
+        ? '<img src="' + esc(src) + '" alt="" width="17" height="17" loading="lazy" decoding="async">'
         : '<span class="mast-net-txt">' + label + '</span>';
       return '<a class="mast-net" href="' + esc(s.url) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '">' + face + '</a>';
     }).join('');
@@ -117,7 +118,98 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel(false); });
   }
 
-  function start() { wire(); load(); }
+  // ---- CONTA DO SITE: o mesmo e-mail e a mesma senha do site ---------------
+  // O login e o da plataforma do site (a mesma conta que a pessoa ja usa la); com o token,
+  // a funcao appSession devolve o nome, o @ e a foto de perfil que ela tem no site.
+  var LOGIN = 'https://base44.app/api/apps/6a65b5cee2bb91738348e4ee/auth/login';
+  var SESSION = 'https://vampshop.base44.app/functions/appSession';
+  var AKEY = 'vamp:account:v1';
+
+  function account() { try { return JSON.parse(window.localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
+  function setAccount(v) {
+    try { v ? window.localStorage.setItem(AKEY, JSON.stringify(v)) : window.localStorage.removeItem(AKEY); } catch (e) { /* modo privado */ }
+  }
+
+  function paintAccount() {
+    var a = account(), btn = byId('vamp-account'), img = byId('vamp-account-img'), ini = byId('vamp-account-ini');
+    if (!btn) return;
+    btn.classList.toggle('is-in', !!a);
+    btn.title = a ? (a.name || a.email || 'Conta do site') : 'Entrar com a conta do site';
+    btn.setAttribute('aria-label', btn.title);
+    if (a && a.photo) { img.src = a.photo; img.hidden = false; ini.hidden = true; }
+    else {
+      img.hidden = true; ini.hidden = false;
+      ini.textContent = a && (a.name || a.email) ? String(a.name || a.email).trim().charAt(0).toUpperCase() : '?';
+    }
+  }
+
+  function showLogin() {
+    var d = byId('vamp-login'); if (!d) return;
+    var a = account(), form = byId('vamp-login-form'), who = byId('vamp-login-who');
+    form.hidden = !!a; who.hidden = !a;
+    if (a) {
+      byId('vamp-login-name').textContent = a.name || a.username || 'Conta do site';
+      byId('vamp-login-mail').textContent = a.email || '';
+      var ph = byId('vamp-login-photo');
+      if (a.photo) { ph.src = a.photo; ph.hidden = false; } else { ph.hidden = true; }
+    } else {
+      var msg = byId('vamp-login-msg'); if (msg) { msg.textContent = ''; msg.className = 'vamp-login-msg'; }
+      var f = byId('vamp-login-email'); if (f) f.focus();
+    }
+    if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.hidden = false;
+  }
+  function hideLogin() {
+    var d = byId('vamp-login'); if (!d) return;
+    if (typeof d.close === 'function') { if (d.open) d.close(); } else d.hidden = true;
+  }
+
+  function signIn(email, pass) {
+    var msg = byId('vamp-login-msg'), go = byId('vamp-login-go');
+    if (go) { go.disabled = true; go.textContent = 'Entrando...'; }
+    if (msg) { msg.textContent = ''; msg.className = 'vamp-login-msg'; }
+    window.fetch(LOGIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pass }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.access_token) throw new Error(res.j.message || 'E-mail ou senha incorretos.');
+        var token = res.j.access_token, u = res.j.user || {};
+        var acc = { email: u.email || email, name: u.full_name || '', photo: '', username: '', token: token };
+        return window.fetch(SESSION, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.user) {
+              acc.name = d.user.name || acc.name;
+              acc.username = d.user.username || '';
+              acc.photo = d.user.photo || '';
+            }
+            setAccount(acc); paintAccount(); hideLogin();
+          });
+      })
+      .catch(function (e) {
+        if (msg) { msg.textContent = (e && e.message) || 'Nao deu para entrar agora.'; msg.className = 'vamp-login-msg is-bad'; }
+      })
+      .then(function () { if (go) { go.disabled = false; go.textContent = 'Entrar'; } });
+  }
+
+  function wireAccount() {
+    var btn = byId('vamp-account');
+    if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); showLogin(); });
+    var form = byId('vamp-login-form');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = (byId('vamp-login-email') || {}).value || '', pass = (byId('vamp-login-pass') || {}).value || '';
+      if (!email || !pass) return;
+      signIn(email.trim(), pass);
+    });
+    ['vamp-login-cancel', 'vamp-login-ok'].forEach(function (id) {
+      var b = byId(id); if (b) b.addEventListener('click', function (e) { e.preventDefault(); hideLogin(); });
+    });
+    var out = byId('vamp-login-out');
+    if (out) out.addEventListener('click', function (e) {
+      e.preventDefault(); setAccount(null); paintAccount(); hideLogin();
+    });
+  }
+
+  function start() { wire(); wireAccount(); paintAccount(); load(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 
