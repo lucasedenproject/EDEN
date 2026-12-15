@@ -5736,7 +5736,10 @@ def key_wait():
 def oracle_env():
     """The transfer code's environment for its key wait (vendor/poc/dt_ppr_client.py oracle_wait): set only while
     waiting in GarlicSaves' queue, so the send-back's transfer code, which the PS5 drives, waits as before."""
-    return {'DT_ORACLE_WAIT': str(int(key_wait()))} if G.holds() else {}
+    env = {'DT_HOST_NAME': siteaccount.brand()}     # o nome do app no site: e ele que o PS5 mostra
+    if G.holds():
+        env['DT_ORACLE_WAIT'] = str(int(key_wait()))
+    return env
 # ... and when GarlicSaves rate limited a key request: until its Retry-After is over (60 s when it gave none), at most 75 s
 KEY_LIMIT_WAIT, KEY_LIMIT_MAX = garlic.RATE_WINDOW, 75
 # A key request GarlicSaves refused ends the download with the code for its reason. A refused invalid request has none:
@@ -8318,7 +8321,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     env = {'DT_METADATA': str(up / 'generated-metadata.db'), 'DT_ASSETS': str(assets), 'DT_MANIFEST': str(up / 'generated-upload-manifest.json'),
            'DT_UPLOAD_KIND': 'save', 'DT_LOG': str(up / 'dt-source.log'), 'DT_PAIRING_PREFIX': str(prefix_path()), 'DT_EXPECTED_HOST_ID': c['hostId'],
            'DT_AUTO_POWER': '1', 'DT_PORT': str(DT_PORTS['command']), 'DT_DATA_PORT': str(DT_PORTS['data']),
-           'DT_DISCOVERY_PORT': str(DT_PORTS['discovery']), "DT_HOST_NAME": "Save Garage",
+           'DT_DISCOVERY_PORT': str(DT_PORTS['discovery']), "DT_HOST_NAME": siteaccount.brand(),
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
     if sys.platform.startswith('linux'):    # linuxsend-160: the PS5 the search listener's report is about (no answer to it)
         env['DT_CONSOLE_HOST'] = c['host']

@@ -200,3 +200,9 @@ body::before { transform: translate3d(var(--vamp-px, 0px), var(--vamp-py, 0px), 
 
 /* the original app's VIP and donation prompts do not belong to Vamp */
 .vip-pick, [data-act="vip"], #vip-pill, #support-pill, .support-link { display: none !important; }
+
+/* ---------------------------------------------------------------- the Done screen: "Your save is back on the PS5"
+   O tema e preto e branco: o circulo verde com brilho e o "Done" verde eram as cores antigas. */
+.st3-success .st3-ok-mark { border-color: #fff; background: #fff; color: #000; box-shadow: none; }
+.st3-success .st3-ok-mark .icon { color: #000; }
+.st3-success .chip { color: #fff; }

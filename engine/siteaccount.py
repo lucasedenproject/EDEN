@@ -12,6 +12,7 @@ verdade continua sendo a do site.
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 
@@ -23,14 +24,14 @@ class SiteDown(Exception):
     """O site nao respondeu (sem internet, fora do ar, ou demorou demais)."""
 
 
-def _call(path, payload=None, token=None):
+def _call(path, payload=None, token=None, timeout=TIMEOUT):
     data = None if payload is None else json.dumps(payload).encode('utf-8')
     headers = {'Content-Type': 'application/json', 'Accept': 'application/json'}
     if token:
         headers['Authorization'] = 'Bearer ' + token
     req = urllib.request.Request(SITE + path, data=data, method='POST' if data else 'GET', headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.getcode(), json.loads(r.read().decode('utf-8') or '{}')
     except urllib.error.HTTPError as e:
         try:
@@ -133,3 +134,30 @@ def app_login(code):
     if status in (401, 403, 429):
         return None, (err or 'bad_login')
     raise SiteDown(str(err or status))
+
+
+# O NOME DO APP NO SITE (Central -> App do save): e ele que o PS5 mostra na Transferencia de
+# Dados quando o save volta para o console. Guardado por uma hora; sem resposta, vale o ultimo
+# nome conhecido (ou "VAMP"), e nada aqui espera mais que alguns segundos.
+_BRAND = {'name': '', 'at': 0.0}
+
+
+def _printable(name):
+    """O console aceita de 1 a 32 caracteres ASCII imprimiveis: o resto sai aqui."""
+    clean = ''.join(ch for ch in str(name or '') if 32 <= ord(ch) < 127).strip()
+    return clean[:32]
+
+
+def brand(default='VAMP'):
+    """O nome do app gravado no site, ou o ultimo conhecido, ou o padrao."""
+    now = time.time()
+    if _BRAND['name'] and now - _BRAND['at'] < 3600:
+        return _BRAND['name']
+    try:
+        code, d = _call('/functions/appBrand', timeout=3)
+    except SiteDown:
+        return _BRAND['name'] or default
+    name = _printable((d or {}).get('name')) if code == 200 and isinstance(d, dict) else ''
+    if name:
+        _BRAND.update(name=name, at=now)
+    return _BRAND['name'] or default

@@ -24,7 +24,13 @@ from poc.dt_psk_client import recv_exact, recv_record
 
 
 HOST_ID = b"020000000001"
-HOST_NAME = b"Save Garage Pairing"
+def _display_name():
+    """O nome que o PS5 mostra na Transferencia de Dados: o nome do app no site (DT_HOST_NAME)."""
+    raw = ''.join(ch for ch in os.environ.get("DT_HOST_NAME", "VAMP") if 32 <= ord(ch) < 127).strip()
+    return (raw[:23] or "VAMP") + " Pairing"
+
+
+HOST_NAME = _display_name().encode("ascii")
 PREFIX_SIZE = 32
 POWER_BODY_SIZE = 88
 # Save Garage (GitHub #253): with the "keyRetry" option, a PS5 that gives up while its transfer keys are slow (GarlicSaves'
