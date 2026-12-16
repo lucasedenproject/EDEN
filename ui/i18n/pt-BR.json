@@ -10261,9 +10261,7 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "O PS5 pediu as configurações do console depois que os arquivos do save passaram, porque Configurações do console está marcado em Transferência de dados. O Save Garage nunca envia configurações do console, então interrompeu a transferência ali e não enviou nenhuma.",
 "On the PS5, untick Console Settings.": "No PS5, desmarque Configurações do console.",
 "Tick only User data, then send again.": "Marque só Dados do usuário e envie de novo.",
-<<<<<<< ui/i18n/pt-BR.json
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Se não estiverem, desmarque Configurações do console no PS5, marque só Dados do usuário e envie de novo."
-,
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Se não estiverem, desmarque Configurações do console no PS5, marque só Dados do usuário e envie de novo.",
 "Next car": "Pr\u00f3ximo carro",
 "Your PS5": "Seu PS5",
 "Not taken": "N\u00e3o removido",
@@ -10359,8 +10357,7 @@
 "First, Vamp gets your save ready to send.": "Primeiro, o Vamp prepara seu save para enviar.",
 "Vamp restarts by itself once it is ready.": "O Vamp reinicia sozinho quando estiver pronto.",
 "Close Vamp, open it again, then try again.": "Feche o Vamp, abra de novo e tente outra vez.",
-"If it still happens, Vamp needs an update.": "Se ainda acontecer, o Vamp precisa de atualiza\u00e7\u00e3o."
-,
+"If it still happens, Vamp needs an update.": "Se ainda acontecer, o Vamp precisa de atualiza\u00e7\u00e3o.",
 "Apply to {0} car": "Aplicar a {0} carro",
 "All {0} positions": "As {0} posi\u00e7\u00f5es",
 "Changed on {0} car": "Alterado em {0} carro",
@@ -10426,8 +10423,7 @@
 "No marker yet. Click or tap the map, or pick a named spot.": "Nenhum marcador ainda. Clique no mapa ou escolha um lugar.",
 "Vamp signs out of GarlicSaves as soon as the task is done.": "O Vamp sai do GarlicSaves assim que a tarefa termina.",
 "Close any other save-transfer tool or another copy of Vamp.": "Feche outras ferramentas de transfer\u00eancia ou outra c\u00f3pia do Vamp.",
-"Put the typed name or {0}-digit hash on as it is": "Coloque o nome digitado ou o hash de {0} d\u00edgitos como est\u00e1"
-,
+"Put the typed name or {0}-digit hash on as it is": "Coloque o nome digitado ou o hash de {0} d\u00edgitos como est\u00e1",
 "Downloaded and checked. It installs when Vamp starts again.": "Baixado e conferido. Instala quando o Vamp abrir de novo.",
 "From 10.14 on, Vamp needs no administrator rights for this.": "A partir do 10.14, o Vamp n\u00e3o precisa de administrador para isso.",
 "Vamp marked some of these done without the tick on the map.": "O Vamp marcou alguns destes como feitos sem o visto no mapa.",
@@ -10544,8 +10540,7 @@
 "On Linux, ports below {0} need permission. Allow them while you use Vamp, and set them back afterwards:": "No Linux, portas abaixo de {0} pedem permiss\u00e3o. Libere enquanto usa o Vamp e volte depois:",
 "Press Fix the BuckMe limit. It takes those boxes out of the bank. The money in your bank stays as it is.": "Aperte Corrigir o limite do BuckMe. Tira essas caixas do banco. O dinheiro no banco fica igual.",
 "Sign in to GarlicSaves first. Vamp needs your sign-in to pair, download, save edits and send saves back.": "Entre no GarlicSaves primeiro. O Vamp precisa do login para parear, baixar, salvar e devolver saves.",
-"This car is in an impound lot, and Vamp takes a tracker out only of a car parked in one of your garages.": "Este carro est\u00e1 no p\u00e1tio de apreens\u00e3o, e o Vamp s\u00f3 tira rastreador de carro na sua garagem."
-,
+"This car is in an impound lot, and Vamp takes a tracker out only of a car parked in one of your garages.": "Este carro est\u00e1 no p\u00e1tio de apreens\u00e3o, e o Vamp s\u00f3 tira rastreador de carro na sua garagem.",
 "From {0} on, Vamp needs no administrator rights for this.": "A partir do {0}, o Vamp n\u00e3o precisa de administrador para isso.",
 "The {0} checklist, collectibles, medals, missed events and trophies.": "A lista de {0}, colecion\u00e1veis, medalhas, eventos perdidos e trof\u00e9us.",
 "The flag has a value no game-written record shows here. Set it back to {0}.": "A marca tem um valor que nenhum registro do jogo mostra aqui. Volte para {0}.",
@@ -10648,10 +10643,7 @@
 "Vamp needs the internet to reach GarlicSaves, the service that unlocks your saves. It got no answer: this computer may be offline, or GarlicSaves may be down. Your saves are safe on this computer.": "O Vamp precisa de internet para chegar ao GarlicSaves, o servi\u00e7o que abre seus saves. N\u00e3o veio resposta: pode estar sem internet ou o servi\u00e7o fora do ar. Seus saves est\u00e3o seguros.",
 "One card item per card found, the way the game holds a card you picked up. Cards you already hold and cards you sold are left as they are. New, and not tested on a PS5 yet: keep a copy of your save.": "Um item por carta encontrada, como o jogo guarda uma carta que voc\u00ea pegou. Cartas que voc\u00ea j\u00e1 tem ou vendeu ficam como est\u00e3o. Novo e sem teste no PS5: guarde uma c\u00f3pia do save.",
 "When GarlicSaves is overloaded, Vamp keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "Quando o GarlicSaves est\u00e1 sobrecarregado, o Vamp guarda seu lugar na fila e segue sozinho, em vez de parar em segundos. Deixe a p\u00e1gina aberta enquanto espera. Cancelar para quando quiser.",
-"The phone lists at most {0} vehicles, and this edit would go past that. Impounded cars, cars in storage and edition cars waiting for delivery count too. Remove a car under Your garages to add another.": "O celular lista no m\u00e1ximo {0} ve\u00edculos e esta edi\u00e7\u00e3o passaria disso. Carros apreendidos, guardados e de edi\u00e7\u00e3o contam tamb\u00e9m. Remova um carro em Suas garagens para adicionar outro."
-}
-=======
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Se não estiverem, desmarque Configurações do console no PS5, marque só Dados do usuário e envie de novo.",
+"The phone lists at most {0} vehicles, and this edit would go past that. Impounded cars, cars in storage and edition cars waiting for delivery count too. Remove a car under Your garages to add another.": "O celular lista no m\u00e1ximo {0} ve\u00edculos e esta edi\u00e7\u00e3o passaria disso. Carros apreendidos, guardados e de edi\u00e7\u00e3o contam tamb\u00e9m. Remova um carro em Suas garagens para adicionar outro.",
 "Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "Peso, músculo, peito, bunda e quadril para Lucia e Jason, e códigos de corpo para compartilhar.",
 "The body sliders and body codes have their own section now.": "Os controles do corpo e os códigos de corpo agora têm uma seção própria.",
 "Paste a body code": "Colar um código de corpo",
@@ -10860,4 +10852,3 @@
 "Vicki now comes with her own skin, so her tattoos carry over, and her hair takes the look’s colour, Light Blonde, instead of coming out black. This is as close to Vicki as the save data allows (not tested on a console yet). To change the hair, pick a colour at the Barber after writing the look, and to take everything off again put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.": "A Vicki agora vem com a pele dela, então as tatuagens dela continuam, e o cabelo pega a cor do visual, Light Blonde, em vez de sair preto. Isto é o mais perto da Vicki que os dados do save permitem (ainda não testado em um console). Para mudar o cabelo, escolha uma cor na Barbearia depois de gravar o visual, e para tirar tudo de novo coloque o visual da própria Lucia de volta. Obrigado à dari.anis por testar isto com a gente e por não desistir.",
 "Try NPC-only clothes (experimental, may not show in game)": "Try NPC-only clothes (experimental, may not show in game)"
 }
->>>>>>> /tmp/tmp.VdrE1dBcPt
