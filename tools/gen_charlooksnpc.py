@@ -37,6 +37,9 @@ WHO IS OFFERED (classify())
     its outfits wear with the brows and lashes of the first outfit that wears it; face and hair only: a model of many
     people has several skin sets and nothing in the data says which skin goes with which face, so the player's own
     body and skin stay.
+  A story character with no hairstyle in its data (bald) is left out, but for those of BALD (1.61.0: Bones, Freddie,
+  Big Mike, Dardan, Jermaine Dukes), whose look keeps the player's own hair and takes the brows and body decals
+  (Bones' tattoos) of its outfit.
   Left out: models charlooksdata.py already offers (the hand-made looks stay as they are), the players themselves.
   1.62.0 (gangpeds): EXTRA models the menu lacks (the PTT Youngin$ gang) come after the menu's and take a face no look
   has, else another 'people' look's (SHARED: no look players may have on changes); HAIR_VARIANTS models also offer
@@ -72,8 +75,6 @@ ONE_FACE = re.compile(r'^(cs|hc|u|ie|css)_')
 # Jason's are his brows only: never his facial hair (1.58.0, beardfix; GitHub #312: his 'Short stubble' 1f9f4954, a
 # 'brows' kit of his own look, went onto three looks whose characters have no beard, stubble on top of the face)
 FILL = {'lucia': {'brows': ['2e50b2e8'], 'lashes': ['5305781b']}, 'jason': {'brows': ['025f155a']}}
-<<<<<<< tools/gen_charlooksnpc.py
-=======
 # 1.61.0 (bones; Discord: "I wanna add bones tats", "Get Bones save"): story characters players asked for whose data
 # has no hairstyle at all (a bald head). bald() makes their look whole: the player's own hair from the look the game
 # gives them (charlooks.OWN_LOOK; Jason's own is a shaved buzz cut, cce8414e, with his colours), the brows their outfit
@@ -179,7 +180,6 @@ OWN_HAIR = {'lucia': ['c3705dc9', 'b9691420', '776b20b8', '72c83830'],
 # The game's data has no name->head map, so the looks are not named Cleo or Meghan; every dancer face is there to pick.
 FACE_VARIANTS = frozenset({'77958696', '778938c0', '9c3db918'})
 STRIPPER = 'hc_stripper_'
->>>>>>> /tmp/tmp.CL2P9QMV7x
 
 
 def joaat(s):
@@ -394,6 +394,25 @@ def _finish(vs, kinds, who, look, many, shop):
     return look, out, kinds
 
 
+def bald(vs, kinds, who, look):
+    """(look, kinds) of a BALD story character made whole (BALD above): the player's own hair, and the brows (when the
+    sets have none) and body decals of its first listed outfit. A model whose data has a hairstyle is left as it is."""
+    import charlooksdata as C
+    listed = [v for v in vs if v.get('listed')]
+    if not listed or any(kinds.get(it['item'], ('',))[0] == 'hair' for v in vs for it in v['items']):
+        return look, kinds
+    look = {g: list(x) for g, x in look.items()}
+    seen = {i for x in look.values() for i, _ in x}
+    has_brows = any(kinds[i][0] == 'brows' for i, _ in look['face'])
+    for it in listed[0]['items']:
+        r = kinds.get(it['item'], ('',))[0]
+        if (r == 'decal' or (r == 'brows' and not has_brows)) and it['item'] not in seen:
+            seen.add(it['item'])
+            look[G.GROUP[r]].append([it['item'], it.get('state') or BASE])
+    look['hair'] = [[k, BASE] for k in OWN_HAIR[who]]
+    return look, {**kinds, **{k: (C.OWN[who][k], BASE) for k in OWN_HAIR[who]}}
+
+
 def head_items(v, kinds):
     return sorted(it['item'] for it in v['items'] if kinds.get(it['item'], ('',))[0] == 'head')
 
@@ -439,7 +458,10 @@ def classify(e, model, vs, own_heads, used_heads, shop, pick=None):
     if mine[0][1] in own_heads:
         return None, 'player', 'the player\'s own head'
     others = {v['id'] for v, _, _, f in hs if f != fit}
-    got = _finish(vs, kinds, who, G._look([v for v in vs if v['id'] not in others], kinds), False, shop)
+    look = G._look([v for v in vs if v['id'] not in others], kinds)
+    if model in BALD:
+        look, kinds = bald(vs, kinds, who, look)
+    got = _finish(vs, kinds, who, look, False, shop)
     if got[0] is None:
         return got
     look, out, kinds = got
@@ -605,17 +627,11 @@ def build(a):
         for i in heads:
             if i not in used:                            # a SHARED look's head stays its first look's
                 used[i] = name
-        filled = {k for ks in FILL[who].values() for k in ks}
+        filled = {k for ks in FILL[who].values() for k in ks} | (set(OWN_HAIR[who]) if model in BALD else set())
         for g in look.values():
             for i, _ in g:
                 if i not in filled:
                     roles[i] = kinds[i][0]
-<<<<<<< tools/gen_charlooksnpc.py
-        row.update(status='offered', who=who, kind=kind, id=pid, name=name, kits={g: len(look[g]) for g in look},
-                   outfit=len(out), filled=[r for r, ks in FILL[who].items() if any(k == ks[0] for k, _ in look['face'])])
-        presets.append({'id': pid, 'model': model or '0x' + e['model'], 'who': who, 'name': name, 'kind': kind,
-                        'outfits': sum(1 for v in vs if v.get('listed')), **look, 'outfit': out})
-=======
         if extra is None:
             row.update(status='offered', who=who, kind=kind, id=pid, name=name, kits={g: len(look[g]) for g in look},
                        outfit=len(out), filled=[r for r, ks in FILL[who].items() if any(k == ks[0] for k, _ in look['face'])]
@@ -630,7 +646,6 @@ def build(a):
         if e['model'] in FACE_VARIANTS and pick is not None and extra is None:
             fbases.append((e, row, vs, pick, p))
         return p
->>>>>>> /tmp/tmp.CL2P9QMV7x
     for e in order:
         h = str(int(e['model'], 16))
         model = names[e['index']]
