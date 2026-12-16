@@ -144,7 +144,7 @@ def data_dir(root, desktop, platform=None):
     else:
         base = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
     # A pasta da marca; a antiga (SaveGarage) continua valendo enquanto a mudanca nao foi feita.
-    new, old = base / 'Vamp', base / 'SaveGarage'
+    new, old = base / 'VampEditor', base / 'SaveGarage'
     return new if new.exists() or not old.exists() else old
 
 
