@@ -1,10 +1,11 @@
-/* Vamp — preto e vidro em todas as telas.
+/* Vamp — o desenho do site em todas as telas, com a foto de fundo no lugar.
    Carregado DEPOIS de todos os outros estilos. Só aparência: nada aqui muda comportamento,
    layout, tamanho de nada nem o que cada tela faz.
 
-   A ideia em uma linha: o app mora no preto absoluto, sem foto atrás; toda superfície é a
-   mesma película branca de 6% com fio de 12% e o brilho de dentro no topo — o vidro do site.
-   Botão principal é pílula branca, o resto é película. Nada de desfoque, nada de relevo. */
+   A ideia em uma linha: a foto continua atrás de tudo; por cima dela, o vidro do site —
+   película branca de 6%, fio de 12%, brilho de dentro no topo e só 2,5px de desfoque.
+   As letras seguem a tipografia do site (condensada em caixa alta nos títulos, limpa no
+   texto) e os botões são pílula: branca no principal, película nos demais. */
 
 :root{
   --vb-black:#000;
@@ -19,8 +20,10 @@
   --vb-pill:999px;
   --vb-lift:inset 0 1px 0 rgb(255 255 255 / .18);
   --vb-shadow:0 24px 60px rgb(0 0 0 / .55);
+  --vb-glass:blur(2.5px) saturate(1.15);
+  --vb-label:.18em;
 
-  /* os tokens dos temas anteriores passam a apontar para o preto e o vidro */
+  /* os tokens dos temas anteriores passam a apontar para o vidro do site */
   --shop-black:#000;
   --shop-film:var(--vb-film);
   --shop-film-2:var(--vb-film-2);
@@ -35,7 +38,7 @@
   --sg-surface-1:var(--vb-film);
   --sg-surface-2:var(--vb-film-2);
   --sg-surface-3:var(--vb-film-3);
-  --sg-surface-sunken:rgb(0 0 0 / .5);
+  --sg-surface-sunken:rgb(0 0 0 / .45);
   --sg-line-1:rgb(255 255 255 / .07);
   --sg-line-2:var(--vb-ring);
   --sg-line-control:var(--vb-ring-hi);
@@ -44,9 +47,18 @@
   --sg-text-3:var(--vb-ink);
 }
 
-/* a foto de fundo sai: preto absoluto em todas as telas */
-html,body{background:#000;}
-body::before{background:#000;opacity:0;}
+/* ------------------------------------------------ a foto continua atrás de tudo
+   O html fica preto (é o que aparece no carregamento) e o body transparente, para a arte
+   do vamp-theme aparecer. O véu escuro só desce o suficiente para o texto ler por cima. */
+html{background:#000;}
+body{background:transparent;}
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .10) 0%, rgb(0 0 0 / .28) 34%, rgb(0 0 0 / .48) 68%, rgb(0 0 0 / .66) 100%),
+    url("art/vamp-bg.webp") center top / cover no-repeat;
+}
 
 /* barras de rolagem finas, no branco do site */
 *{scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .18) transparent;}
@@ -84,23 +96,60 @@ html body .sgpm-choice{
   border:1px solid var(--vb-ring);
   border-radius:var(--vb-radius);
   box-shadow:var(--vb-lift),var(--vb-shadow);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
+  -webkit-backdrop-filter:var(--vb-glass);
+  backdrop-filter:var(--vb-glass);
 }
 
-/* janelas e menus: um pouco mais fechados, para o texto não competir com o fundo */
+/* janelas e menus: um pouco mais fechados, para o texto não competir com a foto */
 html body .modal,
 html body dialog,
 html body [role="dialog"],
 html body .menu,
 html body [role="menu"]{
-  background:rgb(12 12 14 / .96);
+  background:rgb(12 12 14 / .92);
   border:1px solid var(--vb-ring-hi);
   border-radius:var(--vb-radius);
   box-shadow:var(--vb-lift),var(--vb-shadow);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
+  -webkit-backdrop-filter:var(--vb-glass);
+  backdrop-filter:var(--vb-glass);
 }
+
+/* ------------------------------------------------ letras: a tipografia do site
+   Título condensado em caixa alta, texto limpo, etiqueta pequena espaçada. */
+html body h1,
+html body h2,
+html body h3,
+html body .btn,
+html body .step,
+html body .mast-pill{
+  font-family:var(--sg-font-display);
+  font-stretch:72%;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.01em;
+}
+html body h1{letter-spacing:-.005em;line-height:.94;}
+html body h2,
+html body h3{line-height:.98;letter-spacing:.005em;}
+html body .panel > h2,
+html body .page-admin h2,
+html body .brand-sub,
+html body label,
+html body .field > span,
+html body .field-label{
+  font-size:.64rem;
+  letter-spacing:var(--vb-label);
+  text-transform:uppercase;
+  color:var(--vb-ink);
+}
+html body p,
+html body li,
+html body .lead{letter-spacing:-.005em;}
+html body .lead,
+html body #main > .stack > p{color:var(--vb-ink);}
+html body small,
+html body .note{color:var(--vb-ink);}
+html body ::placeholder{color:var(--vb-ink-3);}
 
 /* ------------------------------------------------ topo: pastilhas de vidro, a ativa em branco */
 html body .mast-pill,
@@ -121,8 +170,14 @@ html body .mast-tab.is-open{background:#fff;border-color:#fff;color:#000;}
 html body .mast-pill[aria-current="page"] .icon,
 html body .mast-tab.is-open .icon{color:#000 !important;}
 
-/* ------------------------------------------------ botões: pílula branca no principal */
-html body .btn{border-radius:var(--vb-pill);}
+/* ------------------------------------------------ botões: pílula, texto curto em caixa alta */
+html body .btn{
+  border-radius:var(--vb-pill);
+  font-size:.78rem;
+  letter-spacing:.04em;
+  padding:.62rem 1.1rem;
+  box-shadow:none;
+}
 html body .btn.primary{background:#fff;border-color:#fff;color:#000;box-shadow:none;}
 html body .btn.primary .icon{color:#000;}
 html body .btn:not(.primary):not(.quiet):not(.danger){
@@ -157,7 +212,6 @@ html body textarea{
 html body input:focus,
 html body select:focus,
 html body textarea:focus{outline:none;border-color:var(--vb-ring-hi);box-shadow:0 0 0 1px var(--vb-ring-hi);}
-html body ::placeholder{color:var(--vb-ink-3);}
 
 /* ------------------------------------------------ fitas e chips das telas com estilo próprio */
 html body .wdx-br-chip,
@@ -173,8 +227,6 @@ html body .wdx-seg-b{
   color:#fff;
   box-shadow:none;
 }
-html body .wdx-chip.wdx-is-sel,
-html body .wdx-chip.wdx-is-refused{box-shadow:none;}
 
 /* ------------------------------------------------ a barra de passos do topo */
 html body .steps{background:rgb(0 0 0 / .45);border:1px solid var(--vb-ring);border-radius:var(--vb-pill);}
