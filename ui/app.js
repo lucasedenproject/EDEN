@@ -713,7 +713,7 @@
     file_not_writable: 'The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
     denied: 'This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.'};
   const NOT_SAVED_MAC = [
-    ['In the Finder, choose Go, then Go to Folder.', 'Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.'],
+    ['In the Finder, choose Go, then Go to Folder.', 'Type ~/Library/Application Support and press Return. Then click the Vamp folder once to select it.'],
     ['Choose File, then Get Info.', 'At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.'],
     ['Set your name to Read & Write.', 'If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.']];
   const NOT_SAVED_LINUX = [['Give your user read and write access to Save Garage’s data folder and everything in it.',
@@ -1274,7 +1274,7 @@
   }
   // a path too long for Windows (data_path_missing with error.long): Windows takes 260 characters unless long paths are on
   const PB_PATH_LONG = {why: 'The path of a file Vamp was using is too long for Windows. Windows stops at 260 characters unless long paths are turned on.',
-    steps: [['Choose a shorter data folder.', 'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Vamp again.'],
+    steps: [['Choose a shorter data folder.', 'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\Vamp, then start Vamp again.'],
       ['Or turn on long paths in Windows.', 'Set LongPathsEnabled to 1 in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.'],
       'Try again.']};
   const pbSize = b => b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.floor(b / 1048576)} MB`;
@@ -4324,7 +4324,7 @@
   const FW_MANUAL = 'Add the rules by hand, as shown below.';
   const FW_FAIL = {
     path: ['Vamp’s folder path has a character a Windows Firewall rule can’t hold.',
-      ['Move the Vamp folder to a simple path, such as a folder called SaveGarage in your user folder.', 'Start Vamp from there and choose the button again.']],
+      ['Move the Vamp folder to a simple path, such as a folder called Vamp in your user folder.', 'Start Vamp from there and choose the button again.']],
     powershell: ['Windows PowerShell couldn’t be started on this computer. It may be missing, or blocked by an administrator.', [FW_MANUAL]],
     timeout: ['Windows’ permission prompt was left open, so nothing was changed.',
       [['Choose Allow Vamp through Windows Firewall again.', 'The prompt can open behind other windows. Look for a flashing shield on the taskbar.'], 'When Windows asks, choose Yes.']],
