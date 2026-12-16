@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Traz as correcoes e as novidades do Save Garage original (NotHGM) para o Vamp.
+# Traz as correcoes e as novidades do Vamp original (NotHGM) para o Vamp.
 #
 #   bash scripts/sync-upstream.sh            so mostra o que o original tem de novo (nao muda nada)
 #   bash scripts/sync-upstream.sh --apply    traz tudo ate a ultima versao do original
