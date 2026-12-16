@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Traz as correcoes e as novidades do Vamp original (NotHGM) para o Vamp.
+# Traz as correcoes e as novidades do Save Garage original (NotHGM) para o Vamp.
 #
 #   bash scripts/sync-upstream.sh            so mostra o que o original tem de novo (nao muda nada)
 #   bash scripts/sync-upstream.sh --apply    traz tudo ate a ultima versao do original
@@ -8,6 +8,9 @@
 # passa por uma fusao de tres vias (a versao que o Vamp tem, a versao do original que serviu de
 # base e a versao nova do original). Arquivo que o Vamp nunca mexeu entra inteiro. Arquivo em que
 # os dois mexeram na mesma linha fica com marcador de conflito e o script avisa no fim.
+#
+# No fim de toda atualizacao a marca e trocada sozinha: qualquer texto novo que venha dizendo
+# "Save Garage" chega como "Vamp".
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -59,6 +62,24 @@ done
 
 echo
 echo "Arquivos atualizados:$TOUCHED"
+
+# A MARCA: tudo o que veio do original dizendo "Save Garage" passa a dizer "Vamp".
+python3 - <<'PY'
+import pathlib
+alvos = []
+for pasta in ('ui', 'engine', 'tools'):
+    for ext in ('*.js', '*.json', '*.css', '*.html', '*.py'):
+        alvos += list(pathlib.Path(pasta).rglob(ext))
+n = 0
+for p in alvos:
+    t = p.read_text(encoding='utf-8')
+    if 'Save Garage' not in t and 'Save garage' not in t:
+        continue
+    p.write_text(t.replace('Save Garage', 'Vamp').replace('Save garage', 'Vamp'), encoding='utf-8')
+    n += 1
+print('Marca trocada em ' + str(n) + ' arquivo(s).')
+PY
+
 if [ -n "$CONFLICTED" ]; then
   echo
   echo "PRECISAM DE AJUSTE (os dois lados mexeram no mesmo lugar):$CONFLICTED"
