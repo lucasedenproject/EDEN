@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Character looks (Save Garage 1.57.0, the Wardrobe's Barber & salon part, experimental): put another character's
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Character looks (Vamp 1.57.0, the Wardrobe's Barber & salon part, experimental): put another character's
 face, hair and body (Vicki, Mandy and more) on Lucia, or a man's on Jason, in their look records, and put Lucia's or
 Jason's own look back. Asked for by the owner from two community outfit files of a PS5 mod menu that dress a character
 live in memory (dev_scratch/research/npcreskin/01-decode.md has the decode; the files and their author aren't named in
@@ -169,7 +169,7 @@ THE BARBER'S HAIRSTYLE ROW (1.59.0, jasonlook)
   a1d959d6, 02b84ee7, 334ba74a) has no hairstyle row at all; one
   player's three slots show the game taking the row out itself ('Welcome to Vice City': row and hair a6beb8f3 "Wavy
   Ponytail"; 'Girls' Trip': a187dec1 and no row). The newer working look saves (Vicki full body, Sexyy Red, Valentina,
-  Nicole twice) have none either. Only Save Garage's writes left a row beside other hair: the looks (an NPC's hair, or
+  Nicole twice) have none either. Only Vamp's writes left a row beside other hair: the looks (an NPC's hair, or
   her own story style for the 76 generated looks that wear one) and the story styles of the Barber and Story
   hairstyles (barber.py STORY STYLES AND THE HAIRSTYLE ROW). The hair that "reverts to ponytail" is that row's style
   (a6beb8f3 in the early story), and the piercings are what came back with a hair change in 1.56.0 too (lookrepair.py
@@ -739,7 +739,7 @@ LOOK_PIECES = {
                                   'into the outfit Jason has on, in place of a necklace he wears there. His other '
                                   'clothes stay. Not tested on a PS5 yet.',
                           'rest': 'Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only '
-                                  'he wears, and Save Garage can’t check the game’s drawing data for them, so Jason '
+                                  'he wears, and Vamp can’t check the game’s drawing data for them, so Jason '
                                   'keeps his own clothes. To change those with this look, use Wear it now with this '
                                   'look in the Outfit editor.'},
 }
@@ -753,7 +753,7 @@ RECIPE_PIECES = {
                           'label': 'Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit',
                           'note': 'They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s '
                                   'open shirt from that outfit can’t go on: the game fills in part of its drawing data '
-                                  'while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.'},
+                                  'while it runs, so Vamp can’t build it. Experimental, not tested on a PS5 yet.'},
 }
 PIECE_KITS = frozenset(k for d in list(LOOK_PIECES.values()) + list(RECIPE_PIECES.values()) for k, _ in d['kits'])
 # 1.61.0 (bones; Discord: "I wanna add bones tats", "Get Bones save"): a look whose tattoos are body decals of the
@@ -858,7 +858,7 @@ _CM = {(d['who'], k.partition('/')[2]): d for k, d in getattr(CW, 'COMMUNITY', {
 LEGACY = {key: {k for g in GROUPS for k, _ in d[g] if k not in C.OWN[key[0]]} for key, d in _CM.items()
           if key not in COMMUNITY}
 # 1.60.0 (nikolook): looks written exactly as a recipe confirmed on a console holds them (module docstring, NIKO
-# BELLIC CONFIRMED ON PS5): {(who, id): the recipe's data module}. Its look kits by group, for the rest of Save Garage
+# BELLIC CONFIRMED ON PS5): {(who, id): the recipe's data module}. Its look kits by group, for the rest of Vamp
 # (which look the save holds, what other looks take out, npcdress's look pieces and clothes): every kit of its lists
 # that isn't Jason's own, Niko's outfit as the outfit: cargo trousers 0e88fd75, sneakers c13e6c56, glasses 38c22bfa and
 # the body hair d770593c (bodyhairfull_mr1_000, an outfit piece in the game's data, as for the 29 other looks that
@@ -2468,7 +2468,7 @@ def hashes_out(who, kits, p, groups, worn=False):
 def slot_wearable(who, kit):
     """Whether a piece of a look's outfit is one a saved-outfit slot of the player keeps (1.60.0, npcslot, GitHub #312):
     a catalogue wardrobe item for this character (items.ITEMS layer 4 with its code: the clothes the player buys and
-    owns), one Save Garage can give (not items.OWNER_ONLY). Any other piece is the other character's own (its ped data
+    owns), one Vamp can give (not items.OWNER_ONLY). Any other piece is the other character's own (its ped data
     only: research/npcreskin/01-decode.md "none (NPC-only)"); in a saved outfit such pieces haven't stayed on a player,
     and a PS5 player found the slot empty in the game (1.59.3, Jason's Finalchapter boss and guard outfits). The look
     itself (the swap, and a confirmed look's clothes in the outfit she wears) is a different write and does work."""
@@ -2661,7 +2661,7 @@ def read(b, lazy=False):
 
 def look_tattoos(who, recs):
     """The tattoos a look of another character put on the player (1.60.x, tattooclear; mzoe8466 on Discord, 12 Dec 2026:
-    after an NPC swap Lucia had the look's tattoo and nothing in Save Garage took it off): the kits of the 'tattoo' role
+    after an NPC swap Lucia had the look's tattoo and nothing in Vamp took it off): the kits of the 'tattoo' role
     (ROLES: the looks' own tattoos, none of them a parlour or catalogue tattoo) in the character's look records that
     aren't the character's own (C.OWN), sorted. The Tattoos list and the Remove button never see them (tattoos.read
     lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
@@ -2865,7 +2865,7 @@ def apply(b, choice):
             if bare:
                 log[-1]['noDrawing'] = bare
                 log[-1]['note'] = ('%s: %s went into the outfit %s wears without the game\'s drawing data for %s, because '
-                                   'Save Garage has none for %s. The game may not show %s.' % (
+                                   'Vamp has none for %s. The game may not show %s.' % (
                                        label, ', '.join('0x%s' % k for k in bare), P.NAME[who],
                                        'it' if len(bare) == 1 else 'them', 'that hash' if len(bare) == 1 else 'those hashes',
                                        'it' if len(bare) == 1 else 'them'))
