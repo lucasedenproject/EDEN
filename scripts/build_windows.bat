@@ -3,6 +3,8 @@ rem Builds build_out\dist\SaveGarage\SaveGarage.exe. Needs: pip install -r requi
 cd /d "%~dp0.."
 set ROOT=%CD%
 python -m PyInstaller "%ROOT%\engine\main.py" --name SaveGarage --noconsole --onedir --noconfirm --clean ^
+  --noupx ^
+  --version-file "%ROOT%\scripts\vamp-version.txt" ^
   --icon "%ROOT%\assets\icon.ico" ^
   --distpath "%ROOT%\build_out\dist" --workpath "%ROOT%\build_out\work" --specpath "%ROOT%\build_out" ^
   --paths "%ROOT%\engine" ^
