@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The APPROXIMATE 3D body preview for the Body sliders section (GitHub #465). app.js imports it only when the preview
 // first opens. It builds a deliberately stylized humanoid from three.js primitives (no GTA VI body mesh, no download,
 // no licensing risk) and scales each part of it from the slider amounts, so it reads as a rough guide and never as the
