@@ -1111,7 +1111,6 @@
       steps: ['Don’t move, rename or delete files in Vamp’s data folder while it is working.',
         ['If an antivirus or a cleanup tool removed files from it, allow Vamp there.', 'Add Vamp’s data folder as an exception in that program.'],
         'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
-    open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Vamp couldn’t open a window for it on this computer. Your saves are still there.',
     // vodkawrite-162: a write VODKA's save folder refused, or a VODKA save that doesn't read. The folder (error.vodka) is
     // shown under Why (pbWhere); the original save is never touched by a write that stops
     vodka_write_denied: {title: 'Windows didn’t let Vamp write to VODKA’s save folder', why: null,
