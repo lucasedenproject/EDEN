@@ -318,3 +318,9 @@
   .ap-preview { forced-color-adjust: none; }
   .ap-size:has(input:checked) { border: 2px solid Highlight; }
 }
+
+/* ================================================================ texto maior por padrao
+   O Vamp abre com o texto 18% maior: como quase tudo aqui e em rem, palavras, botoes, espacos e
+   cartoes crescem juntos. O Display continua mandando quando a pessoa escolhe outro tamanho (ai o
+   atributo data-text-size existe e esta regra sai do caminho). */
+:root:not([data-text-size]) { font-size: 118%; }
