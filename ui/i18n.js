@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
-// Save Garage translations. The page is written in English; this swaps the text people read for the chosen language,
+// Vamp translations. The page is written in English; this swaps the text people read for the chosen language,
 // as it appears (the page re-renders often), sentence by sentence where a whole text has no translation. Game names
 // (missions, vehicles, places, stats) stay as the game writes them. Translations live in i18n/<code>.json as
 // {"English text": "translation"}; numbers in a text are {0}, {1}, ... in both.
@@ -16,13 +16,13 @@
   // the same for attributes, except that a text box's placeholder and aria-label are the page's own words (its value never is)
   const SKIP_ATTRS = SKIP.replace('input, textarea, ', '');
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
-  // Vamp: the app is a modified version of Save Garage with its own name. The page text is still written with the old
+  // Vamp: the app is a modified version of Vamp with its own name. The page text is still written with the old
   // name (so the translations and the engine's messages keep matching), and the name people read is swapped here, after
   // translating. A text that is about the ORIGINAL project's own services (its website, official releases, tips, backup
-  // service, console pool, author) keeps "Save Garage", because those are not Vamp's. The decision is made on the English
+  // service, console pool, author) keeps "Vamp", because those are not Vamp's. The decision is made on the English
   // text, so it holds in every language.
-  const BRAND_FROM = /Save Garage/g, BRAND_TO = 'Vamp';
-  const BRAND_KEEP = /savegarage\.dev|official Save Garage|[Ss]upport Save Garage|NotHGM|\bHGM\b|Discord|modified version of Save Garage|releases of Save Garage|original Save Garage|backup service|\bpool\b|relay|Based on Save Garage/;
+  const BRAND_FROM = /Vamp/g, BRAND_TO = 'Vamp';
+  const BRAND_KEEP = /savegarage\.dev|official Vamp|[Ss]upport Vamp|NotHGM|\bHGM\b|Discord|modified version of Vamp|releases of Vamp|original Vamp|backup service|\bpool\b|relay|Based on Vamp/;
   const brand = (en, out) => (BRAND_KEEP.test(en) ? out : out.replace(BRAND_FROM, BRAND_TO));
   // No lookbehind here (nor in any script the page loads at start): Safari, and the macOS app's window, before WebKit
   // 16.4 (macOS 11 and 12 without the Safari updates) refuse a whole file over one regular expression with it, and the
