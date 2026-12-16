@@ -49,11 +49,7 @@
     pair: ['mast-lake-bonner.jpg', '50% 55%'], download: ['mast-lake-bonner.jpg', '50% 55%'],
     edit: ['mast-lake-bonner.jpg', '50% 55%'], send: ['mast-lake-bonner.jpg', '50% 55%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
-<<<<<<< ui/app.js
-  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['body', 'Body', 'sliders'], ['npcswap', 'NPC swap', 'user'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
-=======
   const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
->>>>>>> /tmp/tmp.BjEJQTqJxh
     ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
@@ -63,12 +59,8 @@
   const TASKS = [
     ['money', 'Money', 'Bank, Family Savings, cash, the bed stash and BuckMe deposits.', 'cash', 'money', '', ['money']],
     ['clothes', 'Clothes and outfits', 'Unlock clothing, saved and story outfits, the outfit editor, hair and tattoos.', 'shirt', 'wardrobe', 'clothing', ['wardrobe']],
-<<<<<<< ui/app.js
-    ['body', 'Body', 'Weight, muscle and body shape for Lucia and Jason, part by part.', 'sliders', 'body', '', []],
-=======
     // 1.62.0 (sliders-162, Vix (The Chud)'s idea): the body sliders, a task of their own instead of a block deep in NPC swap
     ['body', 'Body sliders', 'Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.', 'sliders', 'body', '', ['body']],
->>>>>>> /tmp/tmp.BjEJQTqJxh
     ['guns', 'Guns and ammo', 'Fill ammo, add guns, standout weapons, finishes and parts.', 'gun', 'ammo', '', ['ammo']],
     ['cars', 'Cars and garages', 'Add, remove and customise cars, plates, police cars and garages.', 'car', 'garage', '', ['garage']],
     ['complete', '100% and trophies', 'The 100% checklist, collectibles, medals, missed events and trophies.', 'checklist', 'completion', '', ['completion', 'trophies']],
@@ -660,22 +652,19 @@
     vodka_no_save: 'That save isn’t in VODKA’s folder any more. Look again.',
     vodka_backup_failed: 'Vamp couldn’t keep a copy of the save it would replace, so it changed nothing.',
     vodka_too_big: PLAT_BIG,
-<<<<<<< ui/app.js
     xbox_keys_unknown: 'That file doesn’t hold the values Vamp checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
-=======
-    // vodkawrite-162 (Discord, sentinel_lyons, Windows: the edits "didn't apply", and only running Save Garage as
+    // vodkawrite-162 (Discord, sentinel_lyons, Windows: the edits "didn't apply", and only running Vamp as
     // administrator wrote the save): a write VODKA's folder refused says what refused it (engine vodka.write_error)
-    vodka_write_denied: 'Windows didn’t let Save Garage write to VODKA’s save folder. Your original save is untouched. Windows does this for a folder only an administrator may change, or when Controlled folder access blocks Save Garage.',
-    vodka_write_denied_linux: 'Linux didn’t let Save Garage write to VODKA’s save folder. Your original save is untouched. The folder may belong to another user, for example after VODKA was run with sudo.',
-    vodka_write_readonly: 'VODKA’s save folder, or a file in it, is marked read-only, so Save Garage couldn’t write the save. Your original save is untouched.',
-    vodka_write_locked: 'Another program has a file in VODKA’s save folder open, so Save Garage couldn’t write the save. Your original save is untouched.',
-    vodka_disk_full: 'The drive that holds VODKA’s save folder is full, so Save Garage couldn’t write the save. Your original save is untouched.',
-    vodka_write_failed: 'Save Garage couldn’t write the save into VODKA’s save folder. Your original save is untouched. Show details has the exact error.',
-    vodka_not_removed: 'The save Save Garage wrote into VODKA’s folder didn’t read back correctly, and Save Garage couldn’t take it out again. Your original save is still there, in the version folder before it.',
-    vodka_unreadable: 'The newest version of this save in VODKA’s folder doesn’t read, so Save Garage won’t open it. Nothing was changed.',
-    vodka_read_failed: 'Save Garage couldn’t read this save’s files in VODKA’s folder. Show details has the exact error.',
-    xbox_keys_unknown: 'That file doesn’t hold the values Save Garage checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
->>>>>>> /tmp/tmp.BjEJQTqJxh
+    vodka_write_denied: 'Windows didn’t let Vamp write to VODKA’s save folder. Your original save is untouched. Windows does this for a folder only an administrator may change, or when Controlled folder access blocks Vamp.',
+    vodka_write_denied_linux: 'Linux didn’t let Vamp write to VODKA’s save folder. Your original save is untouched. The folder may belong to another user, for example after VODKA was run with sudo.',
+    vodka_write_readonly: 'VODKA’s save folder, or a file in it, is marked read-only, so Vamp couldn’t write the save. Your original save is untouched.',
+    vodka_write_locked: 'Another program has a file in VODKA’s save folder open, so Vamp couldn’t write the save. Your original save is untouched.',
+    vodka_disk_full: 'The drive that holds VODKA’s save folder is full, so Vamp couldn’t write the save. Your original save is untouched.',
+    vodka_write_failed: 'Vamp couldn’t write the save into VODKA’s save folder. Your original save is untouched. Show details has the exact error.',
+    vodka_not_removed: 'The save Vamp wrote into VODKA’s folder didn’t read back correctly, and Vamp couldn’t take it out again. Your original save is still there, in the version folder before it.',
+    vodka_unreadable: 'The newest version of this save in VODKA’s folder doesn’t read, so Vamp won’t open it. Nothing was changed.',
+    vodka_read_failed: 'Vamp couldn’t read this save’s files in VODKA’s folder. Show details has the exact error.',
+    xbox_keys_unknown: 'That file doesn’t hold the values Vamp checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
     // Windows' curl couldn't reach the certificate's revocation server (curl exit 35, CRYPT_E_NO_REVOCATION_CHECK or
     // CRYPT_E_REVOCATION_OFFLINE; engine/garlic.py revocation_failure): the sign-in, GarlicSaves, the key file or an update
     tls_revocation_check: 'Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.',
@@ -1122,16 +1111,14 @@
       steps: ['Don’t move, rename or delete files in Vamp’s data folder while it is working.',
         ['If an antivirus or a cleanup tool removed files from it, allow Vamp there.', 'Add Vamp’s data folder as an exception in that program.'],
         'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
-<<<<<<< ui/app.js
     open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Vamp couldn’t open a window for it on this computer. Your saves are still there.',
-=======
     // vodkawrite-162: a write VODKA's save folder refused, or a VODKA save that doesn't read. The folder (error.vodka) is
     // shown under Why (pbWhere); the original save is never touched by a write that stops
-    vodka_write_denied: {title: 'Windows didn’t let Save Garage write to VODKA’s save folder', why: null,
-      steps: ['Close VODKA.', ['Run Save Garage as administrator once.', 'Right-click Save Garage, choose Run as administrator, then put the save in again.'],
-        ['Or allow Save Garage in Controlled folder access.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+    vodka_write_denied: {title: 'Windows didn’t let Vamp write to VODKA’s save folder', why: null,
+      steps: ['Close VODKA.', ['Run Vamp as administrator once.', 'Right-click Vamp, choose Run as administrator, then put the save in again.'],
+        ['Or allow Vamp in Controlled folder access.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
         'Try again.']},
-    vodka_write_denied_linux: {title: 'Linux didn’t let Save Garage write to VODKA’s save folder', why: null,
+    vodka_write_denied_linux: {title: 'Linux didn’t let Vamp write to VODKA’s save folder', why: null,
       steps: ['Close VODKA.', ['Make your user the owner of VODKA’s data folder again.', 'In a terminal, run sudo chown -R with your user name and that folder.'], 'Try again.']},
     vodka_write_readonly: {title: 'VODKA’s save folder is read-only', why: null,
       steps: ['Close VODKA.', ['Take off the read-only mark.', 'Right-click VODKA’s data folder, choose Properties, clear Read-only, and apply it to all its folders and files.'], 'Try again.']},
@@ -1139,13 +1126,12 @@
       steps: [['Close VODKA completely.', 'Check in Task Manager that vodka.exe is gone.'], ['Pause any program that syncs or scans that folder.', 'Such as OneDrive, a backup tool or an antivirus scan.'], 'Try again.']},
     vodka_disk_full: {title: 'The drive with VODKA’s saves is full', why: null, steps: ['Free up some space on that drive.', 'Try again.']},
     vodka_write_failed: {title: 'The save didn’t go into VODKA’s saves', why: null, steps: ['Close VODKA.', 'Try again.', PB_SUPPORT]},
-    vodka_not_removed: {title: 'Delete the version Save Garage just wrote', why: null,
+    vodka_not_removed: {title: 'Delete the version Vamp just wrote', why: null,
       steps: ['Don’t start VODKA yet.', ['Delete the folder shown above.', 'VODKA then loads the version before it, your original save.'], 'Then put the save in again.']},
     vodka_unreadable: {tone: 'warn', title: 'This VODKA save doesn’t read', why: null,
       steps: ['Close VODKA.', ['Move the version that doesn’t read out of its folder.', 'It is shown above. Move it to your Desktop, for example, rather than deleting it.'],
-        ['If no other version folder is left there, copy in the one Save Garage kept.', 'It is shown above, when Save Garage kept one.'], 'Click Look again.']},
-    open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
->>>>>>> /tmp/tmp.BjEJQTqJxh
+        ['If no other version folder is left there, copy in the one Vamp kept.', 'It is shown above, when Vamp kept one.'], 'Click Look again.']},
+    open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Vamp couldn’t open a window for it on this computer. Your saves are still there.',
       steps: ['Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.']},
     // encrypted PS5 saves
     enc_decrypt_failed: {title: 'Your save couldn’t be unlocked this time', why: ERR.enc_decrypt_failed, steps: PB_WAIT_TRY},
@@ -2900,14 +2886,9 @@
         <div class="lp-head"><h2 class="h3${titled ? '' : ' vh'}" id="lp-h">Open a save on this computer</h2>
           <p class="detail">${st.console ? 'Your downloads from this PS5 stay on this computer, so you can open one again.'
             : 'Your downloads stay on this computer. Open a save from one, or a decrypted save file, to edit it without the PS5.'}</p>
-<<<<<<< ui/app.js
           </div>
-        ${returnFile ? '' : `<div class="file-pick send-have">
-=======
-          ${savesWhere(st)}</div>
         ${returnFile ? (st.console ? `<p class="callout info file-waits" role="note" data-file-waits>Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.</p>` : '')   // sendloop-162 (#444): opening it again went round in a loop
           : `<div class="file-pick send-have">
->>>>>>> /tmp/tmp.BjEJQTqJxh
           <span class="porthole" aria-hidden="true">${ic('send')}</span>
           <div class="fp-text"><strong>Already have a save for your PS5?</strong>
             <p class="note">Put a save you already have (one you edited, or got from somewhere) straight onto your PS5, in place of one of your saves. You don’t have to edit it first.</p>
@@ -4262,16 +4243,11 @@
     const o = st.ownPs5 || {}, v = ownVals(st), t = S.ownTest || {}, busy = running() || v.saving;
     const on = v.on;
     const err = v.err ? `<p class="own-err" role="alert">${esc(OWN_FORM_ERR[v.err] || ERR[v.err] || ERR.internal || v.err)}</p>` : '';
-<<<<<<< ui/app.js
-    const state = o.on ? `<p class="own-state">${ic('check-circle')}<span>${o.use === 'first' ? 'In use: Vamp asks your PS5 first, and GarlicSaves steps in when it fails.' : 'In use: your PS5 steps in when GarlicSaves is busy, slow or down.'}</span></p>
-      ${o.crypto ? '' : '<p class="note">This copy of Vamp uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Vamp download and the key file (Other platforms), your PS5 does those too.</p>'}` : '';
-=======
     // what is in use: always the saved setting (state.ownPs5), never the form's picks; without the key file the PS5
     // only gives the transfer keys, said right under When to use it (1.62.0, GitHub #435), above when there is no form
-    const keysOnly = o.on && !o.crypto ? '<p class="note own-keys-only">This copy of Save Garage uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Save Garage download and the key file (Other platforms), your PS5 does those too.</p>' : '';
-    const state = o.on ? `<p class="own-state">${ic('check-circle')}<span>${o.use === 'first' ? 'In use: Save Garage asks your PS5 first, and GarlicSaves steps in when it fails.' : 'In use: your PS5 steps in when GarlicSaves is busy, slow or down.'}</span></p>
+    const keysOnly = o.on && !o.crypto ? '<p class="note own-keys-only">This copy of Vamp uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Vamp download and the key file (Other platforms), your PS5 does those too.</p>' : '';
+    const state = o.on ? `<p class="own-state">${ic('check-circle')}<span>${o.use === 'first' ? 'In use: Vamp asks your PS5 first, and GarlicSaves steps in when it fails.' : 'In use: your PS5 steps in when GarlicSaves is busy, slow or down.'}</span></p>
       ${on ? '' : keysOnly}` : '';
->>>>>>> /tmp/tmp.BjEJQTqJxh
     const form = !on ? '' : `<div class="own-form">
         <div class="own-fields">
           <label class="own-f own-host"><span>PS5 address</span><input id="own-host" class="ip" data-own="host" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" value="${esc(v.host)}" ${busy ? 'disabled' : ''}></label>
@@ -10865,24 +10841,17 @@
   // 1.59.0 (npcswap): the old places lead to NPC swap, where every look swap is
   const nsLink = who => `<div class="callout info ns-link"><span>${esc('Every look swap, for Lucia and Jason, is in one place now: NPC swap.')}</span>
       <button type="button" class="btn small primary" data-act="ns-open" data-who="${who}">${ic('user')}<span>${esc('Open NPC swap')}</span>${ic('chevron-right', 1)}</button></div>`;
-<<<<<<< ui/app.js
-  // O CORPO À MÃO NO CARD DO EDITOR: os controles de corpo do jogo aparecem abertos, na
-  // primeira coisa que a pessoa vê ao abrir o Editor, sem ter de procurar na aba do barbeiro.
-  function wdBodyCard(s, who) {
-    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
-    if (!R || !c) return '';
-    const pick = clEdit(draftOf(s.file).charLooks)[who], on = wdExp() || !!pick;
-    const html = clSliders(s, who, R, c, pick, on, true);
-    return html ? `<div class="group wd-stage-card cl-body-card">${html}</div>` : '';
-  }
-=======
   // 1.62.0 (sliders-162): where the body sliders were (here and in NPC swap), a link to their own section (panelBodySliders);
   // with sliders in the save, "Take every slider out of the save" stays here too (1.61.0, lookback: easy to find)
   const bsCount = d => Object.values(clEdit(d.charLooks)).reduce((n, p) => n + Object.keys(p?.shape || {}).length, 0);
   const bsLink = (who, c, on) => `<div class="callout info bs-link"><span>${esc('The body sliders and body codes have their own section now.')}</span>
       <button type="button" class="btn small primary" data-act="ns-body" data-who="${who}">${ic('sliders')}<span>${esc('Body sliders')}</span>${ic('chevron-right', 1)}</button>${Object.keys(c?.shape || {}).length
         ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : ''}</div>`;
->>>>>>> /tmp/tmp.BjEJQTqJxh
+  // o card de corpo do Editor virou o atalho para a secao Body sliders (1.62.0), como no resto da tela
+  function wdBodyCard(s, who) {
+    const c = S.items[s.file]?.charLooks?.characters?.[who];
+    return c ? bsLink(who, c, true) : '';
+  }
   function wdCharLooksStage(s, who) {
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
     const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
@@ -10986,19 +10955,12 @@
     for (const k of kits) { const l = layer.get(k); if (!l || Object.hasOwn(out, l)) return null; out[l] = k; }
     return out;
   }
-<<<<<<< ui/app.js
-  function clSliders(s, who, R, c, pick, on, openNow) {
-    const SL = (Array.isArray(R.sliders) ? R.sliders : []).filter(x => clHex(x?.id) && typeof x.name === 'string' && Array.isArray(x.opts) && x.opts.length);
-    if (!SL.length) return '';
-    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!openNow || !!S.wd.clSl?.[who] || n > 0;
-=======
   // full (1.62.0, the Body sliders section): the sliders always open, and the body code's box at the top of the section
   // (bsCode) instead of in the card
   function clSliders(s, who, R, c, pick, on, full) {
     const SL = (Array.isArray(R.sliders) ? R.sliders : []).filter(x => clHex(x?.id) && typeof x.name === 'string' && Array.isArray(x.opts) && x.opts.length);
     if (!SL.length) return '';
     const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!full || !!S.wd.clSl?.[who] || n > 0;
->>>>>>> /tmp/tmp.BjEJQTqJxh
     let grp = '';
     const rows = !open ? '' : SL.map(x => {
       const staged = x.id in sh, kit = staged ? sh[x.id] : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
@@ -15440,17 +15402,11 @@
       // the edit takes the car out of its garage spot)
       const extra = left.length ? ` ${T(r.edits && r.edits !== 'applied' ? 'Your changes in Vamp couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.'
           : 'Your changes take this car out of its garage spot, so it is the car as the save holds it.')}`
-<<<<<<< ui/app.js
         : withEd ? ` ${T('It has your changes to this car in Vamp.')}` : '';
-      if (a === 'vsh-copy') vshClip(c.code, extra, !!left.length);
-      else { vshDownload(r.file, a === 'vsh-all' ? 'garage' : `${c.label}${c.plate ? '-' + c.plate : ''}`); toast(T('Vehicle file saved to your downloads.') + extra, left.length ? 'warn' : 'ok'); }
-=======
-        : withEd ? ` ${T('It has your changes to this car in Save Garage.')}` : '';
       if (a === 'vsh-copy') {
         const ok = await copied;
         if (id === vshCopyId) vshClip(c.code, extra, !!left.length, ok, b.closest('details')?.querySelector('summary'));
       } else { vshDownload(r.file, a === 'vsh-all' ? 'garage' : `${c.label}${c.plate ? '-' + c.plate : ''}`); toast(T('Vehicle file saved to your downloads.') + extra, left.length ? 'warn' : 'ok'); }
->>>>>>> /tmp/tmp.BjEJQTqJxh
       return;
     }
     if (a === 'vsh-read') { VSH.text = $('#vsh-code')?.value || VSH.text; await vshRead(s.file, 'code', VSH.text); return; }
@@ -16849,14 +16805,9 @@
   const GA_PLATE_WHY = {
     not_parked: 'Vamp changes the plate of a car in one of your garage spots. This one stands somewhere else, such as a safehouse’s parking, so its plate is left as it is. Park it in a garage spot and save in the game, then you can change it.',
     no_record: 'This car has no car record yet, so it has no plate in the save. The game gives it one the first time it comes out. Park it in a garage and save in the game, then you can change it.',
-<<<<<<< ui/app.js
     shared: 'Another car shares this car’s record, so Vamp leaves its plate alone.',
-    layout: 'This car’s record isn’t laid out the way the game writes one, so Vamp leaves its plate alone.'};
-=======
-    shared: 'Another car shares this car’s record, so Save Garage leaves its plate alone.',
-    layout: 'This car’s record isn’t laid out the way the game writes one, so Save Garage leaves its plate alone.',
-    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.'};
->>>>>>> /tmp/tmp.BjEJQTqJxh
+    layout: 'This car’s record isn’t laid out the way the game writes one, so Vamp leaves its plate alone.',
+    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Vamp can’t change the plate of a called vehicle yet, so it leaves it alone.'};
   // BULK PLATES (1.57.0; Discord, "Change all car plates at once"): one plate text, plate design or frame for many cars
   // at once. Each car gets exactly the per-car edit its own controls make: the text as a plate edit (g.plates, PLATES,
   // tested on a PS5) on a car whose plate can be changed (plateEdit), the design and the frame as Mod shop picks (g.mods,
@@ -18740,12 +18691,8 @@
       : car.kind === 'car' && !car.v.modEdit ? ({not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
       no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
       shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
-<<<<<<< ui/app.js
-      layout: 'This car’s record doesn’t look the way Vamp expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.'}[car.v.modWhy] || 'This car’s mods can’t be changed.')
-=======
-      layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
-      called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)] || 'This car’s mods can’t be changed.')
->>>>>>> /tmp/tmp.BjEJQTqJxh
+      layout: 'This car’s record doesn’t look the way Vamp expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
+      called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Vamp can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)] || 'This car’s mods can’t be changed.')
       : car.kind === 'add' && !canWrite ? 'A car added without a record has no parts to change. Pick the car record for it under Add a car.' : '';
     // 1.53.0: how to fix it, where the reason above doesn't say
     const tryOn = 'You can still try parts on it in 3D here, but they won’t be written.';
@@ -19176,12 +19123,8 @@
   const ST_MOD_WHY = {not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
     no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
     shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
-<<<<<<< ui/app.js
-    layout: 'This car’s record doesn’t look the way Vamp expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.'};
-=======
-    layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
-    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'};
->>>>>>> /tmp/tmp.BjEJQTqJxh
+    layout: 'This car’s record doesn’t look the way Vamp expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.',
+    called: 'This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Vamp can’t change the parts of a called vehicle yet, so its mods are left alone. Adding it without the call doesn’t help: players report the game then removes it when the save loads.'};
   function stWhy(car, canWrite) {
     if (car.kind === 'model') return ['Add this car to write its parts. You can try them on here.', ''];
     if (car.kind === 'add') return canWrite ? ['', ''] : [car.a.edition ? ST_WHY_EDITION : car.a.standout ? ST_WHY_STANDOUT
@@ -28376,17 +28319,8 @@
         S.mainKey = ''; renderMain(); return;
       }
     }
-<<<<<<< ui/app.js
-    if (S.tab === 'body' && !S.items[file]) {          // the body controls come with GET /api/items (charlooks)
-      try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
-      if (S.slot === file && S.tab === 'body') { S.mainKey = ''; renderMain(); }
-      return;
-    }
-    if (S.tab === 'npcswap' && !S.items[file]) {                   // the looks, as the Wardrobe reads them (GET /api/items, itemsGet)
-=======
     if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {   // the looks, as the Wardrobe reads them (GET /api/items, itemsGet); Body sliders (1.62.0) too
       const tab = S.tab;
->>>>>>> /tmp/tmp.BjEJQTqJxh
       try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
       if (!S.items[file].failed) ofPrune(file);
       if (S.slot === file && S.tab === tab) { S.mainKey = ''; renderMain(); }
@@ -29439,11 +29373,7 @@
     for (const [t, line, go] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(line), go, line});
     return list;
   }
-<<<<<<< ui/app.js
-  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'Play as another character', 'Allow Vamp through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
-=======
-  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'Play as another character', 'Body sliders', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
->>>>>>> /tmp/tmp.BjEJQTqJxh
+  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'Play as another character', 'Body sliders', 'Allow Vamp through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
   // 1.61.x (qolfind-161: about 25 players asked where a code goes, "where do I put the outfit code", "0x88... shirt"): a
   // pasted car code, outfit code or 8 digit hex hash gives the places it goes as the first results, the code carried into
   // that place's box (go.paste, findPaste). Nothing is read or written until the player does it there.
