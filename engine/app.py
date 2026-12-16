@@ -44,9 +44,10 @@ elif os.name == 'nt':
     APP_SUPPORT = Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
-# A pasta de dados leva o nome da marca. Quem ja usava a pasta antiga (SaveGarage) tem ela
+# A pasta de dados leva o nome da marca (VampEditor: a pasta do programa e LOCALAPPDATA/Vamp, nao pode ser a mesma).
+# Quem ja usava a pasta antiga (SaveGarage) tem ela
 # movida uma vez, com tudo dentro, para nao perder download, login nem ajuste nenhum.
-DATA_NAME, OLD_DATA_NAME = 'Vamp', 'SaveGarage'
+DATA_NAME, OLD_DATA_NAME = 'VampEditor', 'SaveGarage'
 DATA = APP_SUPPORT / DATA_NAME if DESKTOP else ROOT / 'data'
 if DESKTOP:
     _old = APP_SUPPORT / OLD_DATA_NAME
