@@ -133,15 +133,19 @@ def notes_url(version):
 
 # ---------------------------------------------------------------- where things are
 def data_dir(root, desktop, platform=None):
-    """Save Garage's data folder, as engine/app.py works it out."""
+    """Vamp's data folder, as engine/app.py works it out (the older SaveGarage folder is still honoured)."""
     platform = platform or PLATFORM
     if not desktop:
         return Path(root) / 'data'
     if platform == 'macos':
-        return Path.home() / 'Library' / 'Application Support' / 'SaveGarage'
-    if platform == 'windows':
-        return Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'SaveGarage'
-    return Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share') / 'SaveGarage'
+        base = Path.home() / 'Library' / 'Application Support'
+    elif platform == 'windows':
+        base = Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
+    else:
+        base = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
+    # A pasta da marca; a antiga (SaveGarage) continua valendo enquanto a mudanca nao foi feita.
+    new, old = base / 'Vamp', base / 'SaveGarage'
+    return new if new.exists() or not old.exists() else old
 
 
 def in_git(path):
