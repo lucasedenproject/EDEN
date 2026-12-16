@@ -44,7 +44,17 @@ elif os.name == 'nt':
     APP_SUPPORT = Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
-DATA = APP_SUPPORT / 'SaveGarage' if DESKTOP else ROOT / 'data'
+# A pasta de dados leva o nome da marca. Quem ja usava a pasta antiga (SaveGarage) tem ela
+# movida uma vez, com tudo dentro, para nao perder download, login nem ajuste nenhum.
+DATA_NAME, OLD_DATA_NAME = 'Vamp', 'SaveGarage'
+DATA = APP_SUPPORT / DATA_NAME if DESKTOP else ROOT / 'data'
+if DESKTOP:
+    _old = APP_SUPPORT / OLD_DATA_NAME
+    if not DATA.exists() and _old.is_dir():
+        try:
+            _old.rename(DATA)
+        except OSError:
+            DATA = _old          # nao deu para mover: continua na pasta antiga, nada se perde
 ACCOUNTS = None                                 # set once DATA is final, below
 # A host that keeps its data elsewhere names the folder itself (Save Garage for Android and for iPhone: the app's own
 # storage). The mobile settings below all do nothing unless they are set; a computer sets none of them.
