@@ -1,11 +1,11 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Installs an update engine/updater.py staged. engine/main.py calls run() first thing on a normal start, before any of
 the app's own modules are imported, so no file is replaced under running code.
 
 Only an installable build (updater.detect: a Windows, macOS or Linux release laid out as released, not in a git work
-tree) is ever changed, only while automatic updates are on, and only when no other Save Garage using the same data
+tree) is ever changed, only while automatic updates are on, and only when no other Vamp using the same data
 folder is running (each holds a lock in <data>/update/run) and the web UI's port is free. Downloads, edits and sends run
-inside a running Save Garage, so no job can be running while this installs; "Restart now" in the page is refused while
+inside a running Vamp, so no job can be running while this installs; "Restart now" in the page is refused while
 one is. Starts are serialised by <data>/update/install.lock.
 
   Windows and macOS: the app files (engine, ui, vendor, docs, README.md, LICENSE, CREDITS.md, requirements.txt,
@@ -22,7 +22,7 @@ started as a child of this process, which waits until its server answers /api/st
 one), elsewhere waiting for the child and ending with it. If the child exits first or
 doesn't answer in time, everything is moved back and the old version starts in this process; that version is not tried
 again. A start that finds a journal (a power cut or a closed window during the install) puts the old version back the
-same way, unless another Save Garage still runs from the new files, and starts again; putting back is safe to repeat. An
+same way, unless another Vamp still runs from the new files, and starts again; putting back is safe to repeat. An
 update is tried at most MAX_ATTEMPTS times.
 
 After the swap this process runs from files that have moved, so it imports nothing more until they are back: every
@@ -54,7 +54,7 @@ _seq = itertools.count(1)
 
 def say(msg):
     try:
-        print('Save Garage: ' + msg, flush=True)
+        print('Vamp: ' + msg, flush=True)
     except Exception:
         pass
 
@@ -134,7 +134,7 @@ def _run(root):
             # another start was installing: if it changed the files or is still at it, this process can't go on with
             # what it has loaded
             if not got:
-                say('another start of Save Garage is still installing an update. Start Save Garage again in a minute.')
+                say('another start of Vamp is still installing an update. Start Vamp again in a minute.')
                 _flush()
                 os._exit(1)
             if installed_version(root) != version or os.path.lexists(upd / 'journal.json'):
@@ -142,7 +142,7 @@ def _run(root):
                 restart(layout)
         if _recover(layout, upd) == 'busy':
             if loose:                                       # a mix of two versions, and it can't be put back now
-                say('an update did not finish and another Save Garage still runs. Close it, then start this again.')
+                say('an update did not finish and another Vamp still runs. Close it, then start this again.')
                 _flush()
                 os._exit(1)
             updater.hold_run_lock(upd)
@@ -162,10 +162,10 @@ def _run(root):
                 _rmtree(upd / 'staged', quiet=True)
                 updater.log(upd, '%s not installed: it was skipped' % st['version'])
             elif updater.others_running(upd):
-                say('%s is ready and installs when no other Save Garage is running.' % st['version'])
-                updater.log(upd, '%s waiting: another Save Garage is running' % st['version'])
+                say('%s is ready and installs when no other Vamp is running.' % st['version'])
+                updater.log(upd, '%s waiting: another Vamp is running' % st['version'])
             elif not port_free(*address()):
-                say('%s is ready and installs when no other Save Garage is running.' % st['version'])
+                say('%s is ready and installs when no other Vamp is running.' % st['version'])
                 updater.log(upd, '%s waiting: web UI port is busy' % st['version'])
             else:
                 _install(layout, upd, st, lock)
@@ -243,7 +243,7 @@ def port_free(host, port):
 
 
 def probe(host, port):
-    """The version a Save Garage at host:port reports on GET /api/state; FORBIDDEN when it answers that this address
+    """The version a Vamp at host:port reports on GET /api/state; FORBIDDEN when it answers that this address
     may not use it (an --allow list without this computer's --host address); else None."""
     got = answer(host, port)
     if got is None or got is FORBIDDEN:
@@ -253,7 +253,7 @@ def probe(host, port):
 
 
 def answer(host, port):
-    """What a Save Garage at host:port answers on GET /api/state (a dict); FORBIDDEN or None as probe()."""
+    """What a Vamp at host:port answers on GET /api/state (a dict); FORBIDDEN or None as probe()."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(2)
     try:
@@ -802,7 +802,7 @@ def _install(layout, upd, st, lock):
 
 def _recover(layout, upd):
     """Put back an install that a power cut or a closed window cut short, then start again from the restored files.
-    Returns 'busy' (and leaves it) while another Save Garage runs, which may be the new version itself. Without a
+    Returns 'busy' (and leaves it) while another Vamp runs, which may be the new version itself. Without a
     journal, tidy what an earlier install left behind."""
     path = upd / 'journal.json'
     if not os.path.lexists(path):
