@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Vamp: redesigned UI for the local save editor service (same /api as the original UI, plus /api/slot and /api/stats).
 (() => {
@@ -286,10 +286,10 @@
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     garlic_rate_limited: RATE_LIMITED,
     // keydis-161: GarlicSaves may refuse the account for a while (signing in again didn't help); the backup service steps in
-    garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more. If signing in again doesn’t help, keep Save Garage’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.',
-    // 1.61.0: the web server in front of Save Garage's backup service kept answering with its own error (nginx's 500,
-    // Cloudflare's 520 to 527) until Save Garage stopped trying (garlic.FrontDown)
-    backup_unreachable: 'Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
+    garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more. If signing in again doesn’t help, keep Vamp’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.',
+    // 1.61.0: the web server in front of Vamp's backup service kept answering with its own error (nginx's 500,
+    // Cloudflare's 520 to 527) until Vamp stopped trying (garlic.FrontDown)
+    backup_unreachable: 'Vamp’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Vamp are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
     // GarlicSaves (or Cloudflare in front of it) answered a decrypt, encrypt or re-sign with an HTTP 5xx
     garlic_unavailable: 'GarlicSaves is down or restarting right now: it answered with a server error. That is on its side: your PS5, your network and Vamp are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
     not_signed_in: 'Sign in to GarlicSaves first. Vamp needs your sign-in to pair, download, save edits and send saves back.',
@@ -375,10 +375,10 @@
     save_restore_invalid: 'The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.',   // 1.61.0 (lookback)
     // 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
     save_hash_bad: 'A custom hash isn’t a 32-bit hash. Check it in NPC swap, Custom hash.',
-    save_hash_wrong_part: 'Save Garage knows a custom hash as another part of the look, so nothing was written. Pick the right part for it in NPC swap, Custom hash.',
+    save_hash_wrong_part: 'Vamp knows a custom hash as another part of the look, so nothing was written. Pick the right part for it in NPC swap, Custom hash.',
     save_hash_other_body: 'A custom hash is made for the other character’s body, so nothing was written.',
-    save_hash_unknown: 'Save Garage doesn’t know a custom hash, and “Write it anyway” wasn’t ticked, so nothing was written.',
-    save_hash_no_face: 'A custom hash would leave a look record without a face Save Garage knows, so nothing was written: putting the own look back needs one.',
+    save_hash_unknown: 'Vamp doesn’t know a custom hash, and “Write it anyway” wasn’t ticked, so nothing was written.',
+    save_hash_no_face: 'A custom hash would leave a look record without a face Vamp knows, so nothing was written: putting the own look back needs one.',
     save_experimental_off: 'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.',
     save_several_rows: 'This character has more than one row for a hair item, which only an edited save has. Use the Remove button under Tools & hair first, then pick again.',
     // the Outfit editor (outfiteditor.py): the editor's own check shows these per slot before saving
@@ -552,8 +552,8 @@
     cloud_not_fixable: 'These saves changed since the check, or a re-pack can’t fix one of them. Check your saves again.',
     port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of Vamp.',
     upload_incomplete: 'Only part of the save reached the PS5. Your backup is safe, so send it again.',
-    // consettings-161 (GitHub #436): the PS5 asked for its console settings; Save Garage sent none and stopped the transfer
-    console_settings_ticked: 'On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.',
+    // consettings-161 (GitHub #436): the PS5 asked for its console settings; Vamp sent none and stopped the transfer
+    console_settings_ticked: 'On the PS5, untick Console Settings. Tick only User data, then send again. Vamp never sends console settings.',
     // every file went out whole, but the PS5 sent no finish (GitHub issue #125: the save was fine in the game). "Sent",
     // not "reached" (1.56.0): a file's end is when this computer handed it to the network, the PS5's finish is its receipt
     upload_unconfirmed: 'Vamp sent every file, but the PS5 didn’t confirm the end of the transfer. Load the save in GTA VI: if your edits are there, you’re done. If not, send it again. Your backup is safe.',
@@ -573,7 +573,7 @@
     // 1.60.1: taking a save out of the send-back (engine/removedsaves.py)
     remove_autosave: 'The Autosave can’t be removed: Continue in the game loads it.',
     remove_last_save: 'This is the last save left to send, so it can’t be removed.',
-    removed_folder: 'Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.',
+    removed_folder: 'Vamp couldn’t keep the list of removed saves in this download’s folder. Nothing changed.',
     // 1.60.0 (importsend-160): the save of the download a file goes into isn't decrypted yet; the engine starts its decrypt
     recover_not_decrypted: 'That save of the download isn’t decrypted yet. Vamp is decrypting it now. Your file and its edits stay as they are.',
     delete_failed: 'Could not delete that item right now. Close anything using it and try again.',
@@ -681,8 +681,8 @@
     // path_fail; FileNotFoundError "The system cannot find the path specified"). Never a GarlicSaves problem
     data_path_missing: 'Vamp couldn’t find a folder it was using on this computer. Something moved or deleted it while Vamp was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
     internal: 'Something went wrong. Open the details below.',
-    // statespeed-161: a request Save Garage didn't answer in time (the page's own timeout, noAnswer)
-    slow_answer: 'Save Garage is taking long to answer. Wait a moment, then try again.',
+    // statespeed-161: a request Vamp didn't answer in time (the page's own timeout, noAnswer)
+    slow_answer: 'Vamp is taking long to answer. Wait a moment, then try again.',
     busy: 'Another task is running. Wait for it to finish.',
     bad_request: 'That choice is no longer available. Start the download again.',
     // Save edits hit something the page didn't expect (an exception, or a request the engine couldn't take): said, with the details (1.53.0, sv3)
@@ -727,19 +727,19 @@
   // under Why, and the steps for it on this computer's system. A data folder made with sudo gets the Finder's Get Info
   // steps on a Mac: never a command to paste. An unknown cause keeps the card's own steps.
   const NOT_SAVED_WHY = {
-    disk_full: 'The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.',
-    read_only: 'The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.',
-    not_owner: 'Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.',
-    folder_not_writable: 'Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
-    file_not_writable: 'The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
-    denied: 'This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.'};
+    disk_full: 'The drive that holds Vamp’s data folder is full, so the sign-in couldn’t be kept there.',
+    read_only: 'The drive that holds Vamp’s data folder is read-only, so the sign-in couldn’t be kept there.',
+    not_owner: 'Vamp’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Vamp was started once with sudo or as an administrator.',
+    folder_not_writable: 'Vamp’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
+    file_not_writable: 'The settings file in Vamp’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
+    denied: 'This computer didn’t let Vamp write in its data folder, so the sign-in couldn’t be kept there.'};
   const NOT_SAVED_MAC = [
     ['In the Finder, choose Go, then Go to Folder.', 'Type ~/Library/Application Support and press Return. Then click the Vamp folder once to select it.'],
     ['Choose File, then Get Info.', 'At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.'],
     ['Set your name to Read & Write.', 'If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.']];
-  const NOT_SAVED_LINUX = [['Give your user read and write access to Save Garage’s data folder and everything in it.',
+  const NOT_SAVED_LINUX = [['Give your user read and write access to Vamp’s data folder and everything in it.',
     'In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.']];
-  const NOT_SAVED_DRIVE = ['Make the drive that holds Save Garage’s data folder writable.', 'If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.'];
+  const NOT_SAVED_DRIVE = ['Make the drive that holds Vamp’s data folder writable.', 'If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.'];
   function notSavedSteps(cause) {
     const again = 'Sign in again.';
     if (cause === 'disk_full') return [PB.disk_full.steps[0], again];
@@ -774,7 +774,7 @@
     'Still stuck? Choose Copy details below and send them to us on the Discord.'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
   const SLOW_WHY = 'It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.';
-  const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close Save Garage completely and start it again.',
+  const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close Vamp completely and start it again.',
     'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
   const PB_KEPT = ['Downloads you already made stay on this PC.', 'Vamp never deletes them. Sign in with the account they came from, and Download shows its last one.'];
@@ -882,8 +882,8 @@
   // the PS5 reached this computer", 8+ players): a failed pairing's first step names the pick in Data Transfer (Save
   // Garage Pairing, not another PS5) and the PS5's own words, its network step one router, the same Wi-Fi and no VPN.
   // Help's CE-112069-9 answer (HELP, 'ce-112069') has the same network step
-  const PAIR_START = ['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Save Garage Pairing”, not another PS5.',
-    `${PS5_TRANSFER}. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before Save Garage shows Paired, go back and open Data Transfer again.`];
+  const PAIR_START = ['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Vamp Pairing”, not another PS5.',
+    `${PS5_TRANSFER}. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before Vamp shows Paired, go back and open Data Transfer again.`];
   const PAIR_NETWORK = ['Connect the PS5 and this computer to the same router, with no VPN on this computer.',
     'Not guest, school, college or hotel Wi-Fi: those keep devices apart. On Wi-Fi, join the same network name on both, as some routers keep their 2.4 GHz and 5 GHz networks apart, and so can an extender. Quick test: connect both to your phone’s hotspot and try there.'];
   // 1.60.0 (Discord, signin_bad_answer with HTTP 303 on 1.59.5): a redirect answered for GarlicSaves (garlic.Redirected),
@@ -949,9 +949,9 @@
       why: 'GarlicSaves couldn’t do this job, and Vamp’s backup service was busy with other saves each time Vamp tried it, so nothing was done. That is on their side: your PS5, your network and Vamp are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY, fix: {retry: true}},
     // 1.61.0: the backup service's web server (nginx, Cloudflare) kept answering with its own error, 500 or 520 to 527,
-    // each time Save Garage tried it, until the tries or the queue-wait setting ran out (engine code backup_unreachable)
-    backup_unreachable: {tone: 'warn', title: 'Save Garage’s backup service couldn’t be reached',
-      why: 'GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    // each time Vamp tried it, until the tries or the queue-wait setting ran out (engine code backup_unreachable)
+    backup_unreachable: {tone: 'warn', title: 'Vamp’s backup service couldn’t be reached',
+      why: 'GarlicSaves couldn’t do this job, and the web server in front of Vamp’s backup service answered with a server error each time Vamp tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Vamp are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY, fix: {retry: true}},
     not_signed_in: {tone: 'warn', title: 'Sign in to GarlicSaves first', why: ERR.not_signed_in, steps: ['Sign in to GarlicSaves.', 'Come back here and try again.'],
       fix: {act: 'signin', label: 'Sign in to GarlicSaves', back: true}},
@@ -1046,9 +1046,9 @@
     // consettings-161 (GitHub #436 "PS5 Bricked", #244): Console Settings ticked in Data Transfer. The PS5 asks for its
     // settings after the last save file; until 1.61.0 the send tool answered each with zeros (a black screen, no game
     // sound). Now it sends none and ends the transfer. _after: the save files had gone across first (error.afterFiles)
-    console_settings_ticked: {title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.',
+    console_settings_ticked: {title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Vamp never sends console settings, so it stopped the transfer before any save file went across.',
       steps: ['On the PS5, untick Console Settings.', 'Tick only User data, then send again.'], fix: {retry: true}, help: ['send', 'user-data']},
-    console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.',
+    console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Vamp never sends console settings, so it stopped the transfer there and sent none.',
       steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', 'If not, untick Console Settings on the PS5, tick only User data, and send again.'], fix: {retry: true}, help: ['send', 'user-data']},
     // GitHub #189: the PS5 read the save list and ran its speed check, then asked for nothing more (297 minutes there)
     upload_stalled: {title: 'The PS5 didn’t take the save', why: 'The PS5 connected and read the save list, then stopped asking for the save. Nothing came from it for several minutes, so Vamp stopped waiting. Your edits are still on this computer.',
@@ -1576,17 +1576,17 @@
     + pbVodka(p.vodka)
     + (p.account ? `<p class="pb-where"><span>Xbox account checked:</span> <code dir="ltr" data-no-i18n>${esc(p.account)}</code></p>` : '')
     + (p.live?.length ? `<p class="pb-where gs-live">${gsSpans(p.live)}</p>` : '');
-  // vodkawrite-162: where a VODKA write was refused, or the version that doesn't read and the copy Save Garage kept
+  // vodkawrite-162: where a VODKA write was refused, or the version that doesn't read and the copy Vamp kept
   // (error.vodka; paths never translated)
   const pbPath = (label, path) => path ? `<p class="pb-where"><span>${label}</span> <code dir="ltr" data-no-i18n>${esc(path)}</code></p>` : '';
   function pbVodka(v) {
     if (!v) return '';
     if (v.code === 'vodka_unreadable') return (v.why ? `<p class="pb-where"><span>What’s wrong with it:</span> <span>${esc(ERR[v.why] || PLAT_DAMAGED)}</span></p>` : '')
-      + pbPath('The version that doesn’t read:', v.folder) + pbPath('A copy Save Garage kept of this save:', v.backup);
+      + pbPath('The version that doesn’t read:', v.folder) + pbPath('A copy Vamp kept of this save:', v.backup);
     if (v.code === 'vodka_not_removed') return pbPath('The folder to delete:', v.folder);
     return pbPath('VODKA’s save folder:', v.path)
       + (v.programFiles ? '<p class="pb-where"><span>This folder is inside Program Files, where only an administrator can change files.</span></p>' : '')
-      + pbPath('A folder Save Garage couldn’t remove (VODKA removes it itself):', v.left);
+      + pbPath('A folder Vamp couldn’t remove (VODKA removes it itself):', v.left);
   }
   // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
   // player guessing whether the zip was read at all)
@@ -1749,7 +1749,7 @@
   // its own, so its card said only "Error code: internal". Now Show details says which request it was and why
   // ("GET /api/local-library: TypeError: Failed to fetch"). The error keeps its name (AbortError, TimeoutError), so
   // callers that look for those still find them; never the query, which can hold the session token.
-  // statespeed-161: one that timed out (TimeoutError) is slow_answer, "Save Garage is taking long to answer", not internal
+  // statespeed-161: one that timed out (TimeoutError) is slow_answer, "Vamp is taking long to answer", not internal
   const noAnswer = (method, path, err) => Object.assign(new Error(String(err?.message || err || 'no answer')),
     {name: err?.name || 'Error', detail: `${method} ${String(path).split('?')[0]}: ${err?.name || 'Error'}: ${String(err?.message || err || 'no answer').slice(0, 200)}`, cause: err},
     err?.name === 'TimeoutError' ? {code: 'slow_answer'} : {});
@@ -2252,7 +2252,7 @@
     }
   }
 
-  // statespeed-161: the state poll timed out (slow_answer): the top bar says Save Garage is taking long to answer, and its
+  // statespeed-161: the state poll timed out (slow_answer): the top bar says Vamp is taking long to answer, and its
   // card (with the request under Show details) shows where the toasts do, once, unless another one is open; both go once
   // it answers again
   function slowSay(e) {
@@ -2372,7 +2372,7 @@
     const g = st.garlic;
     const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Signed in to GarlicSaves'];
     const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
-      : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Save Garage is taking long to answer</b></span>' : '';
+      : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Vamp is taking long to answer</b></span>' : '';
     const html = st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : [
       down,
@@ -3587,7 +3587,7 @@
   const snapshotWhy = sn => [sn?.older && 'A newer download exists.', sn?.sent && 'This download was sent to the PS5 before.'].filter(Boolean).join(' ');
   // ps5changed-162 (GitHub #445, wilksyae): a player who played GTA VI on the PS5 during a long decrypt wait, and saved,
   // lost that progress on send-back without a word. Xbox can compare (xbox_cloud_changed, from the cloud's own list); a
-  // PS5 can't: on a send-back it only asks for the catalogue and the files Save Garage offers, and says nothing about the
+  // PS5 can't: on a send-back it only asks for the catalogue and the files Vamp offers, and says nothing about the
   // save it holds now. So the Send back step says not to play meanwhile (NO_PLAY), and when the download was made
   // (state.snapshot.date, its folder's name: this computer's time), before the delete step. Nothing to tick: a note only.
   function sendSinceNote(st) {
@@ -3871,7 +3871,7 @@
   // keeps its saves as plain files (engine/vodka.py; docs/API.md, "VODKA saves"). On Windows and Linux, on this computer,
   // Connect offers VODKA on this PC: VODKA's saves (found where VODKA keeps them, or in a folder the player chooses), Open
   // to edit one like an Xbox save, then Where you'll play it, VODKA, puts it back into VODKA's folder as a new version,
-  // with VODKA's game closed and a copy of the save it replaces kept in Save Garage's data folder. A save from a PS5
+  // with VODKA's game closed and a copy of the save it replaces kept in Vamp's data folder. A save from a PS5
   // download or an Xbox file goes into VODKA the same way (VODKA is a destination there too), and a VODKA save goes to a
   // PS5 or an Xbox through the destinations that were there. Experimental: not tested with VODKA by players yet.
   let vodka = null, vodkaAsked = false, vodkaTyped = '', vodkaBusy = null, vodkaErr = null;
@@ -3904,7 +3904,7 @@
         ${f.saves.length ? `<div class="fields">${f.saves.map(sv => vodkaRow(f, sv, off)).join('')}</div>`
           : '<p class="note">No story saves in this folder yet. Play VODKA and save once, then look again.</p>'}
         ${f.legacy?.length ? '<p class="note">Some saves are in VODKA’s older layout. Start VODKA once, so it updates them, then look again.</p>' : ''}</div>`).join('')
-      : '<div class="callout">Save Garage didn’t find VODKA’s saves on this PC. Choose VODKA’s save folder below.</div>';
+      : '<div class="callout">Vamp didn’t find VODKA’s saves on this PC. Choose VODKA’s save folder below.</div>';
     const where = VODKA_WHERE[vodka.system] || '';
     const pick = `<details class="other-save" data-keep="vodkaFolder" ${!folders.length || S.keep.vodkaFolder ? 'open' : ''}><summary>${ic('chevron-down')}Choose VODKA’s save folder</summary>
         <form data-form="vodka-folder" class="vodka-pick"><label class="note" for="vodka-path">Paste the path of VODKA’s data folder, the one that holds 7952987A.</label>
@@ -3914,13 +3914,13 @@
         ${vodka.chosen ? '<button class="link" type="button" data-act="vodka-forget">Forget the folder I chose</button>' : ''}</details>`;
     return `${run}<ol class="how plat-steps"><li><strong>Open a save below. Edit it, then save your edits.</strong></li>
         <li><strong>Close VODKA. Then, under Where you’ll play it, choose VODKA and click Put it in VODKA’s saves.</strong></li>
-        <li><strong>Start VODKA and load the save. Save Garage keeps a copy of the save it replaces.</strong></li></ol>
+        <li><strong>Start VODKA and load the save. Vamp keeps a copy of the save it replaces.</strong></li></ol>
       <p class="note">A save from your PS5 or an Xbox goes into VODKA the same way: open it here, then choose VODKA under Where you’ll play it.</p>
       ${keys}${list}<div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh" ${off}>${ic('search')}Look again</button></div>
       ${vodkaErr ? problemCard(vodkaErr, {level: 3, ctx: {errText: platErr, perm: false}}) : ''}${pick}`;
   }
   const vodkaPanel = () => `<section class="panel local-file vodka-panel" aria-labelledby="vk-h"><div class="lf-head"><h2 class="h3" id="vk-h">VODKA on this PC</h2>${riskTag('vodka')}</div>
-      <p class="detail">VODKA runs the Xbox Series version of GTA VI on a PC. Save Garage opens its saves and edits them like Xbox saves.</p>
+      <p class="detail">VODKA runs the Xbox Series version of GTA VI on a PC. Vamp opens its saves and edits them like Xbox saves.</p>
       <div data-vodka>${vodkaBody()}</div></section>`;
   const vodkaFold = () => vodkaHere() ? `<details class="other-save" data-keep="vodka" ${S.keep.vodka ? 'open' : ''}><summary>${ic('chevron-down')}VODKA on this PC</summary>${vodkaPanel()}</details>` : '';
   // on Choose your console (Windows), under the two consoles and Open a save file from this computer
@@ -3941,15 +3941,15 @@
     vodkaLoad();
     if (!vodka) return '<p class="loading" role="status">Looking for VODKA’s saves…</p>';
     const f = vodkaFolderFor(), P = o.P;
-    if (!f) return '<div class="callout">Save Garage didn’t find VODKA’s saves on this PC. On the Connect step, open VODKA on this PC and choose VODKA’s save folder.</div>';
+    if (!f) return '<div class="callout">Vamp didn’t find VODKA’s saves on this PC. On the Connect step, open VODKA on this PC and choose VODKA’s save folder.</div>';
     const has = f.saves.some(x => x.slot === o.slot), ready = keysReady() && !vodka.running;
     const r = P.result && P.result.target === 'vodka' && P.result.slot === o.slot ? P.result : null;
     const done = r ? `<div class="callout info plat-done" role="status" tabindex="-1"><div><strong>The save is in VODKA’s saves.</strong> <span data-no-i18n>${esc(r.slot)} · v${esc(r.version)}</span></div>
         ${r.backup ? `<div><span>A copy of the save it replaced:</span> <span class="fn" data-no-i18n>${esc(r.backup)}</span></div>` : ''}<div>Start VODKA and load the save.</div></div>` : '';
-    return `<p class="detail">Save Garage puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.</p>
+    return `<p class="detail">Vamp puts this save into VODKA’s saves, in the slot you choose, as a new version. VODKA reads the newest version.</p>
       <p class="detail"><span>VODKA’s save folder:</span> <span class="fn" data-no-i18n>${esc(f.path)}</span></p>
       ${vodka.running ? `<div class="callout warn" role="status"><strong>VODKA is running.</strong> Close VODKA, then click Look again.</div><div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh">${ic('search')}Look again</button></div>` : ''}
-      ${o.slotPick}<p class="note">${has ? 'This replaces the save in that slot. Save Garage keeps a copy of it in its own data folder first.' : 'That slot is empty in VODKA, so the save goes in as a new save.'}</p>
+      ${o.slotPick}<p class="note">${has ? 'This replaces the save in that slot. Vamp keeps a copy of it in its own data folder first.' : 'That slot is empty in VODKA, so the save goes in as a new save.'}</p>
       <ol class="how plat-steps"><li><strong>Close VODKA, then click Put it in VODKA’s saves.</strong></li>
         <li><strong>Start VODKA and load the save. An edited save is dated now, so it is the newest save the game lists.</strong></li></ol>
       ${o.unsaved}${o.keys}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'vodka' ? 'spinner' : 'pc')}${P.busy === 'vodka' ? 'Writing the save…' : 'Put it in VODKA’s saves'}</button></div>${o.err}${done}`;
@@ -4007,7 +4007,7 @@
   // transfer can't work (it goes through the Xbox app on Windows: state.xboxCloud.supported is false), so Connect is the
   // PS5's and Open a save file's, as before, and one line says why there is no Xbox. A choice of Xbox kept in this
   // browser (SGPlatformChoice.wantedXbox) is not used there: the same line says so, in a callout
-  const XBOX_NEEDS_WIN = 'Xbox saves need Save Garage on Windows (it uses the Xbox app).';
+  const XBOX_NEEDS_WIN = 'Xbox saves need Vamp on Windows (it uses the Xbox app).';
   function xboxWinNote() {
     if (!(IS_MAC || IS_LINUX) || window.SGPlatformChoice?.isSupported?.() === true) return '';
     return window.SGPlatformChoice?.wantedXbox?.()
@@ -4216,14 +4216,14 @@
     return S.own;
   }
   // 1.62.0 (GitHub #435): a field changed after a Save isn't in use until Save is pressed again, so the form says so
-  // and "Saved." goes, instead of the form showing one choice while Save Garage uses the saved one
+  // and "Saved." goes, instead of the form showing one choice while Vamp uses the saved one
   function ownDirty(st) {
     const o = st.ownPs5 || {}, v = S.own;
     if (!o.on || !v?.on) return false;
     return String(v.host ?? '').trim() !== String(o.host ?? '') || String(v.keyPort).trim() !== String(o.keyPort)
       || String(v.jobPort).trim() !== String(o.jobPort) || (v.use === 'busy' ? 'busy' : 'first') !== o.use;
   }
-  const ownNote = st => ownDirty(st) ? '<p class="own-unsaved" role="status">Not saved yet. Save Garage keeps using the setting shown above until you press Save.</p>'
+  const ownNote = st => ownDirty(st) ? '<p class="own-unsaved" role="status">Not saved yet. Vamp keeps using the setting shown above until you press Save.</p>'
     : S.own?.saved && st.ownPs5?.on ? '<p class="own-saved" role="status">Saved. It is used from now on, no restart needed.</p>' : '';
   // a field of the form changed: "Saved." goes and the note is set in place, so the field being typed in keeps focus
   function ownEdited() {
@@ -4556,7 +4556,7 @@
           <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
         <p class="note">Windows asks for your permission first. Vamp then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Vamp only and from your home network only. Nothing changes if you say no.</p>
         ${f.elsewhere?.length ? fwCheckedHTML(f) : ''}
-        ${f.public?.length && !FW.publicToo ? '<p class="note">Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.</p>' : ''}
+        ${f.public?.length && !FW.publicToo ? '<p class="note">Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Vamp on Public networks.</p>' : ''}
         ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
@@ -4572,7 +4572,7 @@
         why, steps: [...(pubHere ? [FW_PUBLIC_STEP] : []), ...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
         raw: 'Reason: ' + (FW.reason || 'unknown') + (FW.code != null ? '. Exit code: ' + FW.code : '') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')
           + '. Asked for: ' + (f.askedPublic ? 'private and Public networks' : 'private networks') + (pub ? '. Public networks: ' + f.public.join(', ') + (f.publicMissing?.length ? '. Missing on Public: ' + f.publicMissing.join(', ') : '') : '')
-          + '. Save Garage rules Windows lists: ' + (ours.length ? ours.join('; ') : 'none') + (f.rulesError ? '. Rule list error: ' + f.rulesError : '')},
+          + '. Vamp rules Windows lists: ' + (ours.length ? ours.join('; ') : 'none') + (f.rulesError ? '. Rule list error: ' + f.rulesError : '')},
         {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}` + (pub && FW_PUBLIC_RETRY.includes(reason) ? `<p class="pb-where"><span>${esc(FW_PUBLIC_WHY)}</span></p>` : ''),
           fixHtml: (pubHere ? fwPublicHTML(f, true) : '') + `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
         + (['blocked', 'third_party', 'timeout', 'service'].includes(reason) ? '' : fwManualHTML(f)));
@@ -4779,7 +4779,7 @@
   };
   // awake-161 (GitHub #380): while a job or a background decrypt runs, the engine keeps the computer from sleeping
   // (state.awake, true only when the OS took it); said on each waiting card so a player leaving it overnight knows
-  const AWAKE_NOTE = 'Save Garage keeps this computer awake while it waits.';
+  const AWAKE_NOTE = 'Vamp keeps this computer awake while it waits.';
   const awakeNote = (tag = 'div') => S.state?.awake ? `<${tag} class="detail awake-note">${esc(AWAKE_NOTE)}</${tag}>` : '';
   const DEC_POOL = {
     both: ['A community console in the Vamp pool is trying too, alongside GarlicSaves', 'pool console trying too'],
@@ -4912,8 +4912,8 @@
     const x = (st.slots || []).find(s => s.file === file) || (st.skipped || []).find(s => s.file === file);
     if (!x) return;
     const name = label(x) + (x.subtitle ? ': ' + missionName(x) : '');
-    const msg = [T('Remove this save from what Save Garage sends to your PS5?'), name,
-      T('Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.'),
+    const msg = [T('Remove this save from what Vamp sends to your PS5?'), name,
+      T('Vamp keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.'),
       T('At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.')];
     if (dirtySlots(st).some(s => s.file === file)) msg.push(T('Edits you haven’t saved to this save are lost.'));
     if (!confirm(msg.join('\n\n'))) return;
@@ -11212,12 +11212,12 @@
     ['7b3af719', 'Trousers, shorts or skirt'], ['85fc2386', 'Shoes'], ['74b680fb', 'Socks'], ['a037e99f', 'Hat'], ['31ef8d0c', 'Mask'],
     ['671df70d', 'Glasses'], ['01add2ee', 'Watch'], ['0c065c44', 'Bracelet'], ['a94cdcc3', 'Necklace'], ['5f8d7725', 'Earrings'],
     ['3edc3c10', 'Bra or bikini top'], ['75eb6957', 'Underwear'], ['2d09b655', 'Swimsuit'], ['f5da1b9e', 'Bag']];
-  // what the repo knows a hash as (the engine's 'what'), for "Save Garage knows this hash as ..."
+  // what the repo knows a hash as (the engine's 'what'), for "Vamp knows this hash as ..."
   const AH_WHAT = {head: 'A head', eyes: 'Eyes', hair: 'A hairstyle', haircolour: 'A hair colour', brows: 'Brows', beard: 'A beard',
     beardColour: 'A beard colour', lashes: 'Lashes', overlay: 'Make-up or a skin overlay', skin: 'A skin tone', tattoo: 'A tattoo',
     piece: 'A piece of clothing', hands: 'Hands', feet: 'Feet', body: 'A body shape or build', teeth: 'Teeth or eye caps', item: 'An item that isn’t part of a look'};
   const AH_WARN_H = 'Experimental: a custom hash may not work.';
-  const AH_WARN = 'Save Garage writes the hash into the part you pick, the way a look’s own piece of that part is written. A hash the game doesn’t expect for that part may not show, may show wrongly, or may make the game load the character oddly.';
+  const AH_WARN = 'Vamp writes the hash into the part you pick, the way a look’s own piece of that part is written. A hash the game doesn’t expect for that part may not show, may show wrongly, or may make the game load the character oddly.';
   const AH_BACKUP = {lucia: 'Always keep the backup of your save. To undo it, put Lucia’s own look back above.',
     jason: 'Always keep the backup of your save. To undo it, put Jason’s own look back above.'};
   const AH_AFTER = {lucia: 'Custom hashes are in Lucia’s look. If the game doesn’t show them, shows them wrongly or loads her oddly, put her own look back in NPC swap and send the save again, or use your backup.',
@@ -11248,20 +11248,20 @@
     const r = A.r;
     if (!r || A.rWho !== who) return '';
     if (r.verdict === 'bad') return `<p class="note warn ah-res" role="status">${esc(AH_BAD)}</p>`;
-    if (!r.hash) return `<p class="note warn ah-res" role="status">${esc('Save Garage couldn’t check this hash. Try again.')}</p>`;   // no answer (the web demo has none)
+    if (!r.hash) return `<p class="note warn ah-res" role="status">${esc('Vamp couldn’t check this hash. Try again.')}</p>`;   // no answer (the web demo has none)
     const head = `<p class="ah-res-h"><code data-no-i18n>0x${esc(r.hash.toUpperCase())}</code> ${r.name ? `<b data-no-i18n>${esc(r.name)}</b>` : `<b class="is-unknown">${esc('Unknown hash')}</b>`}
         ${r.how === 'decimal' ? `<span class="note">${esc('Read as a whole number.')}</span>` : r.how === 'name' ? `<span class="note">${esc('Read as a name the game hashes.')}</span>` : ''}</p>`;
     let say = '', can = false;
     if (r.verdict === 'ok') {
       can = true;
-      say = `<p class="note">${esc('Save Garage knows this hash as this part.')}</p>`
-        + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'Save Garage has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
+      say = `<p class="note">${esc('Vamp knows this hash as this part.')}</p>`
+        + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'Vamp has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
     } else if (r.verdict === 'unknown') {
       can = true;
-      say = `<p class="note warn">${esc('Save Garage doesn’t know this hash, so it can’t check that it is a kit for this part.')}</p>
+      say = `<p class="note warn">${esc('Vamp doesn’t know this hash, so it can’t check that it is a kit for this part.')}</p>
         <label class="check ah-anyway-box"><input type="checkbox" data-ah-anyway data-who="${who}" ${A.anyway ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc('Write it anyway. I know it may not work.')}</span></label>`;
     } else if (r.verdict === 'wrong_part') {
-      say = `<p class="note warn"><span>${esc('Save Garage knows this hash as another part, so it isn’t written on this one:')}</span> <b>${esc(AH_WHAT[r.what] || AH_WHAT.item)}</b></p>`;
+      say = `<p class="note warn"><span>${esc('Vamp knows this hash as another part, so it isn’t written on this one:')}</span> <b>${esc(AH_WHAT[r.what] || AH_WHAT.item)}</b></p>`;
     } else if (r.verdict === 'other_body') {
       say = `<p class="note warn">${esc(who === 'jason' ? 'This hash is made for Lucia’s body, so it isn’t written on Jason.' : 'This hash is made for Jason’s body, so it isn’t written on Lucia.')}</p>`;
     }
@@ -11278,7 +11278,7 @@
         <label class="ah-f"><span>${esc('Part')}</span><select data-ah-part data-who="${who}" ${on ? '' : 'disabled'}>${opts}</select></label>${slot}
         <label class="ah-f ah-f-hash"><span>${esc('Hash')}</span><input type="text" class="ip" id="ah-hash-${who}" data-ah-hash data-who="${who}" value="${esc(A.text || '')}" maxlength="96" spellcheck="false" autocomplete="off" placeholder="${esc(T('0xABCDEF12, a number or a name'))}" aria-describedby="ah-hash-d-${who}" ${on ? '' : 'disabled'}></label>
         <button type="submit" class="btn small" ${on && !A.busy ? '' : 'disabled'}>${esc('Check this hash')}</button></form>
-      <p class="note" id="ah-hash-d-${who}">${esc('Any of these: 0xABCDEF12, abcdef12, a whole number, or a name the game hashes. Save Garage shows the hash’s name when it knows it.')}</p>`;
+      <p class="note" id="ah-hash-d-${who}">${esc('Any of these: 0xABCDEF12, abcdef12, a whole number, or a name the game hashes. Vamp shows the hash’s name when it knows it.')}</p>`;
     const picked = list.length ? `<h4 class="ah-sub">${esc('Picked, written when you save')}</h4><ul class="ah-list">${list.map((e, i) => ahRow(who, e, i, on)).join('')}</ul>` : '';
     const inSave = !list.length && saved.length ? `<h4 class="ah-sub">${esc('In the save')}</h4><ul class="ah-list">${saved.map((e, i) => ahRow(who, e, i, false)).join('')}</ul>` : '';
     const after = saved.length || ahOn(s.file, who, c?.own) ? `<div class="callout warn ah-after" role="note">${sign('caution')}<span>${esc(AH_AFTER[who])}</span></div>` : '';
@@ -11835,7 +11835,7 @@
       const A = S.wd.ah || {}, r = A.r;
       if (a === 'ns-ah-x') { await onCharLooks('cl-ah-x', {dataset: {who, i: b.dataset.i}}); $('.ns-hash .ah-list button, #ns-hash-h')?.focus({preventScroll: true}); return; }
       if (!wdExp() || !r?.hash || A.rWho !== who || !['ok', 'unknown'].includes(r.verdict)) return;
-      if (r.verdict === 'unknown' && !A.anyway) { toast(T('Tick “Write it anyway” first: Save Garage doesn’t know this hash.')); $('[data-ah-anyway]')?.focus(); return; }
+      if (r.verdict === 'unknown' && !A.anyway) { toast(T('Tick “Write it anyway” first: Vamp doesn’t know this hash.')); $('[data-ah-anyway]')?.focus(); return; }
       const e = {part: A.rPart, hash: r.hash, ...(A.rPart === 'piece' && r.slot ? {slot: r.slot} : {}), ...(r.verdict === 'unknown' ? {anyway: true} : {})};
       await onCharLooks('cl-ah-add', {dataset: {who}, ahEntry: e});
       A.r = null; A.text = ''; A.anyway = false;
@@ -11902,7 +11902,7 @@
     const tone = val > lim2 ? 'is-over' : (soft != null ? val > soft : pct >= 85) ? 'is-warn' : cls;
     return `<span class="ga-bar" aria-hidden="true"><span class="${tone}" style="width:${pct}%"></span></span>`;
   };
-  // the Inventory slots tile: a character's slots after the picks, of the most Save Garage writes (itemCap: 5,792 for
+  // the Inventory slots tile: a character's slots after the picks, of the most Vamp writes (itemCap: 5,792 for
   // most characters), and how many are free. limit: the slots most saves stay under; soft: where its bar turns amber.
   // The Wardrobe's HUD and, from 1.61.0, Add guns (qol_161 item 7: adding every gun or part filled an inventory and
   // nothing on the Guns tab showed it)
@@ -12362,7 +12362,7 @@
     return out.join(' ');
   }
   // 1.61.0 (storyblock.py SHOP STEPS; Discord, echtluca: stuck in Chapter 2 at a clothes store step after unlocking all
-  // clothes): the missions this save hasn't finished whose step has the player buy clothes at a shop Save Garage has no
+  // clothes): the missions this save hasn't finished whose step has the player buy clothes at a shop Vamp has no
   // item list for (Afternoon Delight, Watch It). Nothing can be left out for them, so the page says so before a bulk
   // clothing add (sbShopNote) and after one (sbShopToast). Said only when the save's progress shows them not finished
   const sbShops = file => (sbOf(file)?.known ? sbOf(file).shopSteps || [] : []).filter(m => !m.done);
@@ -12370,7 +12370,7 @@
     const left = sbShops(file);
     if (!left.length) return '';
     return `<div class="callout warn sb-shopnote" role="note"><p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(left.map(m => m.title).join(', '))}</span></p>
-        <p>${esc('With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.')}</p>
+        <p>${esc('With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Vamp doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.')}</p>
         ${button ? `<p class="note">${esc('Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.')}</p>
         <div class="row"><button type="button" class="btn small" data-act="sb-rmclothes">${ic('arrow-right', true)}Open Remove owned clothing</button></div>` : ''}</div>`;
   }
@@ -13782,7 +13782,7 @@
   // 1.61.0 (Discord, 12 and 13 Dec: the fur mask, the rat mask and the furry head gone after a load or when the outfit is
   // put on; engine outfits.py HEAD TIP): the novelty heads and masks, the Mascot outfit's head and the try-on masksnovelty
   // pieces, are what the game takes off most, even at the car trunk. Said where they are picked ('headPieces', r.head)
-  const HEAD_TIP = 'The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found them gone after a load or when the outfit was put on, even at the car trunk. Save Garage writes the mask as you pick it, and nothing in the save can make the game keep it on.';
+  const HEAD_TIP = 'The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found them gone after a load or when the outfit was put on, even at the car trunk. Vamp writes the mask as you pick it, and nothing in the save can make the game keep it on.';
   const headTipLi = ids => ids?.length ? `<li class="of-head">${esc(HEAD_TIP)}</li>` : '';
   const oeHeads = file => new Set(OE.data[file]?.headPieces || []);
   // 1.61.0 (GitHub #401; engine outfits.py PHOTO LOCK): the game greys out most of Photo Studio while the Stripper or a
@@ -17408,9 +17408,9 @@
   const gaCallWanted = (X, a) => { const m = X.byId.get(a.model); return !!(m?.callable && !m.special && !a.edition && !a.police && !a.policeSpec && !a.standout); };
   const GA_CALL_OFF = 'Without Call it with ScooterBrothers, a plane, helicopter or military vehicle parked in a garage doesn’t show in ScooterBrothers, and it can clip and explode inside the garage.';
   // 1.62.0 (Discord, biggestcomet41: "unchecking call with scooter bros literally just deletes it when loading the
-  // game"): Save Garage deletes nothing when the box is unticked, it adds the vehicle under its own item, but players
+  // game"): Vamp deletes nothing when the box is unticked, it adds the vehicle under its own item, but players
   // report the game then removes it as the save loads. So unticking asks first, and the note under the box says so
-  const GA_CALL_OFF_GONE = 'Players report the game removes such a vehicle when the save loads, so it is gone from the garage and from Save Garage too.';
+  const GA_CALL_OFF_GONE = 'Players report the game removes such a vehicle when the save loads, so it is gone from the garage and from Vamp too.';
   const GA_CALL_OFF_ASK = 'This vehicle can only be reached in the game as a ScooterBrothers call. Without the call it goes in under its own name, which ScooterBrothers doesn’t list, and players report the game removes it when the save loads. Untick Call it with ScooterBrothers anyway?';
   const GA_CALL_DUP = 'You already have this road car, or another vehicle is called as it, so ScooterBrothers may show two cars with this name. Pick a road car you don’t own.';
   const GA_SPECIAL_CALL = 'Call these from a wide open area, such as a field or an empty car park, away from traffic: they are very large. If the game crashes when one is delivered, remove it under Your garages and tell us your console and where you called it.';
@@ -18856,7 +18856,7 @@
   // The save keeps no configuration number for a car, only its part words (garage.py A PARKED CAR'S CONFIGURATION), so
   // the list says beside it that it is shown only, not written. Here, in the studio's block, as the studio's and the
   // Mod shop's 3D options both draw it
-  const GE_CFG_NOTE = 'Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.';
+  const GE_CFG_NOTE = 'Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Vamp doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.';
   function geCfgSel(src, cfgs) {
     if (!src.gv || cfgs.length < 2) return '';
     return `<label class="m3d-opt">Look <select data-ge-sel="cfg" aria-describedby="ge-cfg-note" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>
@@ -23886,7 +23886,7 @@
       : ({not_parked: 'CAN’T BE SAVED on this car: it isn’t parked in one of your garages. Park it in a garage in the game, save, download again. What you pick is only shown in 3D.',
           no_record: 'CAN’T BE SAVED on this car: the save has no record for it. Pick a car parked in one of your garages. What you pick is only shown in 3D.',
           shared: 'CAN’T BE SAVED on this car: two cars share its record. What you pick is only shown in 3D.',
-          called: 'CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)]
+          called: 'CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Vamp can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.'}[(car.v?.callOnly && car.v.modWhy === 'layout' ? 'called' : car.v.modWhy)]
         || `CAN’T BE SAVED on this car (${car.v.modWhy || 'unknown reason'}). What you pick is only shown in 3D.`);
     return `<p class="pm-warn mm-warn">${esc(note)}</p>`;
   }
@@ -26079,10 +26079,10 @@
         <div class="fields">${unread}${list.length ? list.map(card).join('') : '<p class="note">No story mission this save hasn’t finished has its items owned already.</p>'}${sbNotListed(s.file)}</div></div>`;
   }
   // 1.61.0 (artthebum: a Chapter 2 mission stuck after every garment was added; .baby.boy: a mission that wants a new top
-  // and trousers; #358: Watch It's "Buy one of the outfits" at Nola): a mission whose shop step sells clothes Save Garage
+  // and trousers; #358: Watch It's "Buy one of the outfits" at Nola): a mission whose shop step sells clothes Vamp
   // has no item list for can't be listed above. Remove owned clothing takes bought clothes out (not the story's), so
   // the shop has something to sell again
-  const sbNotListed = file => `<div class="callout info sb-notlisted" role="note">${sbShops(file).length ? `<p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(sbShops(file).map(m => m.title).join(', '))}</span></p>` : ''}<p>${esc('Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter 4)? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.')}</p>
+  const sbNotListed = file => `<div class="callout info sb-notlisted" role="note">${sbShops(file).length ? `<p><span>${esc('Not finished yet in this save, with a step that has you buy clothes at a shop:')}</span> <span data-no-i18n>${esc(sbShops(file).map(m => m.title).join(', '))}</span></p>` : ''}<p>${esc('Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter 4)? Vamp doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.')}</p>
       <p>${esc('Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.')}</p>
       <div class="row"><button type="button" class="btn small" data-act="sb-rmclothes">${ic('arrow-right', true)}Open Remove owned clothing</button></div></div>`;
 
@@ -26749,7 +26749,7 @@
       : l.key === 'bret' ? 'Sets the count only: deck progress isn’t in the save.'
       // 1.61.0 (#278): the gold edit writes no best time (the gold target times aren't known), so a slower run the
       // player finishes becomes the record and sets the medal back down, map included
-      : l.key === 'racechallenges' ? 'Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.'
+      : l.key === 'racechallenges' ? 'Sets the checklist count. Where Vamp writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.'
       : 'Sets the checklist count; the individual results aren’t written, since no save has one played to copy.';
     // 1.57.0 (#251): Bret's decks count the Total, what the game's progress menu shows; where his contact page's own
     // counter differs (as Vamp 1.56.0 left it), both are shown
@@ -28205,9 +28205,9 @@
           <span class="ms-stop-c fig"><b>${c.done}</b>/${c.of}</span>
           ${c.n === cur && d.upNext ? '<span class="ms-here">You’re here</span>' : c.done >= c.of ? `<span class="ms-ok">${ic('check')}<span>Done</span></span>` : ''}
           <span class="ms-stop-bar" aria-hidden="true"><i style="width:${c.of ? Math.round(c.done / c.of * 100) : 0}%"></i></span></button>`).join('')}</div>`;
-    const warn = !d.known ? '<div class="callout warn">Save Garage can’t read this save’s mission records, so no mission is marked done.</div>' : '';
+    const warn = !d.known ? '<div class="callout warn">Vamp can’t read this save’s mission records, so no mission is marked done.</div>' : '';
     const unknown = d.unknown?.length ? `<p class="note">${esc(`${d.unknown.length} story records in this save aren’t named here yet.`)}</p>` : '';
-    const how = `<details class="ms-how" data-keep="msHow" ${S.keep.msHow ? 'open' : ''}><summary>How Save Garage reads this</summary>
+    const how = `<details class="ms-how" data-keep="msHow" ${S.keep.msHow ? 'open' : ''}><summary>How Vamp reads this</summary>
         <p>A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.</p>
         <p>The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.</p>
         <p>Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.</p></details>`;
@@ -28609,12 +28609,12 @@
       <div class="row"><button class="btn small primary" type="button" data-act="open-kept" data-id="${esc(k.id)}" ${running() ? 'disabled' : ''}>${ic('send', 1)}Open it to send</button>${onThisComputer() ? folderButton(k.id) : ''}</div></div>`;
   }
   // sendloop-162 (GitHub #444): the same with an edited file waiting to go to the PS5 (Send to PS5 with no download open,
-  // or Choose your save file). The page said only "Save Garage needs one download from your PS5 first", and a player
+  // or Choose your save file). The page said only "Vamp needs one download from your PS5 first", and a player
   // who had deleted the PS5's save got nothing from a download, opened the file again, pressed Send and was back on
   // Download. The file goes into this download instead (open-kept, then autoPackReturn): no new download is needed.
   const keptFileCard = k => `<div class="callout warn kept-send kept-file" role="note" data-kept-send data-kept-file>
       <strong>Already deleted the GTA VI save on your PS5?</strong>
-      <p>Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.</p>
+      <p>Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Vamp kept on this computer instead.</p>
       <p>Your file replaces the same save in it. The other saves go back as they are in that download.</p>
       <p class="detail">Download date: ${when(k.date)}</p>
       ${k.sent ? '<p class="detail">This download was sent to the PS5 before.</p>' : ''}
@@ -28831,7 +28831,7 @@
           <p>Standout vehicle photos: DKSus17’s own, taken on his PS5.</p></section>
         <section aria-labelledby="cr-missions"><h2 id="cr-missions">Mission images and descriptions</h2>
           <p>The mission pictures on the Missions tab are from GTABase.com, resized.</p>
-          <p>Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.</p>
+          <p>Some mission descriptions are short summaries written for Vamp from GTABase.com’s mission guides, in English. The others are the game’s own text.</p>
           <ul class="src-links" data-no-i18n><li>${outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')}</li></ul></section>
         <section aria-labelledby="cr-3d"><h2 id="cr-3d">3D models</h2>
           <p>The 3D views use Vamp’s own 3D models, exported from the game’s files and hosted at savegarage.dev, not bundled with the app. The viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>
@@ -28855,20 +28855,20 @@
   const DC_PLACES = [
     ['help', 'Need help?', '#general-support', 'Post in the support channels: this one for the app itself, or the one for your topic, like cars or outfits. Say what you tried and what you see.'],
     ['sparkles', 'Have an idea?', '#feature-requests', 'Ask for a feature there, and see what others have asked for.'],
-    ['gauge', 'Is something down?', '#service-status', 'The status channel shows live whether GarlicSaves and Save Garage’s own services are up.']];
+    ['gauge', 'Is something down?', '#service-status', 'The status channel shows live whether GarlicSaves and Vamp’s own services are up.']];
   function viewDiscord() {
     const places = DC_PLACES.map(([icon, h, chan, p]) => `<li class="dc-place">
           <span class="porthole" aria-hidden="true">${ic(icon, icon === 'help')}</span>
           <div class="dc-place-b"><h3>${h}</h3><p class="dc-chan" data-no-i18n>${esc(chan)}</p><p>${p}</p></div></li>`).join('');
     return `
-      <section class="title-card dc-head" aria-labelledby="dc-h"><span class="chip">${ic('discord')}Community</span><h1 id="dc-h">Join the Save Garage Discord</h1>
-        <p>The Save Garage community: get help, share outfits, cars and saves, ask for features, and see updates and the live status channel.</p>
+      <section class="title-card dc-head" aria-labelledby="dc-h"><span class="chip">${ic('discord')}Community</span><h1 id="dc-h">Join the Vamp Discord</h1>
+        <p>The Vamp community: get help, share outfits, cars and saves, ask for features, and see updates and the live status channel.</p>
         <div class="row dc-join"><a class="btn primary" href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${ic('discord')}<span>Join the Discord</span>${ic('external', 1)}</a>
           <span class="note">Opens in your browser.</span></div></section>
       <div class="stack dc-body">
         <section aria-labelledby="dc-where"><h2 id="dc-where" class="h3">Where to go</h2>
           <ul class="dc-places" role="list">${places}</ul></section>
-        <div class="callout danger dc-safe"><strong>Stay safe.</strong> <span>Save Garage staff never DM you first asking for money or logins, and never ask you to paste commands. Anyone who does isn’t staff: don’t reply, and tell a moderator.</span></div>
+        <div class="callout danger dc-safe"><strong>Stay safe.</strong> <span>Vamp staff never DM you first asking for money or logins, and never ask you to paste commands. Anyone who does isn’t staff: don’t reply, and tell a moderator.</span></div>
         <div class="row"><button class="btn" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
       </div>`;
   }
@@ -30570,8 +30570,8 @@
       // 1.62.0 (backoff-162): in a free wait, between two looks at the busy backup service (its status, a few bytes; the
       // save goes only once it has a free place), when it is asked again (state.job.crypto[key].backupIn, app.py)
       const againIn = Number.isInteger(c.backupIn) && c.backupIn >= 0 && (waiting || c.service === 'backup') ? c.backupIn : null;
-      const busyAgain = againIn == null ? '' : pool ? `The Save Garage pool is busy, checking again in ${againIn} s`
-        : `Save Garage’s backup service is busy, checking again in ${againIn} s`;
+      const busyAgain = againIn == null ? '' : pool ? `The Vamp pool is busy, checking again in ${againIn} s`
+        : `Vamp’s backup service is busy, checking again in ${againIn} s`;
       const who = waiting ? freeWait(c.wait.why, c.wait.waiting)
         : busyAgain && c.service === 'backup' ? busyAgain
         : c.service === 'backup' ? backupWho
@@ -30596,24 +30596,24 @@
 
   // 1.61.0 (qol_161 item 8; Discord, xurebrec "is the save in my pc and can I turn off the pc", .12_1 "can I close save
   // garage", chrome710 "Is my save lost"): on the waiting and failure cards of a decrypt, an encrypt and the queues before
-  // them, whether Save Garage may be closed. Said only where it is so: Save Garage on this computer with a PS5 download
+  // them, whether Vamp may be closed. Said only where it is so: Vamp on this computer with a PS5 download
   // here (not a file opened on its own, not an Xbox's), and a job that hasn't reached the PS5: a download's decrypt once
   // its copy is here (its decrypting step, a decrypt's wait in the line, a decrypt_ failure), Save edits and the Send back
   // step's getting ready (send-prep, before the delete step) while they wait or fail on GarlicSaves or the backup
   // service. Never a send-back (its PS5 save may be deleted by then), a pairing, or a download still copying (nothing is
-  // here yet). How long the Save Garage line keeps a place (saveline.RESUME_FOR, 5 minutes) its own card says already;
+  // here yet). How long the Vamp line keeps a place (saveline.RESUME_FOR, 5 minutes) its own card says already;
   // GarlicSaves' queue keeps none for a closed app, so nothing is said about one.
-  // ps5changed-162 (GitHub #445, wilksyae): "You can close Save Garage" on a waiting card read as "nothing to lose by
+  // ps5changed-162 (GitHub #445, wilksyae): "You can close Vamp" on a waiting card read as "nothing to lose by
   // closing", yet closing gives up the place in the wait (GarlicSaves' queue keeps none for a closed app). A waiting card
-  // now says so (CLOSE_OK_WAIT); a wait in the Save Garage line says its place is kept for 5 minutes (CLOSE_OK_LINE, as
+  // now says so (CLOSE_OK_WAIT); a wait in the Vamp line says its place is kept for 5 minutes (CLOSE_OK_LINE, as
   // the line's own card says). A failure card waits on nothing, so it keeps CLOSE_OK. The same waiting cards, and the
   // Send back step (sendSinceNote), also say not to play GTA VI on the PS5 meanwhile (NO_PLAY): on a send-back the PS5
-  // only asks for the files Save Garage offers and tells nothing about the save it has now, so a save made in the game
+  // only asks for the files Vamp offers and tells nothing about the save it has now, so a save made in the game
   // after the download can't be found before it is replaced. Shown on the phone too (noPlay isn't about this computer).
-  const CLOSE_OK = 'You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.';
-  const CLOSE_OK_WAIT = 'You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.';
-  const LINE_KEEPS = 5;           // minutes the Save Garage line keeps a place for a closed app (saveline.RESUME_FOR)
-  const CLOSE_OK_LINE = `You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for ${LINE_KEEPS} minutes after you close it, then you have to start the wait again.`;
+  const CLOSE_OK = 'You can close Vamp. Your PS5 save is untouched, and your download stays on this PC.';
+  const CLOSE_OK_WAIT = 'You can close Vamp safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.';
+  const LINE_KEEPS = 5;           // minutes the Vamp line keeps a place for a closed app (saveline.RESUME_FOR)
+  const CLOSE_OK_LINE = `You can close Vamp safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for ${LINE_KEEPS} minutes after you close it, then you have to start the wait again.`;
   const NO_PLAY = 'Don’t play GTA VI on the PS5 until your edited save is back: anything you save in the game meanwhile gets replaced.';
   const CRYPTO_FAIL = /^(garlic_|key_|backup_unreachable$|decrypt|resign_failed$|enc_cow_failed$)/;     // GarlicSaves', the backup service's
   const closeOkLine = (text = CLOSE_OK) => `<p class="note close-ok">${esc(text)}</p>`;
