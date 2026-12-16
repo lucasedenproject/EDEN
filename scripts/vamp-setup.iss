@@ -14,8 +14,8 @@ AppName=Vamp
 AppVersion={#AppVersion}
 AppVerName=Vamp {#AppVersion}
 AppPublisher=Vamp
-AppPublisherURL=https://discord.gg/3FK99QMQMj
-AppSupportURL=https://discord.gg/3FK99QMQMj
+AppPublisherURL=https://vampshop.base44.app
+AppSupportURL=https://vampshop.base44.app
 AppUpdatesURL=https://github.com/lucasedenproject/EDEN/releases
 AppComments=O editor do seu save, no seu computador.
 DefaultDirName={localappdata}\Vamp
@@ -46,6 +46,7 @@ VersionInfoVersion={#AppVersion}
 VersionInfoCompany=Vamp
 VersionInfoDescription=Instalador do Vamp
 VersionInfoProductName=Vamp
+VersionInfoOriginalFileName=Vamp-Setup.exe
 VersionInfoCopyright=Vamp
 
 [Languages]
