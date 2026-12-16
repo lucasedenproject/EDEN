@@ -2,6 +2,7 @@
 rem Builds build_out\dist\SaveGarage\SaveGarage.exe. Needs: pip install -r requirements.txt pyinstaller
 cd /d "%~dp0.."
 set ROOT=%CD%
+python "%ROOT%\scripts\make_wizard_art.py"
 python -m PyInstaller "%ROOT%\engine\main.py" --name SaveGarage --noconsole --onedir --noconfirm --clean ^
   --noupx ^
   --version-file "%ROOT%\scripts\vamp-version.txt" ^
