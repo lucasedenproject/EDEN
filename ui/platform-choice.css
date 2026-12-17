@@ -1,4 +1,4 @@
-/* Save Garage - the console choice on Connect (Windows only, ui/platform-choice.js).
+/* Vamp - the console choice on Connect (Windows only, ui/platform-choice.js).
    A MESMA CARA DO SITE: preto, sem fio em volta do cartao, nome em caixa alta e o brilho de
    dentro no lugar da borda. Era o unico lugar ainda com a superficie antiga (14 Dec 2026). */
 .sgpm-platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }

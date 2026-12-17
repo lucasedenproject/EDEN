@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 CoreyLyu76 (gta6-save-editor) and NotHGM - GNU GPL v3; NotHGM's parts also carry
+# Vamp - Copyright (C) 2026 CoreyLyu76 (gta6-save-editor) and NotHGM - GNU GPL v3; NotHGM's parts also carry
 # the additional terms in NOTICE. See LICENSE.
 """GarlicSaves client: decrypt, encrypt and transfer-key derivation, and the sign-in that gets this installation its
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import curlshim
 import winpath
-# With SAVEGARAGE_HTTP=python (Save Garage for Android and for iPhone, which have no curl to run) curl's command lines
+# With SAVEGARAGE_HTTP=python (Vamp for Android and for iPhone, which have no curl to run) curl's command lines
 # below are answered in this process by engine/curlshim.py, with the same output and exit codes; anywhere else this is
 # the subprocess module itself.
 subprocess = curlshim.subprocess_for_curl()
@@ -33,13 +33,13 @@ RATE_WINDOW = 60
 # for worker keys), a sign-in must be made to carry one and a request without one must be treated as needing a new
 # sign-in; today a key with no stored installation id still works exactly as before.
 INSTALL_HEADER = 'X-Installation-Id'
-# 1.59.4: names Save Garage on every request to GarlicSaves (its name and version, from the User-Agent), so GarlicSaves
+# 1.59.4: names Vamp on every request to GarlicSaves (its name and version, from the User-Agent), so GarlicSaves
 # can spot the app's traffic in its logs and stats, asked for by GarlicSaves. Not a secret and not proof of anything:
 # the app is open source. Nothing about the user or the computer.
 CLIENT_HEADER = 'X-Client'
 
 # The sign-in: GarlicSaves' device authorisation, adapted from GarlicTransfer 0.4.0 (electron/device_auth.cjs, GPL-3.0).
-DEVICE_NAME = 'Save Garage'     # what GarlicSaves calls this installation: the app's name, nothing about the computer
+DEVICE_NAME = 'Vamp'     # what GarlicSaves calls this installation: the app's name, nothing about the computer
 SIGNIN_LIMIT = 600              # seconds a sign-in waits for the user at most (less when its code expires sooner)
 SIGNIN_EVERY = 3                # the fewest seconds between two checks, whatever interval GarlicSaves asks for
 SIGNIN_SLOWER = 5               # seconds added to the interval each time GarlicSaves asks to slow down (HTTP 429)
@@ -74,7 +74,7 @@ def valid_key(v):
 
 
 def user_agent(version):
-    """Save Garage's User-Agent for GarlicSaves: its name and version and where it comes from."""
+    """Vamp's User-Agent for GarlicSaves: its name and version and where it comes from."""
     v = str(version or '')
     return 'SaveGarage/%s (+%s)' % (v, PROJECT_URL) if re.fullmatch(r'[0-9A-Za-z.+-]{1,32}', v) else USER_AGENT
 
@@ -90,7 +90,7 @@ def clean_proxy(v):
     or a trailing newline, or set in an environment variable the same way). The proxy is the one free-form argument on
     the sign-in curl line built from outside config or the environment; the User-Agent (user_agent()) and the URL are
     not. Surrounding whitespace is stripped and a real proxy (with or without a scheme or user:pass@) is kept unchanged;
-    anything curl couldn't use becomes '' so Save Garage goes straight to GarlicSaves instead of handing curl a bad -x."""
+    anything curl couldn't use becomes '' so Vamp goes straight to GarlicSaves instead of handing curl a bad -x."""
     s = str(v or '').strip()
     if not s or _PROXY_BAD.search(s):
         return ''
@@ -147,7 +147,7 @@ def curl_env():
     instead of the one it was built for and fail before sending anything (as the browser opener did in 1.51.0, see
     engine/app.py open_browser). curl gets the library path the app was started with (LD_LIBRARY_PATH_ORIG), or none.
     1.58.0 (Discord #support, a 1.57.0 sign-in still failing with curl exit 43): curl reads http_proxy, https_proxy and
-    ALL_PROXY itself when Save Garage gives it no -x. 1.57.0 cleaned the proxy it hands to -x, but a variable it had
+    ALL_PROXY itself when Vamp gives it no -x. 1.57.0 cleaned the proxy it hands to -x, but a variable it had
     dropped as unusable (a blank or broken HTTPS_PROXY) still reached curl through its environment, and ALL_PROXY was
     never looked at: the same failure. Such a variable is now cleaned the same way (clean_proxy) in curl's environment,
     or left out when nothing in it is usable."""
@@ -199,7 +199,7 @@ def _takes_revoke_flag(curl):
 
 
 def revoke_args(curl):
-    """The arguments every curl Save Garage runs gets for the revocation check: [REVOKE_FLAG] on Windows when its curl
+    """The arguments every curl Vamp runs gets for the revocation check: [REVOKE_FLAG] on Windows when its curl
     knows it (asked once per curl, then kept), else none. An older curl gets nothing it would refuse; when it then
     fails that way, revocation_failure() tells so and the page says what to do (tls_revocation_check)."""
     if not schannel():
@@ -222,7 +222,7 @@ def revocation_error(e):
     return isinstance(e, NetworkError) and revocation_failure(e.exit, e.stderr)
 
 
-# How every curl Save Garage runs for an answer tells its HTTP status (1.58.0, GitHub #309): from the response headers
+# How every curl Vamp runs for an answer tells its HTTP status (1.58.0, GitHub #309): from the response headers
 # curl prints with ANSWER_ARGS (-D -, before the body when the body comes to standard output too), read by
 # parse_response(). Never -w: a Windows curl 8.8.0 (Schannel) in mainland China refused any -w at all with exit 43
 # ("-w hello" as much as "-w %{http_code}"), so every sign-in failed with signin_unreachable while the same request
@@ -385,7 +385,7 @@ class GarlicError(Exception):
 
 
 class ClockRefused(GarlicError):
-    """One of Save Garage's own services (relayworker: the backup key service or the backup service for the save crypto)
+    """One of Vamp's own services (relayworker: the backup key service or the backup service for the save crypto)
     refused a request because its time was too far from the service's own clock: this computer's date and time are wrong
     (HTTP 401 from the relay). Its text is fixed words and how far off the clock is. It is noted as it is raised
     (note_clock), so a job that then fails some other way, GarlicSaves' error or a timeout, can still name the clock,
@@ -410,7 +410,7 @@ def clock_refused_since(t0):
 
 
 class NotSignedIn(GarlicError):
-    """No worker key: Save Garage isn't signed in to GarlicSaves (and no development key is set)."""
+    """No worker key: Vamp isn't signed in to GarlicSaves (and no development key is set)."""
 
     def __init__(self):
         super().__init__('not signed in to GarlicSaves')
@@ -421,7 +421,7 @@ class SignInError(GarlicError):
     request), unavailable (a 5xx), expired (the code ran out first, or GarlicSaves said so), refused (GarlicSaves turned
     the sign-in down), tls_revocation_check (Windows couldn't check GarlicSaves' certificate's revocation: curl exit 35,
     revocation_failure), bad_link (a sign-in link that isn't an http or https address), redirected (1.60.0: a 3xx, from
-    something on the network, never followed: Redirected), bad_answer (an answer Save Garage doesn't understand) or
+    something on the network, never followed: Redirected), bad_answer (an answer Vamp doesn't understand) or
     cancelled. status: the HTTP status of the answer it stopped at, if any. Its text is these two
     only, never GarlicSaves' words, which could quote a key. detail: for unreachable, redirected and tls_revocation_check, what
     curl did (Garlic.diagnose: its exit code and scrubbed words, which curl, whether a proxy was used), for Show
@@ -470,7 +470,7 @@ class Unavailable(GarlicError):
 
 
 class FrontDown(Unavailable):
-    """1.61.0: the web server in front of Save Garage's backup service answered with an error of its own, not the
+    """1.61.0: the web server in front of Vamp's backup service answered with an error of its own, not the
     service's (relayworker.FRONT_STATUSES: nginx's 500 when it ran out of connections, a 502 or 504, Cloudflare's 520 to
     527 when the connection behind it dropped or timed out), with none of the relay's one-word reasons. An Unavailable,
     so it is tried again like a busy backup (FailoverGarlic's free wait) and never ends a job as "internal". seconds: how
@@ -479,7 +479,7 @@ class FrontDown(Unavailable):
     def __init__(self, status, seconds=None):
         self.status, self.seconds = status, seconds
         minutes = round(seconds / 60) if seconds is not None and seconds >= 60 else 0
-        GarlicError.__init__(self, "Save Garage's backup service couldn't be reached (HTTP %d from the web server)%s"
+        GarlicError.__init__(self, "Vamp's backup service couldn't be reached (HTTP %d from the web server)%s"
                              % (status, ' for %d minute%s' % (minutes, '' if minutes == 1 else 's') if minutes else ''))
 
 
@@ -579,7 +579,7 @@ class BadResult(GarlicError):
 
 class ResultRefused(BadResult):
     """FailoverGarlic's check (the caller's) turned down what a service sent back: service is 'garlic' or 'backup',
-    error is what the check raised (for a decrypt, Save Garage's damaged-copy check: app.DamagedCopy). The reason the
+    error is what the check raised (for a decrypt, Vamp's damaged-copy check: app.DamagedCopy). The reason the
     other service is asked, in FailoverGarlic's notify."""
 
     def __init__(self, service, error):
@@ -588,13 +588,13 @@ class ResultRefused(BadResult):
 
 
 class QueueWaitOver(JobTimedOut):
-    """GitHub #253: a request waited in GarlicSaves' queue for as long as the user lets Save Garage wait (Garlic.queue_wait,
+    """GitHub #253: a request waited in GarlicSaves' queue for as long as the user lets Vamp wait (Garlic.queue_wait,
     the queue-wait setting) and GarlicSaves still hadn't done it. A JobTimedOut, so the backup can still take the job
     (FailoverGarlic.RETRYABLE); engine/app.py ends a job with garlic_queue_cap for it. Its text is the wait only."""
 
     def __init__(self, seconds):
         self.seconds = seconds
-        super().__init__("waited %d min in GarlicSaves' queue, the most Save Garage is set to wait" % max(1, round(seconds / 60)))
+        super().__init__("waited %d min in GarlicSaves' queue, the most Vamp is set to wait" % max(1, round(seconds / 60)))
 
 
 class QueueBusy(GarlicError):
@@ -605,18 +605,18 @@ class QueueBusy(GarlicError):
 
 class FreeWait(QueueBusy):
     """1.59.4: FailoverGarlic's notify hears it while a save job waits for GarlicSaves (rate limited, or its free queue
-    closed) and Save Garage's backup service (busy) at once, trying both: its text says what is waited for. Never raised."""
+    closed) and Vamp's backup service (busy) at once, trying both: its text says what is waited for. Never raised."""
 
 
 class FreeWaitOver(QueueWaitOver):
     """1.59.4: a save job waited as long as the queue-wait setting allows for GarlicSaves (limiting requests, or its free
-    queue closed) and Save Garage's backup service (busy), and neither took it. A QueueWaitOver (garlic_queue_cap)."""
+    queue closed) and Vamp's backup service (busy), and neither took it. A QueueWaitOver (garlic_queue_cap)."""
 
     def __init__(self, seconds, why='closed'):
         QueueWaitOver.__init__(self, seconds)
         what = "GarlicSaves' free queue to reopen" if why == 'closed' else "GarlicSaves' limit to pass"
-        GarlicError.__init__(self, "waited %d min for %s and for Save Garage's backup service, which stayed busy, the most "
-                                   "Save Garage is set to wait" % (max(1, round(seconds / 60)), what))
+        GarlicError.__init__(self, "waited %d min for %s and for Vamp's backup service, which stayed busy, the most "
+                                   "Vamp is set to wait" % (max(1, round(seconds / 60)), what))
         self.why = why
 
 
@@ -714,7 +714,7 @@ class Redirected(NetworkError):
     """1.60.0 (Discord, "signin_bad_answer" with HTTP 303 on 1.59.5, while GarlicSaves itself answered our own requests 201
     and 400 with no redirect): something between this computer and GarlicSaves answered a request with a redirect (a 3xx
     but 304): a captive portal or Wi-Fi login page, a proxy, a VPN, an ISP or DNS filter, or a security suite's web
-    protection. Save Garage never follows one (curl runs without -L, and -q keeps a ~/.curlrc out): the worker key and the
+    protection. Vamp never follows one (curl runs without -L, and -q keeps a ~/.curlrc out): the worker key and the
     device code must never go to another host. It is a NetworkError, because GarlicSaves never got the request, so it is
     tried again and handed to the backup like no answer at all. status: the HTTP status; where: redirect_target() of its
     Location, the host only (never its path or query)."""
@@ -726,7 +726,7 @@ class Redirected(NetworkError):
 
 
 def redirected(status):
-    """Whether an HTTP status is a redirect Save Garage won't follow (any 3xx but 304, which isn't one)."""
+    """Whether an HTTP status is a redirect Vamp won't follow (any 3xx but 304, which isn't one)."""
     return 300 <= status <= 399 and status != 304
 
 
@@ -822,6 +822,38 @@ def retry_after(value, dates=False, now=None):
     return max(0, math.ceil(t.timestamp() - (time.time() if now is None else now)))
 
 
+# 1.62.0 (backoff-162; savegarage.dev's analytics for 30 minutes on 14 Dec 2026: 97,064 POST /relay/crypt answered 503
+# "busy", 51 GB of saves sent only to be told busy, 44 jobs done). While GarlicSaves' free queue was closed and the backup
+# service busy, every waiting copy of 1.61.0 sent its whole save (about 0.5 MB) to the backup every 30 s, about 240
+# Mbit/s into the one home connection behind savegarage.dev. A save now goes to the backup service only when its status
+# (GET /relay/status, a few bytes) shows a free place (relayworker.RelayCrypto.place); while it stays busy, it is asked
+# again after a gap that grows (Backoff), and a Retry-After it gives is waited out in full.
+class Backoff:
+    """The gap before a busy service is asked again: `base` seconds, then twice that each time in a row, `cap` at most,
+    each gap stretched by a random 0 to `jitter` of itself, so thousands of waiting copies of Vamp don't ask at
+    the same moment. Never shorter than the gap before 1.62.0 (base), so a waiting job never ends sooner. reset() after
+    a success or a free place: the next gap is `base` again. rand: a function giving a number from 0 to 1 (tests)."""
+
+    def __init__(self, base, cap, jitter=0.25, rand=None):
+        import random
+        self.base, self.cap, self.jitter = float(base), float(max(base, cap)), max(0.0, float(jitter))
+        self.rand = rand or random.random
+        self.n = 0
+
+    def nominal(self):
+        """The next gap before its jitter."""
+        return min(self.cap, self.base * 2 ** min(self.n, 32))
+
+    def next(self):
+        """The next gap, in seconds (its jitter added); the one after it is longer, up to cap."""
+        gap = self.nominal()
+        self.n += 1
+        return gap * (1 + self.jitter * min(1.0, max(0.0, float(self.rand()))))
+
+    def reset(self):
+        self.n = 0
+
+
 def _json_object(body):
     try:
         return isinstance(json.loads(body), dict)
@@ -900,7 +932,7 @@ def _account_flag(v):
 
 def _account_time(v):
     """A date from GarlicSaves (see ACCOUNT_FIELDS) as a time.time() value; None for null or empty text; _BAD when it
-    isn't one Save Garage can read. A date with no zone is taken as UTC. Python 3.9's own ISO reader takes less than
+    isn't one Vamp can read. A date with no zone is taken as UTC. Python 3.9's own ISO reader takes less than
     this, so the ISO form is read here."""
     if v is None:
         return None
@@ -958,7 +990,7 @@ def _account_object(ans):
 
 def account_priority(ans, now=None):
     """Whether an answer about the account (GET /api/v1/account, or the sign-in's own) says it has GarlicSaves Priority
-    now: True, False, or None when it says nothing Save Garage can read (no "supporter" and no "supporter_until", or one
+    now: True, False, or None when it says nothing Vamp can read (no "supporter" and no "supporter_until", or one
     that can't be read). Never guessed."""
     a = _account_object(ans)
     if a is None:
@@ -979,7 +1011,7 @@ def account_priority(ans, now=None):
 
 def account_until(ans, now=None):
     """1.59.3 (GitHub #348): when an answer says the account has Priority now (account_priority True), the time it ends
-    (its "supporter_until", a time.time() value), so Save Garage can remember it until then; None when it gives none,
+    (its "supporter_until", a time.time() value), so Vamp can remember it until then; None when it gives none,
     or doesn't say the account has Priority."""
     a = _account_object(ans)
     if a is None or account_priority(a, now) is not True:
@@ -991,7 +1023,7 @@ def account_until(ans, now=None):
 def parse_account(ans, now=None):
     """GET /api/v1/account's answer, read as GarlicSaves' own clients read it, leniently (see ACCOUNT_FIELDS):
     {'username', 'priority'}, priority True only while the account has GarlicSaves Priority, False when GarlicSaves says
-    it hasn't, None when the answer doesn't say in a way Save Garage can read (then nothing is said, never guessed).
+    it hasn't, None when the answer doesn't say in a way Vamp can read (then nothing is said, never guessed).
     With Priority and an end date ("supporter_until"), 'until' too (1.59.3, account_until): nothing else is kept.
     username '' when there is none. None when the answer isn't an object with the account's name or its Priority."""
     a = _account_object(ans)
@@ -1056,7 +1088,7 @@ class Derivation:
         self.held_for = None                    # seconds the relay was to hold it without asking (OracleRelay's pause)
         self.by_local = False                   # the local worker served this derivation (key failover)
         self.by_first = False                   # ... as the user's own worker, asked before GarlicSaves (1.56.0)
-        self.local_name = None                  # who that was: 'the Save Garage relay' or 'the local worker' (its SERVICE)
+        self.local_name = None                  # who that was: 'the Vamp relay' or 'the local worker' (its SERVICE)
         self.limited_at = None                  # when it did, a time.monotonic() value
         self.answered = None                    # True: answered, False: gave up, None: still waiting
         self.seconds = None                     # from the start until it answered or gave up
@@ -1164,10 +1196,10 @@ class Derivation:
         if self.by_local and self.answered:
             if self.by_first:
                 return 'Key service: your PS5 answered in %.1f s (asked first)' % secs
-            if self.local_name == 'the Save Garage relay':
-                return 'Key service: Save Garage\'s backup key service answered in %.1f s (GarlicSaves was busy or unreachable)' % secs
-            if self.local_name and 'pool' in self.local_name:     # a volunteer console in the Save Garage pool
-                return 'Key service: a community console in the Save Garage pool answered in %.1f s (GarlicSaves was busy or unreachable)' % secs
+            if self.local_name == 'the Vamp relay':
+                return 'Key service: Vamp\'s backup key service answered in %.1f s (GarlicSaves was busy or unreachable)' % secs
+            if self.local_name and 'pool' in self.local_name:     # a volunteer console in the Vamp pool
+                return 'Key service: a community console in the Vamp pool answered in %.1f s (GarlicSaves was busy or unreachable)' % secs
             return 'Key service: your PS5 answered in %.1f s (GarlicSaves was busy)' % secs
         why = self._reason(wait)
         if self.answered:
@@ -1189,7 +1221,7 @@ class Derivation:
         if why == 'network':
             return 'Key service: could not reach GarlicSaves (no keys after %d s, %s)' % (round(secs), n)
         if why == 'held':
-            return ('Key service: not asked, GarlicSaves was too busy for the last tries (Save Garage pauses its key '
+            return ('Key service: not asked, GarlicSaves was too busy for the last tries (Vamp pauses its key '
                     'requests for %d s)' % (self.held_for or 0))
         return 'Key service: no answer after %d s (%s)' % (round(secs), n)
 
@@ -1214,9 +1246,9 @@ class Derivations:
 
 
 class Health:
-    """How GarlicSaves has been answering this installation lately, measured on Save Garage's own requests only (nothing
+    """How GarlicSaves has been answering this installation lately, measured on Vamp's own requests only (nothing
     is sent to find out): the newest set of transfer keys and the newest decrypt, encrypt or re-sign job. For the status
-    pill, so a player can see when GarlicSaves is slow or busy, which isn't Save Garage's doing. Timings only."""
+    pill, so a player can see when GarlicSaves is slow or busy, which isn't Vamp's doing. Timings only."""
     WINDOW = 900                # seconds an observation counts for
     KEYS_SLOW = 10              # keys that took this many seconds or more: slow (the transfer code waits 30 s for them)
     JOB_SLOW, JOB_BUSY = 60, 180    # a job that waited in GarlicSaves' queue this many seconds: slow, busy
@@ -1262,14 +1294,14 @@ class Health:
 
 
 class LimitStore:
-    """GarlicSaves' rate limit and Save Garage's pauses for it, kept in a file in the data folder (1.56.0), so a restart
+    """GarlicSaves' rate limit and Vamp's pauses for it, kept in a file in the data folder (1.56.0), so a restart
     doesn't forget them and ask GarlicSaves again at once: on 30 Nov GarlicSaves asked for an hour (Retry-After 3600,
-    issue #49), and a restart of Save Garage asked again straight away. Each is kept as the wall-clock time it ends:
+    issue #49), and a restart of Vamp asked again straight away. Each is kept as the wall-clock time it ends:
       limited     a rate limit GarlicSaves announced (Garlic.limited_until)
       queueBusy   the backup goes first after a long queue or an outage (Garlic.queue_busy_until)
       relayPause  the key relay asks GarlicSaves nothing after it was too busy twice in a row (OracleRelay.PAUSE)
     Read back, each is cut to at most MAX seconds from now (each one's own longest span), so a wrong clock, or one set
-    back, can never keep Save Garage from GarlicSaves for longer than GarlicSaves itself could ask. Only times are kept:
+    back, can never keep Vamp from GarlicSaves for longer than GarlicSaves itself could ask. Only times are kept:
     nothing about the user, the sign-in or a save. A file that can't be read or written is the same as none."""
     MAX = {'limited': 3600, 'queueBusy': 600, 'relayPause': 30}     # relayPause: OracleRelay.PAUSE
 
@@ -1380,7 +1412,7 @@ class Garlic:
         self.refused_key = None                 # the key GarlicSaves turned down in its latest answer (KeyDisabled)
         self.health = Health()                  # how it has been answering lately, from these requests' timings
         self.limits = None                      # a LimitStore once keep_limits() is called (engine/app.py: the data folder)
-        # The Save Garage line (engine/saveline.py, off by default): when set and on, a save job waits for its turn there
+        # The Vamp line (engine/saveline.py, off by default): when set and on, a save job waits for its turn there
         # before it is sent here, and says how it went. line_lane: 'normal', 'quick' for a short check (never behind big
         # jobs), or 'low' for a bulk task. None: as before.
         self.line = None
@@ -1390,14 +1422,14 @@ class Garlic:
         # its own GarlicTransfer sends no priority field (electron/save_editor.cjs postMultipart: operation,
         # include_sce_sys or account_id, platform; electron/remote_oracle.cjs: ppr_derive; only X-Worker-Key), and its
         # docs name none. So every job here goes as GarlicTransfer's do, with this sign-in's key (and the installation
-        # ID the docs ask for); what this changes is Save Garage's own handling: a save job of a Priority account never
-        # waits in the Save Garage line (whose red light is about GarlicSaves' free queue), and Show details says how
+        # ID the docs ask for); what this changes is Vamp's own handling: a save job of a Priority account never
+        # waits in the Vamp line (whose red light is about GarlicSaves' free queue), and Show details says how
         # each job went out (priority_note).
         self.priority = None
         self._kept = {}                         # job_key -> the GarlicSaves job of an earlier try of it (kept_job)
         self._kept_lock = threading.Lock()
 
-    # ---- jobs kept for the next try (1.59.1, "done on GarlicSaves, failed in Save Garage"): a save job GarlicSaves took
+    # ---- jobs kept for the next try (1.59.1, "done on GarlicSaves, failed in Vamp"): a save job GarlicSaves took
     # is remembered by what it is for (job_key: the operation, its fields, the file's fingerprint, this sign-in) until its
     # result is downloaded or it fails. A try that ends without the result (the status checks or the download got no
     # answer, the wait ran out, Cancel) leaves it kept, and the next try of the same save (Try again, the line's next
@@ -1509,7 +1541,7 @@ class Garlic:
         """The proxy the environment sets for the server's scheme, as curl picks it: https_proxy (or HTTPS_PROXY) for an
         https:// server, http_proxy for an http:// one. Before 1.56.0 an https:// server fell back to http_proxy, which
         curl itself never uses for HTTPS: with only http_proxy set (to a proxy that is off, or one that can't do HTTPS),
-        Save Garage went to the proxy while curl in a terminal went straight to GarlicSaves (GitHub #190). curl still
+        Vamp went to the proxy while curl in a terminal went straight to GarlicSaves (GitHub #190). curl still
         honours NO_PROXY for a proxy given with -x. with_source: (proxy, the variable's name or None)."""
         scheme = 'http' if str(server).lower().startswith('http://') else 'https'
         v = clean_proxy(urllib.request.getproxies().get(scheme) or '')
@@ -2109,7 +2141,7 @@ class Garlic:
 
     # 1.59.1: a finished job's download is tried more often, and waited for longer, than a status check: GarlicSaves has
     # done the job, so giving up on the download throws away a result that is there (players saw "done" on GarlicSaves'
-    # site while Save Garage said the job failed, after curl 18, 28 or 92 or a 502 on the download).
+    # site while Vamp said the job failed, after curl 18, 28 or 92 or a 502 on the download).
     RESULT_TRIES = 6
     RESULT_WAITS = (3, 6, 10, 15, 20)   # seconds between those tries, about a minute in all
 
@@ -2208,7 +2240,7 @@ class Garlic:
         return late
 
     def _job(self, fields, src, filename, on_status, stop, on_progress, on_trouble, hold_left=None):
-        """Send one save job and wait for it to finish; its job ID. With the Save Garage line on (self.line, and only
+        """Send one save job and wait for it to finish; its job ID. With the Vamp line on (self.line, and only
         while requests wait in GarlicSaves' queue, holds()), the job first waits for its turn in the line; once
         admitted it goes to GarlicSaves exactly as below. A job that an outage or a busy GarlicSaves ends (5xx, no
         answer) goes back into the line at its place and waits again, within hold_limit(), instead of failing: the
@@ -2270,7 +2302,7 @@ class Garlic:
                 if on_trouble:
                     on_trouble(e)               # FailoverGarlic hears it as before (a hedge to an idle backup)
                 if on_status:
-                    on_status('GarlicSaves did not take the job (%s): back in the Save Garage line, keeping its place'
+                    on_status('GarlicSaves did not take the job (%s): back in the Vamp line, keeping its place'
                               % outcome)
                 continue
             turn.done('ok')
@@ -2530,7 +2562,7 @@ class Garlic:
         was used and where it was set. Plain English lines, scrubbed (scrub_net): no address, host name but GarlicSaves',
         token, nor the proxy's address itself."""
         if isinstance(e, Redirected):           # 1.60.0: an answer, but not GarlicSaves': host only, outside scrub_net
-            said = 'curl exit code: 0, answer HTTP %d: a redirect, not followed (Save Garage never follows one)' % e.status
+            said = 'curl exit code: 0, answer HTTP %d: a redirect, not followed (Vamp never follows one)' % e.status
         elif isinstance(e, NetworkError) and e.exit is not None:
             said = 'curl exit code: %d' % e.exit
         elif isinstance(e, NetworkError):
@@ -2577,7 +2609,7 @@ class Garlic:
             return self._rejected[1]
         url = self.server + '/'
         rv = ' '.join(revoke_args(self.curl))
-        stages = [('curl itself, before any option of Save Garage\'s%s' % (' but %s, which every request has' % rv if rv else ''), [], None),
+        stages = [('curl itself, before any option of Vamp\'s%s' % (' but %s, which every request has' % rv if rv else ''), [], None),
                   ('the User-Agent (-A)', ['-A', self.user_agent], None)]
         if self.proxy:
             stages.append(('the proxy (-x; where it is set: the proxy line below)', ['-x', self.proxy], None))
@@ -2713,7 +2745,7 @@ class Garlic:
     def account(self, now=None, report=None):
         """The signed-in account (1.59.0): GET /api/v1/account with the worker key and the installation ID, as
         GarlicSaves' own GarlicTransfer asks for it. Returns parse_account()'s {'username', 'priority'}, or None for any
-        answer but a 200 Save Garage understands, or none at all. Read only: it changes nothing at GarlicSaves, and its
+        answer but a 200 Vamp understands, or none at all. Read only: it changes nothing at GarlicSaves, and its
         answer never marks the key refused (refused()), never starts a rate limit and never counts in health: a check of
         the account isn't a job. NotSignedIn without a key. report (1.60.0), a list when given, gets account_report()'s
         line about this check, for Show details: the status, the fields there and whether Priority was found."""
@@ -2802,7 +2834,7 @@ class Garlic:
         if not self.key:
             raise NotSignedIn()
         turn = self.line.current('transfer') if self.line is not None else None
-        if turn is not None:                    # a transfer turn reserved in the Save Garage line: Data Transfer began
+        if turn is not None:                    # a transfer turn reserved in the Vamp line: Data Transfer began
             turn.mark_started()
         hold = self.holds()
         hedges = self.HEDGES if hedges is None else max(1, int(hedges))
@@ -3038,7 +3070,7 @@ class OracleRelay:
     # Without a fallback (or while the user keeps it off) Garlic.HEDGES, as before.
     HEDGES_WITH_FALLBACK = 1
     TICK = 0.05
-    # 1.59.1: the fallback (Save Garage's relay, one console) is not asked merely because GarlicSaves is slow (the
+    # 1.59.1: the fallback (Vamp's relay, one console) is not asked merely because GarlicSaves is slow (the
     # KEY_HEDGE_AFTER hedge) while it was busy on a request in the last LOCAL_BUSY_FOR seconds and GarlicSaves clearly
     # works (garlic_up: its stats say workers online, free queue open). GarlicSaves' request failing, or GarlicSaves
     # giving up, still asks it at once, so the PS5's key window is kept as before.
@@ -3374,7 +3406,7 @@ class OracleRelay:
                     paused = self._paused_until
         if paused is not None:
             self._keep_pause(paused)
-            self.log('Key service: GarlicSaves was too busy for %d tries in a row, so Save Garage asks it nothing '
+            self.log('Key service: GarlicSaves was too busy for %d tries in a row, so Vamp asks it nothing '
                      'for %d s' % (self.BUSY_IN_A_ROW, self.PAUSE))
 
 
@@ -3405,7 +3437,7 @@ def _discard(path):
             pass
 
 
-# 1.60.0: why Save Garage went back to GarlicSaves while the backup service was busy (FailoverGarlic.back_reason), the end
+# 1.60.0: why Vamp went back to GarlicSaves while the backup service was busy (FailoverGarlic.back_reason), the end
 # of the job log's line. For a Priority account the free queue is never given as the reason (GitHub #344).
 BACK_WHY = {'kept': 'to check its job from before (no new job)',
             'open': 'which is taking jobs again',
@@ -3422,7 +3454,7 @@ AGAIN_WHY = {'priority': "asking GarlicSaves again: its limit is over and the ac
 
 
 class FailoverGarlic:
-    """GarlicSaves with a fallback for the save crypto: a worker on the user's own console, or Save Garage's backup
+    """GarlicSaves with a fallback for the save crypto: a worker on the user's own console, or Vamp's backup
     service (relayworker.RelayCrypto). Every other attribute is GarlicSaves' own. .failovers counts the backup's tries.
 
     With a fallback the user lets step in (allowed), decrypt, encrypt and resign are a race of at most two tries, one per
@@ -3468,7 +3500,7 @@ class FailoverGarlic:
     RETRYABLE = (RateLimited, Unavailable, NetworkError, JobTimedOut, BadResult, ResultPending)
     # a job GarlicSaves' worker ran and failed in a way that is about its own console, not the save: tried once on the
     # fallback (another console) too. 'Cannot finalize the populated CoW image' is the encrypt worker's last step (the
-    # kernel's CoW conversion of the filled image); what Save Garage sends is checked for it first (encsave.check_cow,
+    # kernel's CoW conversion of the filled image); what Vamp sends is checked for it first (encsave.check_cow,
     # and from 1.57.0 a data region the worker can't finish, which failed the same on every console: cow_unaligned).
     # When the fallback fails as well, GarlicSaves' own error is the one raised, so the page names it (enc_cow_failed).
     WORKER_FAILED = ('populated CoW image',)
@@ -3531,8 +3563,16 @@ class FailoverGarlic:
     # answer (FrontDown) is now tried again like a busy one, the gap growing each time it comes again (BACKUP_EVERY, then
     # twice that, up to FRONT_EVERY_MAX); once the queue-wait setting is used up the job ends with a FrontDown that says
     # for how long (backup_unreachable), not FreeWaitOver, as it was the backup service that couldn't be reached.
+    # 1.62.0 (backoff-162, see Backoff): in a free wait each try of the backup asks its status first and sends the save
+    # only when the status shows a free place (relayworker.RelayCrypto.place; one look per try: busy_tries=1). While it
+    # stays busy the gap before the next look grows: BACKUP_EVERY, then twice that each time, up to BACKUP_CAP times
+    # BACKUP_EVERY (4 min), each gap stretched by a random 0 to BACKUP_JITTER of itself; a Retry-After the backup gave is
+    # waited out in full, however long. A try sent because a place was free starts the gaps again from BACKUP_EVERY.
+    # The page says "busy, checking again in N s" (progress: backupIn). GarlicSaves' side of the wait is as it was.
     FRONT_EVERY_MAX = 300
     BACKUP_EVERY = 30
+    BACKUP_CAP = 8
+    BACKUP_JITTER = 0.25
     LIMIT_GAP = RATE_WINDOW
     CLOSED_EVERY = 300
     UNKNOWN_EVERY = 120
@@ -3779,6 +3819,25 @@ class FailoverGarlic:
         """Whether GarlicSaves' error e may send the job to the backup."""
         return isinstance(e, self.RETRYABLE) or self._worker_failed(e) or self._key_refused(e)
 
+    # 1.63.0 (priobackup-162): the "GarlicSaves is only busy, slow, rate-limited or not answering" errors, where an
+    # account with Priority keeps to GarlicSaves (it waits the busy queue out within the player's wait) and never takes
+    # a place on Vamp's one thin backup service, so that free pool is kept for players without Priority. Every
+    # OTHER failover case (a job GarlicSaves' worker couldn't finish, WORKER_FAILED; a key it refused, keydis-161; a bad
+    # or damaged result, BadResult/ResultRefused) is a failure waiting on GarlicSaves can't clear but the backup (another
+    # console, its own key) still can, so those go to the backup for a Priority account too, as before.
+    GARLIC_WAIT = (RateLimited, Unavailable, NetworkError, JobTimedOut, ResultPending)
+
+    def _garlic_only(self, e):
+        """Whether GarlicSaves' error e (None for a hedge, where GarlicSaves is only slow or busy) is a busy/slow case
+        an account with Priority must keep on GarlicSaves rather than send to the backup (see GARLIC_WAIT)."""
+        return self._has_priority() and (e is None or isinstance(e, self.GARLIC_WAIT))
+
+    def _backup_for(self, e):
+        """Whether Vamp's backup service may take a job now, given GarlicSaves' error e (None for a hedge while
+        GarlicSaves is merely slow or busy). The backup must be allowed (allowed()), and for a Priority account only
+        when GarlicSaves gave a failure waiting can't clear (see _garlic_only)."""
+        return self._can_failover() and not self._garlic_only(e)
+
     # ---- without GarlicSaves' job details (a primary that isn't a Garlic): one try, then the fallback once
     def _run_simple(self, op, args, kw):
         try:
@@ -3945,16 +4004,18 @@ class FailoverGarlic:
         return final
 
     @staticmethod
-    def _report(progress, service, info, backup=False, back=False, wait=None):
+    def _report(progress, service, info, backup=False, back=False, wait=None, again=None):
         """progress hears which service has the job; wait (1.59.4), during a free wait: {'why': 'closed' or 'limited',
         'waiting': the free queue's count or None} (1.60.0: 'worker' while only the backup is waited for, which the page
-        shows as the backup having the job)."""
+        shows as the backup having the job); again (1.62.0, 'backupIn'): in a free wait, the seconds before the busy
+        backup is asked again."""
         try:
             progress(dict({'service': service, 'status': (info or {}).get('status'), 'position': (info or {}).get('position'),
                            'eta': (info or {}).get('eta'), 'waited': (info or {}).get('waited'), 'backup': backup},
                           **({'back': True} if back else {}),
                           **({'backWhy': back} if back in ('priority', 'workers') else {}),
-                          **({'wait': dict(wait)} if wait else {})))
+                          **({'wait': dict(wait)} if wait else {}),
+                          **({'backupIn': again} if wait and again is not None else {})))
         except Exception:
             pass
 
@@ -3975,11 +4036,22 @@ class FailoverGarlic:
 
         lock, changed = threading.Lock(), threading.Event()
         race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
-                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None}
+                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None,
+                'prio_said': False,
+                'backoff': Backoff(self.BACKUP_EVERY, self.BACKUP_EVERY * self.BACKUP_CAP, self.BACKUP_JITTER)}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
         backup_kw = {k: v for k, v in kw.items() if k == 'on_status'}
         say = kw.get('on_status')
+
+        def prio_kept():
+            """1.63.0 (priobackup-162): Show details, once, when a Priority account is kept on GarlicSaves instead of
+            using Vamp's backup service while GarlicSaves is busy, slow, rate-limited or not answering."""
+            if say is not None and not race['prio_said']:
+                race['prio_said'] = True
+                say("your account has GarlicSaves Priority, so this %s stays on GarlicSaves and does not use Save "
+                    "Garage's backup service (that backup pool is kept for players without Priority); GarlicSaves "
+                    "waits out a busy or slow queue within the wait you allow" % op)
 
         def backup_status(text):                # the backup's own words: "busy, trying again in 30 s" marks it busy
             if 'busy' in str(text):
@@ -4053,8 +4125,9 @@ class FailoverGarlic:
                 pkw['hold_left'] = max(1.0, hold_left)      # a try within a free wait: only what is left of it
             threading.Thread(target=run, args=(r, lambda: getattr(self.primary, op)(*a, **pkw)), daemon=True).start()
 
-        def start_backup(reason, early):
-            """Start the backup (the gate is held already). early: a hedge, which asks the backup once only."""
+        def start_backup(reason, early, once=False):
+            """Start the backup (the gate is held already). early: a hedge, which asks the backup once only. once (1.62.0):
+            a try within a free wait, which asks once too; the wait itself spaces the tries (BACKUP_EVERY, growing)."""
             race['tries'] += 1
             r = runners['backup'] = _Runner('backup', private('backup') + '-%d' % race['tries'], reason, early)
             race['all'].append(r)
@@ -4063,7 +4136,7 @@ class FailoverGarlic:
             self._tell(op, 'start', reason)
             a = list(args); a[at] = r.private
             bkw = dict(backup_kw)
-            if early and getattr(self.fallback, 'BUSY_TRIES', None):
+            if (early or once) and getattr(self.fallback, 'BUSY_TRIES', None):
                 bkw['busy_tries'] = 1
             if stoppable:
                 bkw['stop'] = r.stop
@@ -4230,29 +4303,42 @@ class FailoverGarlic:
 
         def start_wait(why, fq, now):
             """Keep the job waiting, trying both (see BACKUP_EVERY), instead of failing."""
+            gap = backup_gap(runners.get('backup'))
             if race['wait'] is None:
-                race['wait'] = {'why': why, 'since': now, 'backup_next': now + self.BACKUP_EVERY,
+                race['wait'] = {'why': why, 'since': now, 'backup_next': now + gap,
                                 'waiting': (fq or {}).get('waiting')}
                 until = ('until you cancel (the queue-wait setting has no limit)' if math.isinf(limit) else
                          'for up to %d min in all (the queue-wait setting)' % max(1, round(limit / 60)))
+                every = ('checking its status every %d s at first, then less often while it stays busy, and sending '
+                         'the save only once it has a free place' % self.BACKUP_EVERY)
                 if why == 'worker':
                     first = ("GarlicSaves turned down the sign-in for this %s (HTTP %d)" % (op, failure(
                         runners['primary']).status) if key_off() else
                         "GarlicSaves' worker couldn't finish this %s (its last step)" % op)
                     return self._tell(op, 'wait', FreeWait(
-                        "%s and Save Garage's backup service is busy, so this %s keeps waiting for the backup service "
-                        "%s, trying it every %d s" % (first, op, until, self.BACKUP_EVERY)))
+                        "%s and Vamp's backup service is busy, so this %s keeps waiting for the backup service "
+                        "%s, %s" % (first, op, until, every)))
                 self._tell(op, 'wait', FreeWait(
-                    "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
-                    "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service every "
-                    "%d s; the first good result is used" % (wait_words(why, fq), op, until, self.BACKUP_EVERY)))
+                    "%s and Vamp's backup service is busy too, so this %s keeps waiting and Vamp tries both "
+                    "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service %s; "
+                    "the first good result is used" % (wait_words(why, fq), op, until, every)))
             else:
-                race['wait'].update(why=why, backup_next=now + self.BACKUP_EVERY)
+                race['wait'].update(why=why, backup_next=now + gap)
+
+        def backup_gap(r):
+            """1.62.0: seconds before the backup is tried again in a free wait (see BACKUP_CAP): the backoff's next gap,
+            from its shortest again when the last try was sent to a free place, and at least the Retry-After it gave."""
+            e = r.outcome[1] if r is not None and r.outcome is not None else None
+            if getattr(e, 'after_free', False):
+                race['backoff'].reset()
+            gap = race['backoff'].next()
+            least = getattr(e, 'retry_after', None)
+            return max(gap, least) if isinstance(least, (int, float)) and not isinstance(least, bool) else gap
 
         def go_back(why):
             race['backs'] += 1
             race['back_why'] = why
-            text = "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, " + BACK_WHY[why]
+            text = "Vamp's backup service is busy, so Vamp went back to GarlicSaves, " + BACK_WHY[why]
             self._tell(op, 'back', QueueBusy(text))
             start_primary()
 
@@ -4299,9 +4385,12 @@ class FailoverGarlic:
                         if (backup is None or (isinstance(outcome[1], self.RETRYABLE) and backup.checked is None
                                                 and race['tries'] < self.BACKUP_TRIES)) \
                                 and self._can_failover():
-                            gate(True)
-                            start_backup(e, early=False)
-                            continue
+                            if not self._backup_for(e):     # a Priority account stays on GarlicSaves (reserve the pool)
+                                prio_kept()
+                            else:
+                                gate(True)
+                                start_backup(e, early=False)
+                                continue
                         # (no backup try yet: only when the backup was switched off during the job, so GarlicSaves'
                         # own error ends it; 1.60.0: this read an unset outcome and threw UnboundLocalError)
                         if hold and backup is not None and backup_busy(backup, outcome[1]) and time.monotonic() < deadline:
@@ -4327,7 +4416,12 @@ class FailoverGarlic:
                             race['wait']['backup_next'] = time.monotonic() + gap
                             self._tell(op, 'unreachable', FreeWait('%s, trying it again in %d s' % (e, round(gap))))
                         else:
-                            race['wait']['backup_next'] = time.monotonic() + self.BACKUP_EVERY
+                            gap = backup_gap(r)     # 1.62.0: a growing gap, at least its Retry-After
+                            race['wait']['backup_next'] = time.monotonic() + gap
+                            try:
+                                e.again_in = math.ceil(gap)     # for the job log's line
+                            except Exception:
+                                pass
                             self._tell(op, 'busy', e)   # waiting: tried again at its rhythm
                         if primary is not None and primary.outcome is not None and primary.outcome[0] == 'ok':
                             return win(primary)
@@ -4366,7 +4460,8 @@ class FailoverGarlic:
                         if isinstance(primary.outcome[1], ResultPending):
                             raise pe                # GarlicSaves finished it: Try again fetches it
                         if r.early and isinstance(e, self.RETRYABLE) and r.checked is None \
-                                and self._failover_error(primary.outcome[1]) and race['tries'] < self.BACKUP_TRIES and self._can_failover():
+                                and self._failover_error(primary.outcome[1]) and race['tries'] < self.BACKUP_TRIES \
+                                and self._backup_for(primary.outcome[1]):
                             gate(True)
                             start_backup(primary.outcome[1], early=False)
                             continue
@@ -4386,6 +4481,10 @@ class FailoverGarlic:
                         raise failure(r)
                 now = time.monotonic()
                 backup, primary = runners.get('backup'), runners.get('primary')
+                # a hedge that finished busy (the backup-first case: it ended before GarlicSaves' try even started), left
+                # in runners: GarlicSaves must not be waited on alone, so a free wait may re-enter the backup (below)
+                backup_stuck = (backup is not None and backup.outcome is not None
+                                and backup_busy(backup, backup.outcome[1]))
                 wait = race['wait']
                 if wait is not None:
                     p_on = primary is not None and primary.outcome is None
@@ -4402,7 +4501,7 @@ class FailoverGarlic:
                     if now >= deadline and wait['why'] == 'worker':
                         # the queue-wait setting is used up: GarlicSaves' own error names the trouble (enc_cow_failed)
                         self._tell(op, 'waitover', FreeWait(
-                            "waited %d min for Save Garage's backup service, which stayed busy, the most Save Garage is "
+                            "waited %d min for Vamp's backup service, which stayed busy, the most Vamp is "
                             "set to wait" % max(1, round(limit / 60))))
                         raise failure(primary)
                     if now >= deadline and not (p_on and st in ('queued', 'pending', 'running')):
@@ -4418,11 +4517,15 @@ class FailoverGarlic:
                         primary.parked = True
                         primary.stop.set()
                         self._tell(op, 'park', FreeWait(
-                            "GarlicSaves' free queue is closed, so Save Garage stops asking it until its stats say it is "
+                            "GarlicSaves' free queue is closed, so Vamp stops asking it until its stats say it is "
                             "open or due to reopen (or %d min have passed)" % max(1, round(self.CLOSED_EVERY / 60))))
                     if now < deadline:
-                        if not b_on and now >= wait['backup_next'] and self._can_failover() and gate(False):
-                            start_backup(FreeWait('still waiting for %s' % waited_for(wait['why'], fq or wait)), early=False)
+                        # a Priority account only ever waits for the backup after a worker failure it can't clear
+                        # (why 'worker'); it is never kept waiting on the backup while GarlicSaves is merely busy
+                        if not b_on and now >= wait['backup_next'] and self._can_failover() \
+                                and (wait['why'] == 'worker' or not self._has_priority()) and gate(False):
+                            start_backup(FreeWait('still waiting for %s' % waited_for(wait['why'], fq or wait)), early=False,
+                                         once=True)
                             backup = runners.get('backup')
                         if not p_on and wait['why'] != 'worker':     # 1.60.0: its worker failed it: the backup alone
                             again = self._garlic_again(now, race['primary_end'], fq)
@@ -4432,12 +4535,17 @@ class FailoverGarlic:
                                                                  if '%d' in text else text))
                                 start_primary(deadline - now)
                                 primary = runners.get('primary')
-                elif hold and backup is None and primary is not None and primary.outcome is None and now < deadline:
+                elif hold and (backup is None or backup_stuck) and primary is not None and primary.outcome is None \
+                        and not self._has_priority() and now < deadline:
+                    # a Priority account is never put into this "both busy" free wait: GarlicSaves waits its own limit
+                    # out within the player's wait and the backup pool stays free for players without Priority
                     with lock:
                         trouble, st = race['trouble'], race['progress'].get('status')
-                    if (isinstance(trouble, RateLimited) or st == 'limited') and self._early_ok() \
-                            and self.backup_state() in ('busy', 'queued'):
-                        # GarlicSaves waits out its limit and the backup reads busy (so no hedge): both are tried
+                    # GarlicSaves waits out its limit and the backup is busy (no hedge of its own, or a hedge that
+                    # finished busy): both are tried. backup_stuck already knows the backup is busy and may have set an
+                    # early hold, so it does not wait on _early_ok()/backup_state() the way the no-hedge-yet case does.
+                    if (isinstance(trouble, RateLimited) or st == 'limited') and (
+                            backup_stuck or (self._early_ok() and self.backup_state() in ('busy', 'queued'))):
                         fq = self.free_queue(now=True)
                         why = held_why(RateLimited(429), fq)
                         if why is not None:
@@ -4450,9 +4558,15 @@ class FailoverGarlic:
                 elif primary is None and now - t0 >= self.PRIMARY_DELAY:
                     start_primary()             # the backup is slow too: GarlicSaves gets the job as well
                 elif backup is None and primary is not None and primary.outcome is None and self._early_ok():
-                    reason = hedge_reason(now, t0)
-                    if reason is not None and gate(False):
-                        start_backup(reason, early=True)
+                    if self._has_priority():                # a Priority account is never hedged to the backup pool
+                        with lock:
+                            trouble = race['trouble']
+                        if trouble is not None:             # GarlicSaves busy/slow/limited: it stays on GarlicSaves
+                            prio_kept()
+                    else:
+                        reason = hedge_reason(now, t0)
+                        if reason is not None and gate(False):
+                            start_backup(reason, early=True)
                 if progress is not None:
                     b_on = backup is not None and backup.outcome is None
                     p_on = primary is not None and primary.outcome is None
@@ -4462,13 +4576,19 @@ class FailoverGarlic:
                     with lock:
                         info = dict(race['progress'])
                     # a free wait shows as one, unless GarlicSaves has taken the job into its queue meanwhile
+                    # 1.62.0: in a free wait, between two tries of the backup: in how many seconds it is asked again
+                    again = (max(0, math.ceil(race['wait']['backup_next'] - now)) if w is not None and not b_on
+                             and now < deadline else None)
                     w = {'why': w['why'], 'waiting': w.get('waiting')} if w is not None and not (
                         p_on and info.get('status') in ('queued', 'pending', 'running')) else None
-                    key = (service, info.get('status'), info.get('position'), info.get('eta'), w and tuple(sorted(w.items())))
+                    again = again if w is not None else None
+                    key = (service, info.get('status'), info.get('position'), info.get('eta'), w and tuple(sorted(w.items())),
+                           again)
                     if key != last_emit[0] or now - last_emit[1] >= 1:
                         last_emit = (key, now)
                         self._report(progress, service, info, b_on,
-                                     back=(race['back_why'] or True) if p_on and race['backs'] > 0 else False, wait=w)
+                                     back=(race['back_why'] or True) if p_on and race['backs'] > 0 else False, wait=w,
+                                     again=again)
                 changed.wait(self.TICK)
                 changed.clear()
         except GarlicError as e:

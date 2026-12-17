@@ -29,6 +29,10 @@ STAMP_RE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}_[0
 OP_RE = re.compile(r'[0-9a-f]{32}')             # a send's or restore's folder in xbox-cloud/transfers
 KEPT_ID_RE = re.compile(r'd-(%s)|t-(%s)' % (STAMP_RE.pattern, OP_RE.pattern))
 KEPT_MAX = 200                                  # backups Restore an older save lists at most (the newest)
+# How long to wait on the backup-directory picker (choose_backup). The dialog is shown owned and top-most now, so this
+# is only a safety net for a dialog that could not be shown at all; GitHub #479 saw a hidden dialog hang the backup for
+# the whole of the old 300 s. A dialog the person is actually using is theirs to take as long as they like within this.
+BACKUP_DIALOG_SECONDS = 180
 
 
 def cloud_time(value):
@@ -374,7 +378,7 @@ class Controller:
         """The editor's saved edits written into the download's editable files (each edited save encoded again, its
         Save Game Header made from it), then every changed story pair checked. Returns the changed containers.
         Since 1.53.0 this also runs each time the editor saves or undoes edits (sync), not only on Send to Xbox. Before,
-        edits saved in the editor stayed in its session until a send: closing or restarting Save Garage in between
+        edits saved in the editor stayed in its session until a send: closing or restarting Vamp in between
         (an update restart too) lost them, and Send to Xbox then said xbox_no_changes (Discord, 6 Dec 2026). A save
         whose edits were undone gets back the save the editor opened (BASE_DIR), only while the download still holds
         what the editor wrote for it: a prepared file put in the editable folder by hand stays."""
@@ -499,7 +503,7 @@ class Controller:
     # (containers/0000, 0001 ... 0015: one per container of the cloud, in the cloud's order, so one per save slot, not
     # backups of different times) and their numbered files (atoms/0000.bin, the Save Game Data, Save Game Header and the
     # like) told them nothing; opening one gave "That file can't be opened here". Restore an older save (the Download
-    # step) lists what Save Garage keeps of this account's cloud saves: every complete download (downloads/<time>), and
+    # step) lists what Vamp keeps of this account's cloud saves: every complete download (downloads/<time>), and
     # the backup each send or restore made of the cloud just before it wrote (transfers/<id>/before-upload). Newest
     # first, each with its story saves as the game wrote them (slot, mission title, completion, the time the game saved,
     # the save's own name and note), the folder and container names under Show details. put_back sends the saves
@@ -689,7 +693,7 @@ class Controller:
                     self.transfer.pop('lockWait', None)
 
     def adopt(self, journal, restore=False):
-        """After a verified send or restore: the cloud as Save Garage read it back then (the journal's 'after' backup)
+        """After a verified send or restore: the cloud as Vamp read it back then (the journal's 'after' backup)
         becomes the download, copied to downloads/<time> as Download saves would make it, with sent.json saying it
         came from a send. The editor stays open with its edits. Before 1.53.0 the download stayed the one from before
         the send, so the next send (more edits, or the same download again after a restart) was always refused with
@@ -746,23 +750,46 @@ class Controller:
         if not self.batch:
             raise ToolError('xbox_no_download')
         self.prepare_edits()
-        script = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
-                  "Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.FolderBrowserDialog; "
-                  "$d.Description='Choose a backup directory'; if($d.ShowDialog() -eq 'OK'){[Console]::Write($d.SelectedPath)}")
-        from .native_bridge import powershell
-        result = subprocess.run([powershell(), '-NoProfile', '-STA', '-Command', script],
-                                capture_output=True, text=True, encoding='utf-8', timeout=300, creationflags=self.app.NOWIN)
-        if result.returncode:
-            raise ToolError('xbox_folder_failed')
-        if not result.stdout.strip():
+        chosen = self._ask_backup_dir()
+        if chosen is None:
             self.app.stage('xbox_backup_cancelled')
             return
-        self.exported = workspaces.copy_workspace(self.batch, Path(result.stdout.strip()) / stamp())
+        self.exported = workspaces.copy_workspace(self.batch, Path(chosen) / stamp())
         self.app.stage('xbox_backup_saved')
+
+    def _ask_backup_dir(self):
+        """The backup-directory picker, owned by a top-most window so it comes to the front whether or not Vamp
+        is running elevated, instead of opening hidden behind the app window. Returns the chosen directory, or None
+        when the person cancelled; raises xbox_folder_failed if the dialog could not be shown.
+
+        GitHub #479: the old picker was a FolderBrowserDialog with no owner, so Windows left it behind the WebView
+        window (which WebView2 keeps in front, worse under Run as administrator). Nobody saw it, so it sat until the
+        300 s timeout and the backup failed with a raw TimeoutExpired. This gives it a top-most, off-screen owner form
+        in the same process (so it shares Vamp's elevation) to raise it to the foreground, the way the page's own
+        choosers get a front-most owned dialog from the app window (filepick), and turns a dialog that cannot be shown
+        into a clear failure instead of a long hang."""
+        script = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
+                  "Add-Type -AssemblyName System.Windows.Forms; "
+                  "$owner=New-Object System.Windows.Forms.Form; $owner.StartPosition='Manual'; "
+                  "$owner.Left=-32000; $owner.Top=-32000; $owner.Width=1; $owner.Height=1; "
+                  "$owner.ShowInTaskbar=$false; $owner.TopMost=$true; $owner.Show() | Out-Null; $owner.Activate(); "
+                  "$d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description='Choose a backup directory'; "
+                  "$r=$d.ShowDialog($owner); $owner.Close(); "
+                  "if($r -eq 'OK'){[Console]::Write($d.SelectedPath)}")
+        from .native_bridge import powershell
+        try:
+            result = subprocess.run([powershell(), '-NoProfile', '-STA', '-Command', script],
+                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8',
+                                    timeout=BACKUP_DIALOG_SECONDS, creationflags=self.app.NOWIN)
+        except subprocess.TimeoutExpired:
+            raise ToolError('xbox_folder_failed') from None
+        if result.returncode:
+            raise ToolError('xbox_folder_failed')
+        return result.stdout.strip() or None
 
     def open_folder(self, which):
         """Open the download (or backup) folder in the computer's file manager. If the folder was moved, cleaned up
-        or is on a drive that isn't connected, open the nearest folder Save Garage still has instead of doing
+        or is on a drive that isn't connected, open the nearest folder Vamp still has instead of doing
         nothing, and say clearly when nothing can be opened at all."""
         p = self.exported if which == 'backup' else self.batch
         if not p:
@@ -826,7 +853,7 @@ class Controller:
             except ToolError as e:
                 # The broker's and the service's common failures get their own codes and messages (errors.py);
                 # anything else is still xbox_cloud_failed, with the reason in the job log's details.
-                # 1.57.0 (#264): whether Save Garage runs elevated goes in the details too (two players got past a link
+                # 1.57.0 (#264): whether Vamp runs elevated goes in the details too (two players got past a link
                 # to the Xbox app that kept stopping by running it as administrator; the card reads this line)
                 from .native_bridge import admin_line
                 try:

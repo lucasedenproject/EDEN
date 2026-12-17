@@ -1,4 +1,4 @@
-/* Save Garage design system: tokens.
+/* Vamp design system: tokens.
    One file for the app (save-garage/ui) and the website (savegarage.dev). Copy this file together with fonts/ and keep
    them side by side: the @font-face URLs below are relative to this file.
 
@@ -336,6 +336,11 @@
   --sg-display-scale: 0.86;
   --sg-tracking-display: 0;
   --sg-tracking-hero: 0;
+}
+:root:lang(vi) {
+  /* The bundled subsets lack many Vietnamese diacritics. Use one system font for the whole word. */
+  --sg-font-text: "Segoe UI", system-ui, Arial, sans-serif;
+  --sg-font-display: "Segoe UI", system-ui, Arial, sans-serif;
 }
 :root:lang(ar) {
   --sg-font-text: "Onest SG", "Segoe UI", "Noto Sans Arabic", "SF Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif;
