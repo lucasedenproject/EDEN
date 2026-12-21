@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
-// The one curated "tested on a console" status map behind Save Garage's in-app tested badges (1.56.0).
+// The one curated "tested on a console" status map behind Vamp's in-app tested badges (1.56.0).
 // Single source of truth: dev_scratch/research/tested-matrix.md and the README's tested/untested wording. Keep the
 // statuses here, not scattered through ui/app.js, and add to the map as confirmations come in. A badge is shown from
 // this map in the top-level edit-section headers; ui/app.js reads it through window.SGTested.badge(key).
@@ -53,7 +53,7 @@
     scooterAircraft: 'crashes', // LAZER, Buzzard, jets, heli, APC under ScooterBrothers: crash on call (flag 4)
     pulsebike: 'crashes',       // PR #192, crash on spawn, PR paused (xey1337 8 Dec)
     // feature-level tested flags, shown on a card of their own
-    bodySliders: 'ps5',         // Body sliders (PR #332, Character looks and NPC swap): Hasta187 (GitHub #312) and
+    bodySliders: 'ps5',         // Body sliders (PR #332, their own Edit section from 1.62.0): Hasta187 (GitHub #312) and
                                 // MartinXJason (GitHub #202, Jason's back and arms much bigger, no problems) on PS5.
                                 // Still Experimental on the card; not tested on an Xbox yet
   };

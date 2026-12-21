@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Add items from the item catalogue (itemcatalog.py) to Lucia's or Jason's inventory: clothing and accessories in every
 colour, cosmetics, piercings, hair and tattoos, phone cases and mods, weapons with their editions, weapon parts, camos
-and metal finishes (Save Garage feature module, the Edit step's Wardrobe and gear section).
+and metal finishes (Vamp feature module, the Edit step's Wardrobe and gear section).
 
 THE CATALOGUE (dev_scratch/gen_itemcatalog.py, from research_scratch/megasave/notes/item-catalogue.tsv)
   Every item seen in the owner's game-written saves, the "100%" save and the mega save (thanks to slaysohard on Discord
@@ -49,7 +49,7 @@ research_scratch/megasave/notes/inventory.md section 9 describes it:
 
 NO STANDARD KIT (1.52.1; corepanic, 100ip, muzzylord and 0_cbz on Discord, 6 Dec 2026)
   A part, camo or finish goes under the gun's standard (base) kit. Some guns have none: one the save holds with only a
-  reward or story kit (the Little Friend W-10's micro SMG), one another tool wrote, or one an earlier Save Garage's More
+  reward or story kit (the Little Friend W-10's micro SMG), one another tool wrote, or one an earlier Vamp's More
   guns list added with only a finish (Kozlov KVGA-12 with the Final Chapter kit, Hillinger Heathen, Goodwin Comshot 12,
   ...; since 1.53.0 the Guns tab gives those seven the shop's standard kit, gamekits.py, so their parts fit). Until
   1.52.0 such a part refused the whole save (no_base_kit), so the
@@ -91,7 +91,7 @@ MORE VERSIONS ON SOME GUNS (1.60.0; GitHub #364, squishynugget on Xbox: DWNPLY's
   the Duke 556. The scan's per-gun most is GAME_KITS below (the Klose K17: 5, saves/SARC0005 and the Mandy saves), and
   kit_max(gun) is the bound for that gun; every other gun stays at GAME_MAX_KITS. The Kalinga .50 of zymdog's crash
   (4 kits) is not among them. DWNPLY's K17 itself is in no game-written save (tag edited); it showed on a PS5 when
-  Save Garage added it (Necrul, 1.44.1). Not tested on a PS5 yet with more than 3 kits on a gun.
+  Vamp added it (Necrul, 1.44.1). Not tested on a PS5 yet with more than 3 kits on a gun.
   A gun at its bound is no longer offered as if the variant would be added: variant_offers() says so ('full', 'kits',
   'kitMax') and lists the versions that can be taken out for it ('replace', gungear.py's Remove: never the standard
   kit, a found one or the last), and the page stages that Remove (gunGear, run before the adds) with the add. A kit
@@ -116,7 +116,7 @@ WORN NOW (1.58.0; olireed on Discord, PS5, 1.57.0: after "add all clothes" the g
   the game, the same add gives it. removeclothes.py's 'wornFix' takes out such a row an earlier add wrote.
 
 ONE HAIR ROW (1.60.0, piercings; vitherenegade on Discord: full face piercings and a ponytail on Lucia after hairstyle
-  changes in Save Garage and NPC swaps)
+  changes in Vamp and NPC swaps)
   A hairstyle picked in the Wardrobe's Hair category or by item code went in as a second row beside the one the
   character has, and her looks kept the hair they had, so the save held a row naming hair she doesn't wear (the shape
   barber.py STORY STYLES AND THE HAIRSTYLE ROW takes out: players saw the ponytail and piercings come back with it) and
@@ -132,6 +132,17 @@ ONE BEARD ROW (1.58.0; olireed again: after adding a beard to Jason, the beard c
   category or by item code went in beside the one Jason has, so the next barber visit found two. Now a facial hair item
   (BEARD_SLOTS: facial hair, its colour, chest hair) is left out when Jason already holds a row at that slot or the same
   edit adds one ('barber_slot', 'leftOut'); the Barber (barber.py) replaces his row and the beard in his looks instead.
+
+ONE VEST ROW (1.64.0; lilchungus999 on Discord: body armour bought in a colour at Ammunation reverted to black, only
+  on a save edited with Unlock all clothing or Add everything)
+  The game keeps exactly one vest (body armour) at slotid_wardrobe_armor_torso and treats its colour as permanent
+  (player.py, issue #95): a new colour can't be bought over an existing vest without removing the old one first. The
+  vest's colours are OWNER_ONLY garments the Wardrobe adds one at a time. Picking more than one, or adding one over a
+  vest the character already has, wrote a second row at that one slot; the game then collapses the slot to the vest it
+  recognises (the black one, where nothing else says which), reverting a bought colour to black on the next load. So a
+  vest garment is left out ('vest_slot', 'leftOut') when the character already has one at the wardrobe armour slot or
+  the same edit queued one there; the colour the save has is kept. Remove body armour (World > armour) takes the vest
+  out so the player can buy a new colour in the game.
 
 SIZE
   Items may go up to money.item_cap: money.ITEM_HEADROOM (300) past money.ITEM_MAX (5,492, the most the game itself
@@ -504,6 +515,7 @@ class _Plan:
         self.worn = frozenset()                                  # garments the outfit the character has on holds (WORN NOW)
         self.worn_left = []                                      # garments left out for that (WORN NOW)
         self.beard_left = []                                     # facial hair items left out (ONE BEARD ROW)
+        self.vest_left = []                                      # vest colours left out (ONE VEST ROW)
         self.styles = None                                       # the hairstyles the looks wear (Wardrobe adds only)
         self.hair_left = []                                      # hairstyles and hair colours left out (ONE HAIR ROW)
 
@@ -605,6 +617,14 @@ class _Plan:
         st = self.st
         return {r['slot'] for r in st.view['rows'] if r['list'] == 1 and r['parent_guid'] == st.wardrobe}
 
+    def _vest_at_wardrobe(self):
+        """Whether the character already holds a vest at the wardrobe armour slot, or this add has queued one there
+        (ONE VEST ROW): the game keeps exactly one vest at slotid_wardrobe_armor_torso and treats its colour as
+        permanent (player.py, issue #95), so a second one written there reverts the worn colour to black on load."""
+        st = self.st
+        return (any(r['slot'] == VEST_WORN_SLOT and r['item'] in VEST_GARMENTS for r in st.view['rows'])
+                or any(r['slot'] == VEST_WORN_SLOT and r['item'] in VEST_GARMENTS for r in self.rows))
+
     def wear(self, x):
         c, st = ITEMS[x], self.st
         if x in st.have or x in self.new_items:
@@ -613,6 +633,9 @@ class _Plan:
             self.worn_left.append(x)
             return 'worn_piece'
         slot = _h(c['s'])
+        if x in OWNER_ONLY and slot == VEST_WORN_SLOT and self._vest_at_wardrobe():
+            self.vest_left.append(x)                             # ONE VEST ROW: never a second vest at the wardrobe armour slot
+            return 'vest_slot'
         if self.who == 'jason' and c['l'] == 1 and slot in BEARD_SLOTS and (
                 slot in self.held_slots() or any(r['list'] == 1 and r['slot'] == slot for r in self.rows)):
             self.beard_left.append(x)                            # ONE BEARD ROW: never a second row at a barber slot of his
@@ -657,6 +680,8 @@ def worn_kits(b):
 
 HAIR_LEFT = {'lucia': 'Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: %s',
              'jason': 'Hair left out (Jason), pick it in the Barber, which puts it on his looks too: %s'}
+VEST_LEFT = {'lucia': 'Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: %s',
+             'jason': 'Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: %s'}
 
 
 def _hair_rows(entries):
@@ -1142,6 +1167,10 @@ def _left_out_log(plans):
                         % (NAME[who], ', '.join(_item_name(x) for x in p.beard_left)),
                         'from': '', 'to': len(p.beard_left), 'character': who, 'step': 'barber_slot',
                         'leftOut': len(p.beard_left), 'items': ['%08x' % x for x in p.beard_left]})
+        if p.vest_left:                                         # ONE VEST ROW
+            out.append({'what': 'items', 'label': VEST_LEFT[who] % ', '.join(_item_name(x) for x in p.vest_left),
+                        'from': '', 'to': len(p.vest_left), 'character': who, 'step': 'vest_slot',
+                        'leftOut': len(p.vest_left), 'items': ['%08x' % x for x in p.vest_left]})
     for who in sorted(plans, key=NTH.get):
         lo = plans[who].left_out
         if not lo:
@@ -1337,7 +1366,7 @@ def _remove_verify(old_inv, new_inv, who, del_pos):
 # distinct saves on the development machine: every game-written one has one hair style, one hair colour, one make-up and
 # one nail polish row for Lucia, one facial hair, beard colour and chest hair row for Jason; only edited saves have more).
 # A row at one of them that the catalogue doesn't list stayed behind: the game's own story hair (hairdata, such as
-# Lucia's 'Wavy Ponytail' a6beb8f3 and 'Light Brown' fc48b3fd), item-database cosmetics Save Garage never offers
+# Lucia's 'Wavy Ponytail' a6beb8f3 and 'Light Brown' fc48b3fd), item-database cosmetics Vamp never offers
 # (gamewardrobeitems.NOT_OFFERED, among them two 'Nails' items), and whatever another tool wrote. So two or more rows at
 # a slot could survive the button, which is the state that sticks the salon. Now every main-list row at these slots
 # under the wardrobe row comes out too, whichever item it is. Tattoos aren't here: a character owns many tattoos in a
@@ -2022,7 +2051,7 @@ def read(b):
 
 
 # ---------------------------------------------------------------- weapon variants on the Guns tab (1.57.0)
-# A player on Discord asked how to add "Donnie's revolver": Save Garage offered it, as Donnie's H&L .38, only under
+# A player on Discord asked how to add "Donnie's revolver": Vamp offered it, as Donnie's H&L .38, only under
 # Wardrobe and gear, Weapon parts, after picking the H&L .38. The Guns tab now lists every weapon variant (an edition,
 # character, reward or shop finish: a catalogue kit that isn't a gun's base kit) for each character, with its type, and
 # a pick there is the same pick Weapon parts makes ({'owner', 'item', 'gun'} in this module's apply, which raises its

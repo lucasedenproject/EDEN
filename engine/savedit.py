@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Editing for decrypted GTA VI story saves beyond money: ammo and stats.
 
 Works the same way as money.py: values are replaced in place inside a section's JSON text, so everything else
@@ -64,9 +64,12 @@ GROUP_TYPES = {
     '$0x085ee24c': 'int32', '$0x0d49085d': 'float', '$0x77096582': 'bool', '$0x21b27639': 'bool',
     '$0x456ae73c': 'u8', '$0xa17a2c2b': 'int16', '$0x40ee3695': 'u32', '$0x97232209': 'int64', '$0x35e4daa8': 'int64',
 }
-# Values are kept non-negative: no stat in a real save is negative, and counters below zero make no sense.
+# Values are kept non-negative: no stat in a real save is negative, and counters below zero make no sense. Each range is
+# the field's own width, so a value can never overflow the slot the game reads it from: u8 is an unsigned byte (0-255),
+# not the signed 0-127 it used to be capped at, which stopped byte-sized completion counters reaching the value a player
+# needed (Discord: doublepumpsformlkalan, hedge.hogs; "can't edit past 99 / past 255").
 TYPE_RANGE = {'int32': (0, 2**31 - 1), 'u32': (0, 2**32 - 1), 'int64': (0, 2**63 - 1), 'int16': (0, 2**15 - 1),
-              'u8': (0, 127), 'float': (0.0, 1e12)}
+              'u8': (0, 2**8 - 1), 'float': (0.0, 1e12)}
 # Rows that money.py keeps in sync with the bank, savings, stash and cash balances: never edited here. A save's base-name
 # table says which they are (money.money_bases / money.stash_base, by name); MONEY_BASES are their indexes where a save doesn't say.
 MONEY_GROUP = '$0x97232209'
@@ -319,7 +322,7 @@ AMMO_FULL = {'pistol': 100, 'shotgun': 100, 'marksman': 120, 'rifle': 300, 'snip
 # which that save also holds (100) but the game's text never names. Kept apart from AMMO_FULL, so ammo.py's standard
 # types stay as they are.
 AMMO_NONLETHAL = {'pistol_rubber': 100, 'rifle_rubber': 300, 'sniper_non_lethal': 80}
-# The most Save Garage writes where the full load isn't known. Where it is, the full load is the limit: tested on a PS5,
+# The most Vamp writes where the full load isn't known. Where it is, the full load is the limit: tested on a PS5,
 # the game cut 9,999 rounds back to a full load when it loaded the save.
 AMMO_MAX = 9999
 
@@ -433,7 +436,13 @@ def apply(b, edits):
     nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
     {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
     looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
-    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
+    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'npcWear' is npcwear.py's ({'experimental': True, 'lucia':
+    {'kits': [[garment, state]]}}, a curated NPC garment worn now on the outfit the character has on, with its render-
+    cache entry so the game can draw it, 1.66.0, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
+    True}, GitHub #499: restore Jason's Key Lento house as an owned safehouse after Chapter 1 - own property 0x85e736e9
+    through the give machinery and switch the estate entry 0x4fdf20e8 on, experimental, idempotent); 'lookPiercings' is lookrepair.apply_piercings's
+    ({'experimental': True, 'lucia': True}, NPC swap's and Character looks' "Take the piercings out of every look record",
+    1.62.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
     [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, expcodes' fork); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'gunGear' is gungear.py's
     ({'remove': [{'owner', 'gun', 'item', 'kit'}], 'reset': [{'owner', 'gun'}]}, the Wardrobe's Weapon parts: items
@@ -499,6 +508,10 @@ def _apply(b, edits, items0):
         import garage                                # {'give': [...]}, 'remove': [...], 'replace': [...], 'experimental': bool}); before Completion
         b, glog = _step('garage', garage.apply, b, edits['garage'])
         log += glog
+    if edits.get('restoreSafehouse'):                # restore Jason's Key Lento house as an owned safehouse after Chapter 1
+        import safehouse                             # (safehouse.py, GitHub #499, experimental): own property 0x85e736e9 through
+        b, hlog = _step('restoreSafehouse', safehouse.apply, b, edits['restoreSafehouse'])   # the give machinery and switch
+        log += hlog                                  # the estate entry 0x4fdf20e8 on; after the garage, idempotent
     if edits.get('guns'):                            # before the Completion parts: its compendium entries count there too
         import guns
         b, glog = _step('guns', guns.apply, b, edits['guns'])
@@ -515,6 +528,10 @@ def _apply(b, edits, items0):
         import weaponunlocks                         # their unlock state to the owned one, 15 (PS5-confirmed by Necrul)
         b, vlog = _step('fixVariants', weaponunlocks.apply, b, edits['fixVariants'])
         log += vlog
+    if edits.get('giveTools'):
+        import givetools
+        b, tlog = _step('giveTools', givetools.apply, b, edits['giveTools'])
+        log += tlog
     if edits.get('consumables'):                     # Lucia's and Jason's consumables, to the most a character carries (issue #44)
         import consumables
         b, clog = _step('consumables', consumables.apply, b, edits['consumables'])
@@ -565,9 +582,23 @@ def _apply(b, edits, items0):
         import charlooks                             # face, hair and body in the look records, or the character's own put
         b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
         log += clog                                  # is what the records hold
+    if edits.get('lookPiercings'):                   # 1.62.0 (piercebuy, GitHub #400, experimental): every piercing out of the
+        import lookrepair                            # look records and the shop's face piercings out of every record, after
+        b, plog = _step('lookPiercings', lookrepair.apply_piercings, b, edits['lookPiercings'])   # the look, so none is
+        log += plog                                  # left whatever look was written in the same edit
     if edits.get('npcDress'):                        # 1.60.0 (npcdress.py, experimental): clothes worn now over an NPC look,
         b, dlog = _step('npcDress', npcdress.apply, b, edits['npcDress'])   # after the look (one picked in this edit too),
         log += dlog                                  # its pieces kept in the outfit the character has on
+    if edits.get('npcWear'):                         # 1.66.0 (npcwear.py, npcrender, experimental): a curated NPC garment
+        import npcwear                               # worn now on the outfit the character has on, WITH its render-cache
+        b, wlog = _step('npcWear', npcwear.apply, b, edits['npcWear'])   # entry so the game has its drawing data; after
+        log += wlog                                  # npcDress, so it is the last word on the worn record
+    if edits.get('eyeColour'):                       # 1.66.0 (eyecolour.py, experimental): swap the worn eye kit in the
+        import eyecolour                             # head-set look records to a chosen colour, with its render-cache
+        b, elog = _step('eyeColour', eyecolour.apply, b, edits['eyeColour'])   # entry; holes-only, cannot corrupt a save
+        log += elog
+    if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
+        import mmchar                                # any look kit in the look records, the player model; after the
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
         import mmchar                                # any look kit in the look records, the player model; after the
         b, clog = _step('mmChar', mmchar.apply, b, edits['mmChar'])   # tattoos, so its picks are the last word
@@ -700,6 +731,8 @@ FEATURED = [
     Spec('overall_pct', 'progress', '100% completion', 'Overall completion, shown in the game as 100% COMPLETION. Changing it does not unlock anything.', 'caution', 'percent', 'totalprogressmade', 0, (0,)),
     Spec('story_pct', 'progress', 'Story completion', 'The story part of 100% completion. Changing it does not unlock or skip missions.', 'caution', 'percent', 'totalprogressmade', 'story', (0,)),
     Spec('styles_pct', 'progress', 'Styles completion', 'The styles part of 100% completion.', 'caution', 'percent', 'totalprogressmade', 'styles', (0,)),
+    Spec('pool_pct', 'progress', 'Pool opponents defeated', 'The pool part of 100% completion, shown in the game as POOL OPPONENTS DEFEATED. Changing it does not unlock anything.', 'caution', 'percent', 'totalprogressmade', 'pool', (0,)),
+    Spec('books_pct', 'progress', 'Magazines, books and comics', 'The magazines, books and comics part of 100% completion, shown in the game as MAGAZINES, BOOKS & COMICS FOUND. Changing it does not unlock anything.', 'caution', 'percent', 'totalprogressmade', 'booksandmagazines', (0,)),
     Spec('side_tasks', 'progress', 'Side tasks completed', 'Side tasks finished.', 'caution', 'count', 'sidetaskscompleted', 0, LUCIA_JASON),
     Spec('overpowers_health', 'skills', 'Health overpowers', 'Shown in the game as HEALTH OVERPOWERS. Tested on PS5: the game keeps an edited value.', 'tested', 'count', OVERPOWERS, 'health', LUCIA_JASON),
     Spec('overpowers_stamina', 'skills', 'Stamina overpowers', 'Shown in the game as STAMINA OVERPOWERS. Tested on PS5: the game keeps an edited value.', 'tested', 'count', OVERPOWERS, 'stamina', LUCIA_JASON),
@@ -985,7 +1018,7 @@ STUNT_DISCOVERY_IDS = {'jumps': ('jumps',), 'base': ('base',), 'bridges': ('brid
 # Evidence, checked on merge against the owner's saves:
 #   * every game-written save has the county rows, and they add up to the per-type counter: 7 unique jumps =
 #     2+2+0+0+3, 6 challenges = 1+2+0+0+3, 3 under-the-bridge = 0+1+0+1+1 (A1..A6as);
-#   * a save an earlier Save Garage marked (129 jumps, 202 bridges) kept its county rows at those game-written values, so the
+#   * a save an earlier Vamp marked (129 jumps, 202 bridges) kept its county rows at those game-written values, so the
 #     menu's counties didn't add up to the totals: this is what the rows below put right;
 #   * the third-party 100% save (VIC, weak evidence: its counters were set without the stunts behind them) has
 #     exactly these totals in both kinds.
@@ -1029,14 +1062,14 @@ STUNT_COUNTIES = {
 #   Under-the-bridge and knife flights have challenges in the game's text too ("Stunt challenge complete" with their
 #   blips), but no game-written save holds one at 3 and the stats have no challenge counter for them, so they stay at 1.
 # Left out on merge: derivedValues (pull request #101), best-run rows (distance, speed, airtime, height) made up from the
-# save's measured jumps for stunts never played. The game never writes a best run that wasn't played, so Save Garage
+# save's measured jumps for stunts never played. The game never writes a best run that wasn't played, so Vamp
 # doesn't either.
 # Bridge and knife flights never have a 3 in any save seen, so they stay at 1.
 STUNT_OPTIONS = ('challenges', 'basePar')
 STUNT_EXTRA_OPTION = {'jumps': 'challenges', 'base': 'basePar'}     # the option that gives a stunt type its 3
 # A stunt done in play always has its best run: in every game-written save each jump, base jump and flight at 1 or 3
 # has these rows above 0 (276 of them), and each one an editor marked has them all at 0. So a done stunt with none of
-# them was marked by Save Garage (or another editor), the save Apply again offers the challenges to (#231).
+# them was marked by Vamp (or another editor), the save Apply again offers the challenges to (#231).
 STUNT_RUN_BASES = ('farthestdist', 'fastestspeed', 'maxairtime', 'activity_distance_in')
 
 

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Adds to engine/garagestock.py the builds of the garage_seen models no save and no stock build has a record for, from
 the standouts someasshole (the TwistIt handoff) confirmed in the game on a PS5 (1.51.0 coverage pass).
 
@@ -11,7 +11,7 @@ SixNG (GPL-3.0) reads from the owner's copy of the game (vehicles.json); only th
 --check  build and compare with engine/garagestock.py; exit 1 when they differ (nothing written)
 
 WHICH CARS: PS5_TESTED, the ten standouts the TwistIt handoff says were confirmed in the game on a PS5, and of those only
-the ones whose model Save Garage could not add without "experimental" (a garage_seen model with no garagedata donor and
+the ones whose model Vamp could not add without "experimental" (a garage_seen model with no garagedata donor and
 no garagestock build: it would go in without a record, no_parts_record). The others already have a build, so nothing
 changes for them. That leaves the Thicc Esskey, for the Esskey (Bikes). The other recipes of record-less models (the
 Jugular, '82 Ruiner, '85 Emperor, '86 Rancher, '70 Reclaimer) were never tested on a PS5 and stay out: a build here

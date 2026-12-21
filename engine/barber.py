@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Barber (Save Garage 1.55.0, Wardrobe and gear): Lucia's and Jason's hairstyle and hair colour, Jason's beard and
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The Barber (Vamp 1.55.0, Wardrobe and gear): Lucia's and Jason's hairstyle and hair colour, Jason's beard and
 beard colour, and Lucia's brows and lashes, from what the game's barbers sell them and from their own story looks.
 Experimental: not tested on a PS5.
 
@@ -93,7 +93,7 @@ BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimenta
   else changes; a save with neither problem is left as it is.
 
 STORY STYLES AND THE HAIRSTYLE ROW (1.60.0, hairfix; charlooks.py THE BARBER'S HAIRSTYLE ROW has the evidence)
-  A player: Chapter 2 waves picked in Save Garage, then a save in the game, and Lucia's hair is back to a ponytail with
+  A player: Chapter 2 waves picked in Vamp, then a save in the game, and Lucia's hair is back to a ponytail with
   her face full of piercings. Until 1.60.0 a story style left her hairstyle row as it was, so the save held a bought
   style in the inventory and another in her looks. No game-written save on hand has that: every one with a row wears
   its style, and every one with a story style (or another character's hair) has no row; one player's slots show the
@@ -148,6 +148,11 @@ HAIR FROM A CHARACTER LOOK (1.61.0, GitHub #400: with Vicki's look on Lucia the 
    * a character whose looks hold another character's face and no hair the Barber knows is barber_look_face, not
      barber_no_hair (whose words are about a save from before the prologue).
   Not tested on a PS5, like the rest here.
+  1.62.0 (vickihair-162; charlooks.py VICKI'S HAIR COLOUR: "her hair ... just stays black"): the render-cache entry of
+  Vicki's bun held the hair data's fixed tint (0), so the colour this swapped in never showed. Character looks now
+  writes that entry with 255; a hair colour picked here for a character whose cache still holds the old entry (a look
+  written before 1.62.0, the working Vicki save itself) gives it 255 too (charlooks.hair_tints: those three numbers of
+  that entry, nothing else in the cache), and the log lists it ('hairTint'). Not tested on a console yet.
 """
 import copy
 import json
@@ -993,6 +998,17 @@ def _apply_picks(b, picks):
         plans[who] = _plan_looks(lt0, who, ps)
     lt = _write_looks(lt0, plans)
     _verify_looks(lt0, lt, plans)
+    # 1.62.0 (vickihair-162, HAIR FROM A CHARACTER LOOK): a hair colour also gave a look's hair entry still at the
+    # fixed tint 255, so the colour showed. 1.64.0 (vickihair-164): charlooks.HAIR_TINT is now empty (Vicki's bun draws
+    # its own magenta/black two-tone at tint 0; forcing 255 showed the wrong Light Blonde), so hair_tints returns no
+    # change and this step is inert - kept as generic machinery should another hair ever need it.
+    import charlooks as CL                            # here: charlooks imports this module
+    tint = {}
+    for who, ps in by_who.items():
+        if any(kind == 'colour' for kind, _ in ps):
+            lt, fixed = CL.hair_tints(lt, who)
+            if fixed:
+                tint[who] = fixed
     # 2. the inventory rows of the barber items
     rows = {}
     for who, ps in by_who.items():
@@ -1056,6 +1072,8 @@ def _apply_picks(b, picks):
                                                                   ', '.join(name(h) or '%08x' % h for h in hs))
                                    for sl, k, hs in p.get('merged', []) if k == kind],
                         'experimental': True})
+            if kind == 'colour' and who in tint:            # 1.62.0 (vickihair-162): the look's hair entry given 255
+                log[-1]['hairTint'] = tint[who]
             if kind == 'style' and who in cut:              # her barber hairstyle row (1.60.0)
                 if HEX8.match(cut[who]):
                     log[-1]['styleRow'], log[-1]['styleItem'] = 'out', cut[who]
@@ -1089,7 +1107,7 @@ def several_note(label, who, kept):
     her = 'her' if who == 'lucia' else 'his'
     return ROW_SEVERAL % (label, len(kept['items']), her, ', '.join(name(x) or x for x in kept['items']), her)
 ROW_WHY = {'several': "has more than one (Tools & hair's Remove button clears them)", 'kids': 'has rows under it',
-           'layout': "has one laid out differently from the game's rows, or an inventory Save Garage can't read"}
+           'layout': "has one laid out differently from the game's rows, or an inventory Vamp can't read"}
 
 
 def _inv_spans(t, who):

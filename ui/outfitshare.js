@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Outfit share codes and outfit files (the Outfit editor's and Saved outfits' Share, 1.52.0): one outfit as a short
 // code to paste in a chat (SG2-L-... for Lucia, SG2-J-... for Jason since 1.57.0: ui/sharecode2.js, about half as long
@@ -184,7 +184,7 @@
   function outfit(o, i) {
     const where = `outfit ${i + 1}`;
     if (!isObj(o) || Object.keys(o).some(k => !OUTFIT_KEYS.has(k)) || !['character', 'label', 'kits'].every(k => k in o)) throw fail('share_bad_file', where + ': fields');
-    if (!LETTER[o.character] || !Object.hasOwn(LETTER, o.character)) throw fail('share_bad_file', where + ': character');
+    if (typeof o.character !== 'string' || !LETTER[o.character] || !Object.hasOwn(LETTER, o.character)) throw fail('share_bad_file', where + ': character');
     const label = hex8(o.label, where + ': label'), flag = o.flag ?? 0;
     if (!Number.isInteger(flag) || flag < 0 || flag > 999) throw fail('share_bad_file', where + ': flag');
     if (!Array.isArray(o.kits) || o.kits.length > MAX_KITS) throw fail('share_bad_file', where + ': kits');

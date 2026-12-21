@@ -1,10 +1,10 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Save Garage's updater. It finds a newer release on GitHub, makes sure it is one the maintainer signed, and stages it
-in the data folder; engine/bootstrap.py installs it the next time Save Garage starts. README.md, "Updates", says the
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Vamp's updater. It finds a newer release on GitHub, makes sure it is one the maintainer signed, and stages it
+in the data folder; engine/bootstrap.py installs it the next time Vamp starts. README.md, "Updates", says the
 same for users.
 
 A check is one plain GET of https://api.github.com/repos/NotHGM/save-garage/releases/latest: no token, no cookies,
-nothing about the user, the PS5 or the saves, a fixed User-Agent, short timeouts and the proxy the rest of Save Garage
+nothing about the user, the PS5 or the saves, a fixed User-Agent, short timeouts and the proxy the rest of Vamp
 uses. Drafts, prereleases and anything not newer than this version are ignored, so nothing is ever downgraded. For a
 newer version it downloads SHA256SUMS.txt and SHA256SUMS.txt.sig from that release and checks the Ed25519 signature
 with PUBLIC_KEY below (pure Python, engine/ed25519.py); every file name in the signed list must carry the new version.
@@ -52,7 +52,7 @@ if os.name == 'nt':
 else:
     import fcntl
 
-# Vamp: updates come from Vamp's own GitHub releases, never from the original Save Garage's. The repository must be
+# Vamp: updates come from Vamp's own GitHub releases, never from the original Vamp's. The repository must be
 # public for an installed copy to see them (a check is an anonymous GET, no token).
 REPO = 'lucasedenproject/EDEN'
 # The public half of the release key (Ed25519, raw 32 bytes), fingerprint
@@ -72,10 +72,10 @@ ASSET_LIMIT = 100 << 20                 # the largest download accepted (the Win
 MAX_FILES, MAX_FILE, MAX_TOTAL = 20000, 150 << 20, 400 << 20      # what an archive may unpack to
 ASSETS = {'windows': 'SaveGarage-{v}-windows-x64.zip', 'macos': 'SaveGarage-{v}-macos.zip',
           'linux': 'SaveGarage-{v}-linux-x64.tar.gz'}
-LAUNCHERS = {'windows': 'Start Save Garage.bat', 'macos': 'Start Save Garage.command'}
+LAUNCHERS = {'windows': 'Start Vamp.bat', 'macos': 'Start Vamp.command'}
 # The desktop app's program, which takes the launcher's place in its folder. Such a folder holds the program and app/
 # only: an update installs app/ as usual, never replaces the program, and leaves the zip's launcher and README.txt out.
-SHELLS = {'windows': 'Save Garage.exe'}
+SHELLS = {'windows': 'Vamp.exe'}
 TOP = 'SaveGarage'                      # the one folder every release archive holds
 # Vamp's own kind of install: the app was put in place by Vamp-Setup.exe (Inno Setup, scripts/vamp-setup.iss). An update is
 # that same installer, downloaded from the release, checked against Vamp-Setup.exe.sha256 (published next to it by the
@@ -417,11 +417,11 @@ class FileLock:
             f.close()
 
 
-RUN_LOCK = {'lock': None}               # this process's "Save Garage is running" lock (installable builds only)
+RUN_LOCK = {'lock': None}               # this process's "Vamp is running" lock (installable builds only)
 
 
 def hold_run_lock(update_dir):
-    """Mark this process as a running Save Garage until it ends, so no other start installs under it."""
+    """Mark this process as a running Vamp until it ends, so no other start installs under it."""
     if RUN_LOCK['lock'] is None:
         lk = FileLock(Path(update_dir) / 'run' / ('%d.lock' % os.getpid()))
         try:
@@ -438,7 +438,7 @@ def release_run_lock():
 
 
 def others_running(update_dir):
-    """Whether another Save Garage that uses this data folder is running (it holds its lock in <data>/update/run)."""
+    """Whether another Vamp that uses this data folder is running (it holds its lock in <data>/update/run)."""
     me = '%d.lock' % os.getpid()
     for f in sorted((Path(update_dir) / 'run').glob('*.lock')):
         if f.name == me and RUN_LOCK['lock'] is not None:
@@ -451,7 +451,7 @@ def others_running(update_dir):
             return True
         lk.release()
         try:
-            f.unlink()                  # left by a Save Garage that has ended
+            f.unlink()                  # left by a Vamp that has ended
         except OSError:
             pass
     return False
@@ -1370,7 +1370,7 @@ def run_staged_setup(update_dir, layout, popen=None):
 
 
 def restart_process(chosen=None):
-    """Start Save Garage again (POST /api/update/restart): the bootstrap of the new process installs the staged update.
+    """Start Vamp again (POST /api/update/restart): the bootstrap of the new process installs the staged update.
     chosen: the version the user chose to install, which it installs even with automatic updates off (CHOSEN_ENV).
     The page stays open, so no new browser tab. Does not return."""
     for s in (sys.stdout, sys.stderr):

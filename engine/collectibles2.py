@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Collectibles of the 100% checklist, second pass: the two keyed tables of section e4fcc5fa (Save Garage feature module).
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Collectibles of the 100% checklist, second pass: the two keyed tables of section e4fcc5fa (Vamp feature module).
 
 Same interface as collectibles.py (read(b) -> dict, apply(b, choice) -> (bytes, log)); research_notes/
 checklist-collectibles2.md has the evidence in full and the PS5 test plan.
@@ -221,7 +221,7 @@ WYMAN'S SHELLS (1.55.0, GitHub #166)
   (the sweep raised none). Not tested: whether the script counts the shells again once they are unmarked, or keeps the
   car complete somewhere else (dev_notes/wyman_chain.md).
 
-MAGAZINE STYLES (1.57.0; Discord, kzrentv, PS5, Save Garage 1.56.0: "discovered styles at 70/70, but the magazine
+MAGAZINE STYLES (1.57.0; Discord, kzrentv, PS5, Vamp 1.56.0: "discovered styles at 70/70, but the magazine
 styles don't show up in the salon, and scanning them again does nothing"; magstyleunlocks.py has the evidence)
   A real scan writes the entry AND the style's item in the unlock lists (0 -> 15); the game doesn't work the unlock out
   from the entry (every bulk-edited save with all 39 found still has the items locked). 1.56.0 wrote the entry only, so
@@ -316,7 +316,7 @@ KENTON'S MISSIONS (1.60.0; Discord thread 1581335750933348522, .trepidation: "So
   (pct32(min(n, 5), 5)). Treasures the player brought back keep their own times. Tested in the game by a player on
   an Xbox (GitHub #215, Lozz1e): after the undo the Island Dreams treasure scan worked again. Not tested on a PS5 yet.
 
-BOOKS AND COMICS (1.60.0; Discord, red.john666: Save Garage gave 25 of 30)
+BOOKS AND COMICS (1.60.0; Discord, red.john666: Vamp gave 25 of 30)
   The line counts 34 (11 magazines, 12 books, 4 comics, 7 book swaps), 30 needed; up to 1.59 only 19 keys were
   identified (11 + bddb04f2 + 7 book swaps), so a save got 30 only with the player's own finds. Every unnamed unique key
   the game writes found with timestamp 1, the magazine shape, in the game-written saves on the development machine is
@@ -327,7 +327,7 @@ BOOKS AND COMICS (1.60.0; Discord, red.john666: Save Garage gave 25 of 30)
   the magazines. 3 books or comics are still unidentified (34 - 31): read() reports them as 'notIdentified', and the
   line reaches 30 with the experimental book swaps, or with any 3 of the 34 the player found.
 
-THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50.0, PS5)
+THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Vamp 1.50.0, PS5)
   After the Completion tab's WAiNK pick (scantargets: all 146 keys -> (save time, 5)) on a save where Wyman's Classic
   Car Collection had paid out the '67 Transgressor and waited on the '70 Riata's parts, the Riata wrecks were gone from
   Key Lento, Southwind and Shoeless Keys, WAiNK offered no scan, and the chain never moved again: Wyman's shells are
@@ -354,7 +354,7 @@ THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50
       this Kit Car', with location texts he never sent (Shoeless Keys), so the script took the swept keys for shells.
   So the unnamed keys (category unidentified; aliases playlists and flamingoplaylists) have the same gate. His save
   also shows the game marks a collected Wyman car (1, 5): wymantransgressorvehicle was (1, 5) with the Transgressor
-  paid for and collected, and Save Garage never writes those keys, so the gate's second condition is what the game
+  paid for and collected, and Vamp never writes those keys, so the gate's second condition is what the game
   writes. Still no repair: the chain had moved on (the Riata 'wrapped') on the swept keys, and where the script keeps
   that stage is not located, so putting the keys back to (0, 0) alone would not give a state any game-written save
   holds.
@@ -448,6 +448,13 @@ MAGAZINES = {t: fl.joaat('collectiblemagazine' + t) for t in MAGAZINE_TOPICS}
 # not cracked; with bddb04f2, 13 of the 16)
 MAGAZINE_BOOKS = (0x01832c64, 0x224543af, 0x366ba856, 0x4354f2a1, 0x6e69f5f0, 0x71722012, 0x970debe3, 0xb472752c,
                   0xb62aeacf, 0xdcda07aa, 0xf117fc1a, 0xf23c4e7e)
+# Book titles (GitHub #266): three of those books by title, from one fresh game saved before and after each pickup.
+# Ashes of Glory (Jason's bedroom, after Pipework) is the only key new between the save before it and the one after;
+# Orca: A Whole Different Animal (Jason's house, between the last two house repairs) the same. Lethal By Design (Gone
+# Fishing) is the only book or comic in the first save, made after Gone Fishing and Gear Up, whose other find is the
+# fishing magazine. Titles as the game's map text writes them (ui/map/places.json).
+MAGAZINE_BOOK_TITLES = {0xf23c4e7e: 'Lethal By Design', 0x01832c64: 'Ashes of Glory',
+                        0x970debe3: 'Orca: A Whole Different Animal'}
 # the A1 find that moved the line 1 -> 2 (a book or comic), then the 12 above: labelled by their hex ids
 MAGAZINE_UNNAMED = dict([('bddb04f2', 0xbddb04f2)] + [('%08x' % k, k) for k in MAGAZINE_BOOKS])
 MAGAZINE_LINE_TOTAL = 34                                  # 11 magazines + 12 books + 4 comics + 7 book swaps (30 needed)
@@ -1053,7 +1060,9 @@ def read(b):
     cat('magazines', 'MAGAZINES, BOOKS & COMICS FOUND', len(mags), fm, _line(st, 'magazines'),
         {'named': {n: fl.hexid(k) for n, k in MAGAZINES.items()}, 'unnamed': sorted(MAGAZINE_UNNAMED),
          'probable': [fl.hexid(k) for k in MAGAZINE_PROBABLE], 'probableFound': _found(tabs, U, MAGAZINE_PROBABLE)[0],
-         'books': [fl.hexid(k) for k in MAGAZINE_BOOKS], 'gameTotal': MAGAZINE_LINE_TOTAL, 'needed': 30,
+         'books': [fl.hexid(k) for k in MAGAZINE_BOOKS],
+         'bookTitles': {fl.hexid(k): t for k, t in MAGAZINE_BOOK_TITLES.items()},
+         'gameTotal': MAGAZINE_LINE_TOTAL, 'needed': 30,
          'identified': len(mags) + len(BOOKSWAPS), 'notIdentified': MAGAZINE_LINE_TOTAL - len(mags) - len(BOOKSWAPS)})
     cat('bookswaps', 'MAGAZINES, BOOKS & COMICS FOUND (book swaps)', len(BOOKSWAPS), fb, _line(st, 'magazines'),
         {'names': 'collectiblelibrarybook001..007', 'gameTotal': 7})
@@ -1627,6 +1636,17 @@ def apply(b, choice=None):
         for row in (0x66d7b9dd, 0x69ed6abb):           # which is the flamingos and which the playlists is not known: both are 100
             put(TP, row, 100.0, 'Cocaine flamingos / unique playlists, part of 100% completion')
         log[:] = [x for x in log if x.get('what') != 'flamingo_percent_not_written']
+        if 'unidentified' in cats:
+            # UNIQUE PLAYLISTS (GitHub #543): the completion row is set, but the game unlocks the Collections tab for
+            # Unique Playlists only once a poster is scanned in the game. That per-poster record is not identified in any
+            # save here (the 5 poster keys are among the unnamed unique keys / the scan family, and no save with a scanned
+            # poster exists), and it is not the same as the 146-family scan record WAiNK and underwater get as they are
+            # played. So the line reads 100 but the in-game tab can stay locked until a poster is scanned in game; the
+            # record is not guessed (a key that isn't the game's is never written).
+            log.append({'what': 'playlists_tab_in_game', 'experimental': True,
+                        'note': 'The Unique Playlists line is set to 100, but the game unlocks its Collections tab only '
+                                'once one of its posters is scanned in the game. That per-poster record is not identified, '
+                                'so the tab can stay locked until a poster is scanned in game.'})
     if k_back and k_back['reset'] and k_back['counter'][1] is not None:   # the counter down to what the items still
         if k_back['counter'][1] != k_back['counter'][0]:                    # found back, and the line after it
             put(KENTON_SETS[0], KENTON_SETS[1], k_back['counter'][1], 'Kenton sets completed')

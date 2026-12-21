@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Per-install token groundwork for the savegarage.dev relay and the volunteer pool (ps5-crypto/05 recommendation).
 
 Today every official build signs relay requests with one shared secret, relay.token (ship.sh/package_release.sh copy it
@@ -132,7 +132,7 @@ class TokenProvider:
     token, else the shared token itself (migration). Stateless beyond the data folder; cheap to make per request.
 
     shared: the release token (relayworker.load_token()), the bootstrap credential and today's signing key.
-    data_dir: Save Garage's data folder, where the install id and per-install token live (mode 600).
+    data_dir: Vamp's data folder, where the install id and per-install token live (mode 600).
 
     A build with no shared token (a source build or fork) has no Signer at all: available() is False and the pool and
     relay stay off for it, exactly as the shared-token gate does today."""
@@ -225,7 +225,8 @@ def enroll(shared, iid, url, version='', curl=None, timeout=15):
            '-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json',
            '-H', 'X-SG-Time: %d' % when, '-H', 'X-SG-Auth: ' + auth, '-H', 'X-SG-Enroll: ' + iid,
            '--data-binary', '@-', '-o', '-'] + list(garlic.ANSWER_ARGS) + [url.rstrip('/')]
-    r = subprocess.run(cmd, input=body, capture_output=True, timeout=timeout + 10, creationflags=NOWIN)
+    r = subprocess.run(cmd, input=body, capture_output=True, timeout=timeout + 10, creationflags=NOWIN,
+                       env=garlic.curl_env())
     if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0:       # an exit 43 after a whole answer is that answer
         raise OSError('enroll: curl %d' % r.returncode)
     status, _headers, out = garlic.parse_response(r.stdout)     # the status from -D -, never -w (GitHub #309)

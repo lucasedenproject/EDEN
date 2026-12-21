@@ -10,7 +10,11 @@ python -m PyInstaller "%ROOT%\engine\main.py" --name SaveGarage --noconsole --on
   --distpath "%ROOT%\build_out\dist" --workpath "%ROOT%\build_out\work" --specpath "%ROOT%\build_out" ^
   --paths "%ROOT%\engine" ^
   --add-data "%ROOT%\vendor;vendor" --add-data "%ROOT%\ui;ui" --add-data "%ROOT%\engine\workers;engine\workers" ^
+<<<<<<< scripts/build_windows.bat
   --add-data "%ROOT%\engine\bodysliders.json;." ^
+=======
+  --add-data "%ROOT%\engine\bodysliders.json;." --add-data "%ROOT%\engine\npcclothes.json;." ^
+>>>>>>> /tmp/tmp.x8E8Kdess6
   --add-data "%ROOT%\engine\xbox_cloud\windows;xbox_cloud/windows" --add-data "%ROOT%\NOTICE;." --add-data "%ROOT%\LICENSE;." --add-data "%ROOT%\CREDITS.md;." --add-data "%ROOT%\README.md;." ^
   --hidden-import app --hidden-import money --hidden-import garlic --hidden-import savedit --hidden-import statnames ^
   --hidden-import sqlite3 --hidden-import ipaddress --hidden-import select --hidden-import uuid --hidden-import hashlib ^

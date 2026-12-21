@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Names for the save's sections and JSON keys, where known (exact-case joaat of the name; confirmed or likely only)."""
 
 SECTION_NAMES = {
@@ -63,6 +63,7 @@ SECTION_NAMES = {
     0xe9bcf3c7: 'ScriptHeist',
     0xec2a7ce9: 'ScriptInitialSpawn',
     0xf0e30b1d: 'ScriptTutorials',
+    0xf3401149: 'NonInteractiveEvents',
     0xf3b0a9d2: 'InGameMedia',
     0xf74954e3: 'ScriptPlayerCharacterSchedule',
     0xf7b54200: 'ScriptMediaDisplay',

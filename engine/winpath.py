@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Windows' path length limit (MAX_PATH, 260 characters with the closing NUL) and the paths Save Garage builds past it.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Windows' path length limit (MAX_PATH, 260 characters with the closing NUL) and the paths Vamp builds past it.
 
 1.57.0 (wilmer789., Discord, Windows in Portuguese): decrypting ended with "Error code: internal" and
 FileNotFoundError(2, 'O sistema não pode encontrar o caminho especificado'), Windows' "The system cannot find the path

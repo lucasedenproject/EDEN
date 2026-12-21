@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Vehicle share codes and vehicle files (Save Garage feature module, the Garage's Share and Import a shared car;
-EXPERIMENTAL, two cars tested on one PS5: see TESTED): one parked car as a text code to paste in a chat, or several as a
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Vehicle share codes and vehicle files (Vamp feature module, the Garage's Share and Import a shared car;
+EXPERIMENTAL, two parked cars tested on one PS5: see TESTED): one eligible car as a text code to paste in a chat, or several as a
 .sgvehicle.json file. Modelled on the outfit share codes (outfitshare.py, docs/outfit-share.md); docs/vehicle-share.md has the format
 for other tools. Nothing here writes a save: a shared car goes in through the Garage's normal edit (garage.apply,
 "shared"), with the add path's checks, fresh identities, and the read-back check of every other Garage edit.
@@ -25,7 +25,7 @@ WHAT A SHARED CAR IS (the car dict, the same in a code, a file and the API)
   words when the record holds its own plate (garage.py PLATE WORD; the plate is in the code).
 
 THE CODE (1.57.0): SGV2-<base62>, sharecode2.py: the same car as SGV1 in fewer characters and only letters and digits
-  (base62, nothing a chat's markdown changes). The model and preset as places in Save Garage's tables, a mod-shop row's
+  (base62, nothing a chat's markdown changes). The model and preset as places in Vamp's tables, a mod-shop row's
   item as "the item of the car's own part word for this slot" (one bit for most of them), a 24-bit checksum; the words
   as SGV1 writes them (the frozen tables, then the words added since). encode writes SGV2; decode reads SGV2 and SGV1
   (encode_v1 still writes SGV1). docs/vehicle-share.md has the layout.
@@ -49,7 +49,7 @@ SHARE WHAT THE PAGE SHOWS (truckcode-160; Discord thread 1581380635505991810, 1.
   shared with an APC turret and a camo livery on it in the game; every import got the truck without them)
   The thread's code holds the Marshall's 139 part words and 23 rows, and neither the APC's turret (07b616d2, the APC's
   only turret option) nor any livery word: its livery slot is empty. The import writes every word a code holds, so
-  the parts were missing from the code. Share read the save as it was opened in this session, and Save Garage keeps
+  the parts were missing from the code. Share read the save as it was opened in this session, and Vamp keeps
   every Garage edit (a Studio merge, a Mod shop part, a livery, a plate) in the page's draft and applies it to that
   original on each Save, so the original never holds them: a car changed in this session was shared without the
   changes, saved or not. Since
@@ -63,15 +63,15 @@ PARTS FROM OTHER CARS IN A CODE (truckcode-160)
   as shared ('parts_other' on the import card: the game may not show it), in a slot this model doesn't have it is left
   out and the card and the import's log say how many and which slots ('parts_skipped', 'skipped'). Weapon mounts and
   liveries are in no model's body slots (a turret, the Buzzard's pods, a livery go in as they are). A mod row of
-  another model's slot is still refused (share_wrong_part): no edit of Save Garage writes one.
+  another model's slot is still refused (share_wrong_part): no edit of Vamp writes one.
 
 THE OLD CODE: SGV1-<base64url>
   base64url (RFC 4648 section 5, no padding) of a big-endian bit string, zero-padded to a byte, then the CRC-32 (zlib)
   of b'SGV1' + those bytes, 4 bytes. docs/vehicle-share.md has the bit layout. Known part words, items and slot suffixes
   are indices into the frozen tables of vehicleshare_data.py; unknown ones are written whole (raw 32 bits), so every car
-  has a code, known parts only make it shorter. The words can be written as the changes from a build Save Garage has
+  has a code, known parts only make it shorter. The words can be written as the changes from a build Vamp has
   (a stock build, a donor record, a standout or look: BASES), with a 16-bit fingerprint of that build, when that is
-  shorter. A code made from a build a later Save Garage no longer has the same way is refused (share_base_changed),
+  shorter. A code made from a build a later Vamp no longer has the same way is refused (share_base_changed),
   never read wrongly.
 
 THE FILE: <name>.sgvehicle.json
@@ -82,13 +82,13 @@ UNTRUSTED INPUT (codes and files come from other people)
   Read strictly: a size limit first, only the fields above, hashes as exactly 8 hex digits, at most 1,024 words and 256
   rows, no 0 or ffffffff word, each word once, each row slot once and no garage or property slot, quantities 1 to
   65,535, a name only from the game's 119 words, a plate only in the game's characters.
-  catalogue_check() then holds the car against Save Garage's catalogue (a row under the car must be a car's own row:
+  catalogue_check() then holds the car against Vamp's catalogue (a row under the car must be a car's own row:
   ROWS UNDER A CAR at _rows_check) and preview() and the Garage edit against the save it would go into.
 
 REFUSED (FeatureError, .detail says more where it helps)
   share_empty, share_too_long, share_not_code, share_outfit_code (an outfit code: Outfit editor's Import), share_version,
   share_checksum (a character wrong or missing), share_bad_code (the checksum adds up but what is in it isn't a car),
-  share_bad_file, share_too_big, share_base_changed (made from a build this Save Garage has differently),
+  share_bad_file, share_too_big, share_base_changed (made from a build this Vamp has differently),
   share_unknown_model, model_held_back, share_edition_car (an edition car: the Garage's Edition cars add those; the
   GTA+ Elegy only, never a normal '90 Elegy of the same model: EDITION COPIES in garage, #425),
   share_edition_missing (a car of an edition this save doesn't have), share_tracker (a tracker word or row),
@@ -96,8 +96,8 @@ REFUSED (FeatureError, .detail says more where it helps)
   truckcode-160: PARTS FROM OTHER CARS IN A CODE),
   share_foreign_row (a row under the car that is no car's: quantity not 1, a catalogue item or slot, another vehicle,
   a trunk or registration row that isn't one; ROWS UNDER A CAR at _rows_check).
-  Export: stale_item (no car with that key), share_not_parked (not in a garage spot: out in the world, a personal or
-  phone-list car, impounded, an edition car), read_only (a story car in a safehouse's parking, a record that isn't the
+  Export: stale_item (no car with that key), share_not_parked (no eligible spot or storage row, impounded,
+  an edition car), read_only (a story car in a safehouse's parking, a record that isn't the
   row's model), vehicle_active (the car the game tracks as driven), share_no_record (no record of its own),
   record_shared, share_unsupported (rows or a plate the format doesn't carry).
 """
@@ -259,7 +259,7 @@ def _gamma_bits(n):
 
 # ---------------------------------------------------------------- the builds a code's words can be written against
 def bases(mh):
-    """[(kind, key, words)] of the builds Save Garage has for a model, in a fixed order: its garagestock build, its
+    """[(kind, key, words)] of the builds Vamp has for a model, in a fixed order: its garagestock build, its
     garagedata donor, its standout recipes and game configuration looks (key: the preset or look id)."""
     out = []
     d = gs.STOCK.get(mh)
@@ -941,10 +941,11 @@ def read(body):
 
 
 # ---------------------------------------------------------------- export: a parked car of a save
-def export(b, key, parking=False):
+def export(b, key, parking=False, *, storage=False):
     """The parked car with SaveKey `key` (8 hex or an int) of save `b` as a shared car: {'car', 'code', 'label',
     'plate', 'appName', 'length', 'plainLength', 'base', 'dropped'}. Refuses (FeatureError) as under REFUSED.
-    parking: read a car in a safehouse's parking too (the tests read back a car imported there)."""
+    parking: read a car in a safehouse's parking too (the tests read back a car imported there).
+    storage: allow a read-only snapshot of a personal or phone-list vehicle for Share."""
     k = g._hexid(key, 'bad_request')
     if not k:
         raise _err('bad_request')
@@ -964,9 +965,12 @@ def export(b, key, parking=False):
     row = rows[0]
     main_garage = {(x['pid'], x['ambient']) for x in g._garages(v)}
     where, spot = g._locate_vehicle(v, row, main_garage)
-    if where != 'garage' or spot is None:
+    stored = storage and where == 'storage'
+    if stored and g._vehicle_key_counts(v)[k] != 1:
+        raise _err('record_shared')
+    if not stored and (where != 'garage' or spot is None):
         raise _err('share_not_parked', where)
-    if spot[1] and not parking:
+    if spot and spot[1] and not parking:
         raise _err('read_only', 'parking')            # a story car in a safehouse's parking (as garage._plates)
     try:
         tracked = g._tracked_serials(json.loads(s.text(g.SEC_TRACK)))
@@ -974,12 +978,30 @@ def export(b, key, parking=False):
         tracked = set()
     except (ValueError, TypeError):
         raise _err('read_only')
-    if (row['cols'][g.V_SERIAL] & M32) in tracked:
+    # A personal vehicle can be the one being driven. We only copy its saved
+    # configuration. Its live state and tracking stay with the original.
+    if not stored and (row['cols'][g.V_SERIAL] & M32) in tracked:
         raise _err('vehicle_active')
     hits = [rec for rec in recs if isinstance(rec, dict) and isinstance(rec.get(g.K_REC_ID), int) and rec[g.K_REC_ID] & M32 == k]
     if len(hits) > 1:
         raise _err('record_shared')
     raw = g._record_raw(hits[0]) if hits else None
+    car, dropped, p8 = _share_parts(v, row, raw, stored)
+    mh = int(car['model'], 16)
+    cols = row['cols']
+    code = encode(car)
+    plain = encode(car, use_base=False)
+    return {'car': car, 'code': code, 'key': _h(k), 'model': _h(mh), 'label': g.model_label(mh),
+            'plate': g.plate_text(p8), 'appName': vn.text(cols[g.V_B3], cols[g.V_A5]), 'length': len(code),
+            'tablesLength': len(plain), 'plainLength': plain_length(car), 'base': _code_base(code), 'dropped': dropped,
+            'spot': g._spot_id(*spot) if spot else None}
+
+
+def _share_parts(v, row, raw, stored):
+    if stored:
+        parent = v['by_guid'].get(row['parent_guid'])
+        if not parent or parent['item'] not in (g.VEHICLE_STORAGE_PERSONAL, g.VEHICLE_STORAGE_POOL) or row['cols'][g.V_IMPOUND]:
+            raise _err('share_not_parked')
     if raw is None:
         raise _err('share_no_record')
     mh = g._record_model(raw)
@@ -987,7 +1009,7 @@ def export(b, key, parking=False):
         raise _err('share_edition_car')               # the GTA+ Elegy's record (EDITION COPIES in garage)
     m = g.MODELS.get(mh)
     if m is None or m['item'] != row['item']:
-        raise _err('read_only', 'model')
+        raise _err('share_unsupported' if stored else 'read_only', 'model')
     if mh in g.HELD_BACK:
         raise _err('model_held_back')
     if g.edition_copy(mh, row):                         # a normal '90 Elegy shares (#425)
@@ -1040,16 +1062,22 @@ def export(b, key, parking=False):
     if any(x != '00000000' and int(x, 16) not in vn.BY_HASH for x in car['name']):
         car['name'] = ['00000000', '00000000']          # a name value the game's lists don't have: not shared
     car = check_car(car, 'share_unsupported')
-    code = encode(car)
-    plain = encode(car, use_base=False)
-    return {'car': car, 'code': code, 'key': _h(k), 'model': _h(mh), 'label': g.model_label(mh),
-            'plate': g.plate_text(plate[2]), 'appName': vn.text(cols[g.V_B3], cols[g.V_A5]), 'length': len(code),
-            'tablesLength': len(plain), 'plainLength': plain_length(car), 'base': _code_base(code), 'dropped': dropped,
-            'spot': g._spot_id(*spot)}
+    if stored:
+        catalogue_check(car)
+    return car, dropped, plate[2]
+
+
+def storage_refusal(v, row, raw):
+    """Use the same stored-build checks as export without encoding a code."""
+    try:
+        _share_parts(v, row, raw, True)
+    except fl.FeatureError as e:
+        return str(e)
+    return None
 
 
 def share(b, keys, edits=None):
-    """The parked cars with SaveKeys `keys` as shared cars (export each), as they are after the Garage edit `edits`
+    """The eligible cars with SaveKeys `keys` as shared cars (export each), as they are after the Garage edit `edits`
     (what the page's Save would send as "garage", garage.apply; nothing kept) when there is one: SHARE WHAT THE PAGE
     SHOWS in the module notes. -> {'cars': [export's dict, each with 'withEdits': True when the edit changes what the
     code holds, or 'editsLeftOut': why the car is shared as the save holds it]}, 'edits': None (no edit), 'applied', or
@@ -1067,7 +1095,7 @@ def share(b, keys, edits=None):
     cars = []
     for k in keys:
         try:
-            before = export(b, k)
+            before = export(b, k, storage=True)
         except fl.FeatureError as e:
             before, why = None, e
         if b2 is b:
@@ -1079,7 +1107,7 @@ def share(b, keys, edits=None):
             cars.append(x)
             continue
         try:
-            x = export(b2, k)
+            x = export(b2, k, storage=True)
         except fl.FeatureError as e:
             if before is None:
                 raise
@@ -1137,7 +1165,7 @@ def _body_index():
 
 def other_parts(car):
     """(kept, skipped) of a car dict's parts from other cars (PARTS FROM OTHER CARS IN A CODE): the words that are a body
-    part Save Garage knows only on other models. kept: [{'word', 'slot', 'from'}], in a slot this car's model has
+    part Vamp knows only on other models. kept: [{'word', 'slot', 'from'}], in a slot this car's model has
     (written as shared); skipped: the same with 'why': 'no_slot', in a slot this model doesn't have (left out). 'from':
     up to three of the models it is the part of (labels)."""
     mh = int(car['model'], 16)
@@ -1220,7 +1248,7 @@ def has_edition(v, edition):
 
 
 def catalogue_check(car):
-    """What Save Garage's catalogue says about a car dict (no save needed): raises the first refusal, else returns
+    """What Vamp's catalogue says about a car dict (no save needed): raises the first refusal, else returns
     {'model', 'label', 'class', 'tag', 'variant', 'edition', 'otherParts': how many parts of other models go in,
     'skipped': [other_parts' left-out parts]}."""
     mh = int(car['model'], 16)
@@ -1237,6 +1265,11 @@ def catalogue_check(car):
     rows = [(int(a, 16), int(b, 16), eq, q) for a, b, eq, q in car['rows']]
     if bad or any(it in g.TRACKER_ITEMS or sl == tslot for it, sl, _, _ in rows):
         raise _err('share_tracker')
+    # BOOST ON A VEHICLE WITH NO ENGINE (garage.py BOOST_CRASH_MODELS, nitrocrash-164): a shared code can't bring a
+    # nitrous/KERS boost onto the firetruck or wheelchair either -- the game crashes when one is called/spawned with it
+    # fitted. Refused as the add/parked/swap/upgrade paths do (mod_boost_crash), so no write path lets one through.
+    if mh in g.BOOST_CRASH_MODELS and any(w in g.BOOST_WORDS for w in words):
+        raise _err('mod_boost_crash')
     # PARTS FROM OTHER CARS IN A CODE (truckcode-160): another model's body part is kept where this model has its slot
     # and left out where it doesn't (other_parts), never a refusal of the whole car
     kept, skipped = other_parts(car)
@@ -1258,7 +1291,7 @@ _LIVERY_OWNERS = None
 
 
 def _livery_owners():
-    """{word: {model}}: every livery Save Garage knows (each model's Mod shop liveries and its police department
+    """{word: {model}}: every livery Vamp knows (each model's Mod shop liveries and its police department
     liveries, garagepolicekit) with the models it is their own on, and the shop's shared liveries (garagemods LOOSE)
     with no model (any model with a livery slot takes them)."""
     global _LIVERY_OWNERS
@@ -1318,6 +1351,14 @@ def notes(car):
     if skipped:
         out.append({'kind': 'parts_skipped', 'count': len(skipped), 'why': 'no_slot', 'slots': _slot_labels(skipped),
                     'words': [x['word'] for x in skipped]})
+    # UNSAVED STATE (sharecodemodel-164, Discord threads SLED HOSS 1581183661271678986, Titan Marshall, weaponized v2):
+    # a code whose record is exactly the model's stock build carries no custom parts. A car built in the game but never
+    # saved to a garage first keeps the stock build on disk, so it shares as the plain base car and a player who
+    # expected their build is confused the code "looks fine". Said honestly on the import card, never a refusal.
+    stock = _base(mh, BASE_STOCK, 0)
+    if stock is not None and not kept \
+            and sorted(int(x, 16) for x in car['words']) == sorted(stock):
+        out.append({'kind': 'stock'})
     return out
 
 

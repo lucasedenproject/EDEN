@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# Vamp - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Lucia's and Jason's attributes, criminal profile and relationship, and full armour for the vest of a character who has
-none (Save Garage feature module, shown on the World tab).
+none (Vamp feature module, shown on the World tab).
 
 WHAT IT CHANGES (each value is replaced in place after its old token is checked; everything else stays as written)
   PlayerCharacter section 22a87829: attributeSet $0xdad204f6 holds one entry per character, found by its Name
@@ -112,7 +112,7 @@ REFUSED (FeatureError, nothing written): attributes_layout (not exactly one attr
   the outfit worn now isn't laid out as the game writes it) and inventory_damaged.
 
 RISK: the special meter caution; skills experimental; relationship experimental. Criminal profile (risk 'profile', per
-character): a profile of +4 and of -25 read on a PS5 as Professional and Hardened in someasshole's tests. Save Garage's
+character): a profile of +4 and of -25 read on a PS5 as Professional and Hardened in someasshole's tests. Vamp's
 own write of +4 was tested on the owner's PS5 (5 Dec 2026, an end-of-story save): Jason then showed Professional
 ('tested'), but Lucia still showed Irredeemable ('experimental'): her level was 3, so her profile is held by its
 breaking points, not by the story. The override ('profileForce', experimental) isn't tested on a PS5. The vest
@@ -841,22 +841,24 @@ def apply(b, edit):
     if edit.get('relationshipForce'):
         root = _root(t)
         rel, _ = _relationship(t, root)
-        value = rel['cap']                               # the most the save's own cap allows (100 late in the story)
-        targets = ((K_REL_LOCKED, b'true' if rel['locked'] else b'false', b'false'),
-                   (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
-                   (K_REL, b'%d' % rel['value'], b'%d' % value),
-                   (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % REL_FORCE_LEVEL))
-        spans = []
-        for k, old, new in targets:
-            ks, ke = root[k]
-            if t[ks:ke] != old:                          # the field still holds the value the override read
-                raise fl.FeatureError('verify_failed')
-            if old != new:
-                spans.append((ks, ke, new))
-        for ks, ke, new in sorted(spans, key=lambda x: -x[0]):   # write the last span first so the earlier ones stay valid
-            t = t[:ks] + new + t[ke:]
-        if spans:
-            log.append({'what': 'world', 'label': 'Relationship', 'from': rel['value'], 'to': value, 'forced': True})
+        # already maxed (and not disabled): keep any story lock so the relationship does not decay (issue #640)
+        if not (not rel['disabled'] and rel['value'] >= rel['cap'] and rel['level'] >= REL_FORCE_LEVEL):
+            value = rel['cap']                               # the most the save's own cap allows (100 late in the story)
+            targets = ((K_REL_LOCKED, b'true' if rel['locked'] else b'false', b'false'),
+                       (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
+                       (K_REL, b'%d' % rel['value'], b'%d' % value),
+                       (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % REL_FORCE_LEVEL))
+            spans = []
+            for k, old, new in targets:
+                ks, ke = root[k]
+                if t[ks:ke] != old:                          # the field still holds the value the override read
+                    raise fl.FeatureError('verify_failed')
+                if old != new:
+                    spans.append((ks, ke, new))
+            for ks, ke, new in sorted(spans, key=lambda x: -x[0]):   # write the last span first so the earlier ones stay valid
+                t = t[:ks] + new + t[ke:]
+            if spans:
+                log.append({'what': 'world', 'label': 'Relationship', 'from': rel['value'], 'to': value, 'forced': True})
     elif edit.get('relationship') is not None:
         rel, (vs, ve) = _relationship(t, _root(t))
         if _rel_problem(rel):
